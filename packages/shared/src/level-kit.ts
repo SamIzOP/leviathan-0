@@ -1,5 +1,6 @@
 import type { Level, Surface } from './level';
 import type { Vec3 } from './types';
+import { layers, type LayeredShape } from './solid-shapes';
 export const v = (x: number, y: number, z: number): Vec3 => ({ x, y, z });
 export const boxBounds = (
   x: number,
@@ -9,6 +10,8 @@ export const boxBounds = (
   h: number,
   d: number,
 ) => ({ min: v(x - w / 2, y, z - d / 2), max: v(x + w / 2, y + h, z + d / 2) });
+/** Height above which round solids use coarse (still >= 90% covering) strips. */
+const COARSE_FROM = 4;
 /** Level-owned visible geometry. The renderer never invents reachable structural parts. */
 export class LevelKit {
   zone = 'entrance';
@@ -37,7 +40,8 @@ export class LevelKit {
         core: '#696b67',
         boundary: '#737f83',
       };
-      color = facades[this.zone];
+      // Bare brick reads much paler than painted sheet or concrete.
+      color = surface === 'brick' ? '#6b655d' : facades[this.zone];
     }
     const b = {
       id,
@@ -92,7 +96,12 @@ export class LevelKit {
       }
       return Math.max(0, ...xs);
     };
-    const count = Math.floor((2 * r) / 0.05),
+    // Players and the mesh sweep only touch the lower metres; coarser inscribed
+    // strips aloft keep large tanks from adding hundreds of colliders each.
+    const count =
+        y < COARSE_FROM
+          ? Math.floor((2 * r) / 0.05)
+          : Math.min(24, Math.floor((2 * r) / 0.05)),
       pitch = (2 * r) / count;
     for (let i = 0; i < count; i++) {
       const lo = -r + i * pitch,
@@ -195,18 +204,79 @@ export class LevelKit {
     r: number,
     length: number,
   ) {
+    this.lyingCylinder(id, x, y, z, r, length, 'z');
+  }
+  /** Cylinder on its side; `y` is the underside. */
+  lyingCylinder(
+    id: string,
+    x: number,
+    y: number,
+    z: number,
+    r: number,
+    length: number,
+    axis: 'x' | 'z',
+  ) {
+    const first = this.level.colliders.length;
     this.cylinder(id, x, y, z, r, length, 'metal');
     const solid = this.level.solids!.at(-1)!;
     r = solid.size.x / 2;
-    solid.shape = 'cylinderZ';
+    solid.shape = axis === 'x' ? 'cylinderX' : 'cylinderZ';
     solid.position = v(x, y + r, z);
-    solid.size = v(r * 2, r * 2, length);
-    for (const c of this.level.colliders.filter((c) => c.visualId === id)) {
-      const min = { ...c.min },
-        max = { ...c.max };
-      c.min = v(min.x, y + r + (min.z - z), z + (min.y - y - length / 2));
-      c.max = v(max.x, y + r + (max.z - z), z + (max.y - y - length / 2));
+    solid.size =
+      axis === 'x' ? v(length, r * 2, r * 2) : v(r * 2, r * 2, length);
+    // The section is laid over: height becomes length, one radius becomes height.
+    const lay = (p: Vec3) =>
+      axis === 'x'
+        ? v(x + (p.y - y - length / 2), y + r + (p.x - x), p.z)
+        : v(p.x, y + r + (p.z - z), z + (p.y - y - length / 2));
+    for (const c of this.level.colliders.slice(first)) {
+      c.min = lay(c.min);
+      c.max = lay(c.max);
     }
+  }
+  /** Sloped or curved solid collided by inscribed horizontal layers. */
+  layered(
+    id: string,
+    shape: LayeredShape,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    surface: Surface = 'metal',
+  ) {
+    // Slivers under 5 cm at the thin edge of a small slope are not collidable.
+    const usable = layers(shape, w, h, d).filter(
+      ([x0, y0, z0, x1, y1, z1]) =>
+        Math.min((x1 - x0) * w, (y1 - y0) * h, (z1 - z0) * d) >= 0.05 - 1e-9,
+    );
+    const colliderIds = usable.map(([x0, y0, z0, x1, y1, z1], i) => {
+      const cid = `${id}/layer-${i}`;
+      this.level.colliders.push({
+        id: cid,
+        min: v(x + x0 * w, y + y0 * h, z + z0 * d),
+        max: v(x + x1 * w, y + y1 * h, z + z1 * d),
+        surface,
+        platform: false,
+        wallRunnable: false,
+        mantleable: false,
+        climbable: false,
+        collision: 'solid',
+        visualId: id,
+      });
+      return cid;
+    });
+    this.level.solids!.push({
+      id,
+      shape,
+      position: v(x, y + h / 2, z),
+      size: v(w, h, d),
+      surface,
+      collision: 'solid',
+      colliderIds,
+      zone: this.zone,
+    });
   }
   sign(id: string, text: string, x: number, y: number, z: number, w = 5) {
     this.level.decor.push({
@@ -308,31 +378,6 @@ export class LevelKit {
         false,
         true,
       );
-      for (let zz = -d / 2 + 2; zz < d / 2 - 1; zz += 3.8)
-        for (let yy = 4.8; yy < height - 1; yy += 3.6) {
-          this.decor(
-            `${id}/side-window-${side}-${zz}-${yy}`,
-            'window',
-            x + side * (w / 2 + 0.315),
-            yy,
-            z + zz,
-            0.025,
-            2,
-            1.8,
-            'glass',
-            'surface',
-          );
-          this.box(
-            `${id}/side-sill-${side}-${zz}-${yy}`,
-            x + side * (w / 2 + 0.4),
-            yy - 1.1,
-            z + zz,
-            0.2,
-            0.15,
-            2,
-            surface,
-          );
-        }
       for (const wing of [-1, 1])
         this.box(
           `${id}/facade-${side}-${wing}`,
@@ -356,31 +401,6 @@ export class LevelKit {
         0.6,
         surface,
       );
-      for (let xx = -w / 2 + 2; xx < w / 2 - 1; xx += 3.8)
-        for (let yy = 5; yy < height - 1; yy += 3.6) {
-          this.decor(
-            `${id}/window-${side}-${xx}-${yy}`,
-            'window',
-            x + xx,
-            yy,
-            z + side * (d / 2 + 0.315),
-            1.8,
-            2,
-            0.025,
-            'glass',
-            'surface',
-          );
-          this.box(
-            `${id}/sill-${side}-${xx}-${yy}`,
-            x + xx,
-            yy - 1.1,
-            z + side * (d / 2 + 0.4),
-            2,
-            0.15,
-            0.2,
-            surface,
-          );
-        }
     }
     this.box(`${id}/roof`, x, height, z, w + 1, 0.35, d + 1, 'concrete', true);
     // Parapets and tanks are physical, including on the accessible roof.
@@ -498,14 +518,6 @@ export class LevelKit {
       archetype,
       damage: ((archetype * 17) % 100) / 100,
     });
-    this.sign(
-      `${id}/sign`,
-      id.toUpperCase().replaceAll('-', ' '),
-      x,
-      4.2,
-      z + d / 2 + 0.34,
-      w * 0.7,
-    );
     return height + 0.35;
   }
 }

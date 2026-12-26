@@ -69,11 +69,15 @@ export class WorldAssets {
       /* complete procedural fallback */
     }
   }
-  async model(key: string, box: Collider) {
+  /** One HEAD request per path, however many props share the model. */
+  exists(path: string) {
+    let found = this.existence.get(path);
+    if (!found) this.existence.set(path, (found = assetExists(path)));
+    return found;
+  }
+  async model(key: string, box: Pick<Collider, 'min' | 'max'>) {
     const path = this.manifest.models[key];
-    if (path && !this.existence.has(path))
-      this.existence.set(path, assetExists(path));
-    if (!path || !(await this.existence.get(path))) {
+    if (!path || !(await this.exists(path))) {
       this.status[key] = 'procedural';
       return null;
     }
@@ -112,6 +116,15 @@ export class WorldAssets {
       return root;
     } catch {
       this.status[key] = 'procedural (load failed)';
+      return null;
+    }
+  }
+  /** A decoded picture for packing into the architecture texture array. */
+  async image(path?: string): Promise<HTMLImageElement | null> {
+    if (!path || !(await assetExists(path))) return null;
+    try {
+      return await new T.ImageLoader().loadAsync(path);
+    } catch {
       return null;
     }
   }

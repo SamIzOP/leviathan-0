@@ -63,8 +63,7 @@ export const ZONE_MATERIALS: Record<
     metal: 'metal.rusted',
   },
 };
-/** World haze, wet grime and world-projected maps. Real CC0 maps (userData.realMaps)
- * sample at their physical tile size (userData.worldTile = 1 / metres);
+/** World haze, wet grime and world-projected maps.
  * `desaturate` grades imported props toward the monochrome palette. */
 export function grime(
   material: T.MeshStandardMaterial,
@@ -74,10 +73,8 @@ export function grime(
   desaturate = 0,
 ) {
   material.onBeforeCompile = (s) => {
-    const real = !!material.userData.realMaps;
     s.uniforms.worldHaze = { value: new T.Color(horizon) };
     s.uniforms.heightDensity = { value: heightFog };
-    s.uniforms.worldTile = { value: material.userData.worldTile ?? 0.45 };
     material.userData.heightDensity = s.uniforms.heightDensity;
     s.vertexShader =
       'varying vec3 worldPos; varying vec3 worldNormal;\n' + s.vertexShader;
@@ -91,7 +88,7 @@ export function grime(
       worldPos=(modelMatrix*wp).xyz; worldNormal=normalize(mat3(modelMatrix)*wn);`,
     );
     s.fragmentShader =
-      'varying vec3 worldPos; varying vec3 worldNormal; uniform vec3 worldHaze; uniform float heightDensity; uniform float worldTile;\n' +
+      'varying vec3 worldPos; varying vec3 worldNormal; uniform vec3 worldHaze; uniform float heightDensity;\n' +
       s.fragmentShader;
     if (worldProjection)
       s.fragmentShader = s.fragmentShader.replace(
@@ -99,7 +96,7 @@ export function grime(
         T.ShaderChunk.bumpmap_pars_fragment
           .replace(
             'vec2 dHdxy_fwd() {',
-            'vec2 dHdxy_fwd() { vec3 bn=abs(worldNormal);vec2 worldBumpUv=(bn.y>.6?worldPos.xz:bn.x>.6?worldPos.zy:worldPos.xy)*worldTile;',
+            'vec2 dHdxy_fwd() { vec3 bn=abs(worldNormal);vec2 worldBumpUv=(bn.y>.6?worldPos.xz:bn.x>.6?worldPos.zy:worldPos.xy)*.45;',
           )
           .replaceAll('vBumpMapUv', 'worldBumpUv'),
       );
@@ -109,11 +106,7 @@ export function grime(
         `float roughnessFactor=roughness;
       #ifdef USE_ROUGHNESSMAP
       vec3 rn=abs(worldNormal);vec2 ruv=rn.y>.6?worldPos.xz:rn.x>.6?worldPos.zy:worldPos.xy;
-      ${
-        real
-          ? 'roughnessFactor*=texture2D(roughnessMap,ruv*worldTile).g*(rn.y>.6?.62:1.);'
-          : 'float wet=texture2D(roughnessMap,ruv*.18).g;roughnessFactor*=rn.y>.6?max(.08,wet):(.8+.2*wet);'
-      }
+      float wet=texture2D(roughnessMap,ruv*.18).g;roughnessFactor*=rn.y>.6?max(.08,wet):(.8+.2*wet);
       #endif`,
       );
     s.fragmentShader = s.fragmentShader.replace(
@@ -121,12 +114,7 @@ export function grime(
       (worldProjection
         ? `#ifdef USE_MAP
       vec3 an=abs(worldNormal); vec2 uvw=an.y>0.6?worldPos.xz:an.x>0.6?worldPos.zy:worldPos.xy;
-      diffuseColor*=texture2D(map,uvw*worldTile);${
-        // Macro breakup: the same map at ~11x scale stains large real surfaces.
-        real
-          ? 'diffuseColor.rgb*=.8+.45*texture2D(map,uvw*worldTile*.087+.37).g;'
-          : ''
-      }
+      diffuseColor*=texture2D(map,uvw*.45);
       #endif`
         : '#include <map_fragment>') +
         (desaturate
@@ -146,7 +134,7 @@ export function grime(
     );
   };
   material.customProgramCacheKey = () =>
-    `world-grime-${heightFog}-${horizon}-${worldProjection}-${desaturate}-${!!material.userData.realMaps}`;
+    `world-grime-${heightFog}-${horizon}-${worldProjection}-${desaturate}`;
 }
 export class WorldMaterials {
   materials = new Map<string, T.MeshStandardMaterial>();
@@ -275,22 +263,6 @@ export class WorldMaterials {
     }
     m.userData.worldSurface = surface;
     m.userData.worldColor = color;
-    this.materials.set(key, m);
-    return m;
-  }
-  /** A zone's variant of a surface: the same procedural maps until prepare()
-   * swaps in the zone's CC0 set (userData.materialKey). */
-  getZoned(surface: Surface, zone: string | undefined, color?: string) {
-    const materialKey = zone ? ZONE_MATERIALS[zone]?.[surface] : undefined;
-    if (!materialKey) return this.get(surface, color);
-    const key = `${surface}|${zone}|${color ?? ''}`;
-    const existing = this.materials.get(key);
-    if (existing) return existing;
-    const base = this.get(surface, color),
-      m = base.clone();
-    m.userData = { ...base.userData, materialKey, zone };
-    // Imported CC0 colour is graded toward the monochrome palette.
-    grime(m, this.heightFog, this.horizon, true, 0.35);
     this.materials.set(key, m);
     return m;
   }

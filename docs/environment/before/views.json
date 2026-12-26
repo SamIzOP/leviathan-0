@@ -1,0 +1,146 @@
+{
+  "preset": "MEDIUM",
+  "errors": [],
+  "views": [
+    {
+      "name": "1-entrance-high",
+      "drawCalls": 437,
+      "triangles": 359595
+    },
+    {
+      "name": "1-entrance-p1",
+      "drawCalls": 492,
+      "triangles": 410672
+    },
+    {
+      "name": "1-entrance-p2",
+      "drawCalls": 388,
+      "triangles": 342221
+    },
+    {
+      "name": "1-entrance-p3",
+      "drawCalls": 333,
+      "triangles": 360896
+    },
+    {
+      "name": "2-tenements-high",
+      "drawCalls": 339,
+      "triangles": 277591
+    },
+    {
+      "name": "2-tenements-p1",
+      "drawCalls": 285,
+      "triangles": 270724
+    },
+    {
+      "name": "2-tenements-p2",
+      "drawCalls": 244,
+      "triangles": 216294
+    },
+    {
+      "name": "2-tenements-p3",
+      "drawCalls": 402,
+      "triangles": 259378
+    },
+    {
+      "name": "3-rail-high",
+      "drawCalls": 315,
+      "triangles": 259164
+    },
+    {
+      "name": "3-rail-p1",
+      "drawCalls": 483,
+      "triangles": 366226
+    },
+    {
+      "name": "3-rail-p2",
+      "drawCalls": 263,
+      "triangles": 260228
+    },
+    {
+      "name": "3-rail-p3",
+      "drawCalls": 347,
+      "triangles": 232218
+    },
+    {
+      "name": "4-pumps-high",
+      "drawCalls": 369,
+      "triangles": 383083
+    },
+    {
+      "name": "4-pumps-p1",
+      "drawCalls": 458,
+      "triangles": 393616
+    },
+    {
+      "name": "4-pumps-p2",
+      "drawCalls": 376,
+      "triangles": 390610
+    },
+    {
+      "name": "4-pumps-p3",
+      "drawCalls": 362,
+      "triangles": 371748
+    },
+    {
+      "name": "5-slag-high",
+      "drawCalls": 434,
+      "triangles": 386465
+    },
+    {
+      "name": "5-slag-p1",
+      "drawCalls": 425,
+      "triangles": 373307
+    },
+    {
+      "name": "5-slag-p2",
+      "drawCalls": 429,
+      "triangles": 378818
+    },
+    {
+      "name": "5-slag-p3",
+      "drawCalls": 409,
+      "triangles": 353894
+    },
+    {
+      "name": "6-hall-high",
+      "drawCalls": 319,
+      "triangles": 275399
+    },
+    {
+      "name": "6-hall-p1",
+      "drawCalls": 324,
+      "triangles": 359488
+    },
+    {
+      "name": "6-hall-p2",
+      "drawCalls": 273,
+      "triangles": 320844
+    },
+    {
+      "name": "6-hall-p3",
+      "drawCalls": 363,
+      "triangles": 312256
+    },
+    {
+      "name": "7-core-high",
+      "drawCalls": 360,
+      "triangles": 231112
+    },
+    {
+      "name": "7-core-p1",
+      "drawCalls": 448,
+      "triangles": 300088
+    },
+    {
+      "name": "7-core-p2",
+      "drawCalls": 386,
+      "triangles": 280780
+    },
+    {
+      "name": "7-core-p3",
+      "drawCalls": 267,
+      "triangles": 292866
+    }
+  ]
+}

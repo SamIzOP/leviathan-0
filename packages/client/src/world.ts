@@ -15,6 +15,9 @@ import { streetDetails } from './street-details';
 import type { InputReader } from './input';
 import { AutoQuality } from './auto-quality';
 import { PropLayer } from './prop-layer';
+import { ArchLayer } from './arch-layer';
+import { ArchMaterial } from './arch-material';
+import { landmarkView } from '../../shared/src/arch/landmark-view';
 export class WorldView {
   gpu: GpuTimer;
   root = new T.Group();
@@ -58,7 +61,8 @@ export class WorldView {
   private meshes: T.Object3D[] = [];
   private details: T.InstancedMesh[] = [];
   props: PropLayer;
-  private proxyMaterial = new T.MeshBasicMaterial({ visible: false });
+  /** Merged architecture of the shared layout levels. */
+  arch?: ArchLayer;
   private warmed = false;
   private propInstances = new Map<
     string,
@@ -91,11 +95,25 @@ export class WorldView {
       a.horizon,
     );
     this.assets = new WorldAssets(renderer);
-    this.props = new PropLayer(this.root, this.materials, this.level.seed, {
-      heightFog: a.heightFog,
-      horizon: a.horizon,
-    });
-    this.root.add(new T.HemisphereLight(a.sky, '#343a3c', 2.1));
+    if (this.level.layoutVersion) {
+      const haze = { heightFog: a.heightFog, horizon: a.horizon },
+        size = this.preset === 'LOW' ? 512 : 1024;
+      this.arch = new ArchLayer(
+        this.root,
+        new ArchMaterial(size, this.level.seed, haze),
+        this.level,
+      );
+    }
+    this.props = new PropLayer(
+      this.root,
+      this.arch?.material,
+      this.level.seed,
+      {
+        heightFog: a.heightFog,
+        horizon: a.horizon,
+      },
+    );
+    this.root.add(new T.HemisphereLight(a.sky, '#5b6468', 2.75));
     const light = new T.DirectionalLight('#bbc6cb', 0.65);
     light.position.set(-30, 70, 30);
     this.root.add(light);
@@ -108,7 +126,7 @@ export class WorldView {
       },
       vertexShader:
         'varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `varying vec3 dir;uniform vec3 zenith,horizon;void main(){vec3 d=normalize(dir);float band=sin(d.x*9.+d.z*13.+sin(d.y*25.))*sin(d.z*21.-d.y*7.);float h=smoothstep(-.08,.75,d.y);vec3 c=mix(horizon,zenith,h)+band*.018;float smokeWeight=exp(-pow((d.x-.22)*3.,2.)-pow((d.y-.16)*5.,2.))*.07;gl_FragColor=vec4(c-smokeWeight,1.);}`,
+      fragmentShader: `varying vec3 dir;uniform vec3 zenith,horizon;void main(){vec3 d=normalize(dir);float band=sin(d.x*9.+d.z*13.+sin(d.y*25.))*sin(d.z*21.-d.y*7.);float h=smoothstep(-.08,.75,d.y);vec3 c=mix(horizon,zenith,h)+band*.018;float sx=(d.x-.22)*3.,sy=(d.y-.16)*5.,smokeWeight=exp(-sx*sx-sy*sy)*.07;gl_FragColor=vec4(c-smokeWeight,1.);}`,
     });
     this.sky = new T.Mesh(new T.SphereGeometry(380, 32, 16), skyMat);
     this.geometries.push(this.sky.geometry);
@@ -158,8 +176,56 @@ export class WorldView {
   get hasStreet() {
     return this.level.buildings.length > 0;
   }
+  /** Shared layout levels: merged architecture plus dressing props. */
+  private async buildLayout() {
+    const pause = async () => {
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      return this.disposed;
+    };
+    for (const [list, solid] of [
+      [this.level.solids ?? [], true],
+      [this.level.decor, false],
+    ] as const)
+      for (const s of list) {
+        if (!s.prop) continue;
+        const { position: p, size } = s;
+        this.props.add({
+          id: s.id,
+          key: s.prop,
+          fallback: s.fallback,
+          min: v3(p.x - size.x / 2, p.y - size.y / 2, p.z - size.z / 2),
+          max: v3(p.x + size.x / 2, p.y + size.y / 2, p.z + size.z / 2),
+          yaw: ('yaw' in s && s.yaw) || ('rotation' in s && s.rotation?.y) || 0,
+          zone: s.zone ?? 'boundary',
+          solid,
+          tint: s.tint ?? 0.5,
+        });
+      }
+    await this.arch!.build(pause, await this.landmarkOverrides());
+    if (!this.disposed) this.buildMarkers();
+  }
+  /** Landmarks drawn from a manifest GLB instead of architecture pieces. */
+  private async landmarkOverrides() {
+    const replaced = await Promise.all(
+      (this.level.landmarks ?? []).map(
+        async ({ id, position, height, model }) => {
+          if (!model) return;
+          const { prop, x, w, d } = model,
+            object = await this.assets.model(prop, {
+              min: v3(x - w / 2, 0, position.z - d / 2),
+              max: v3(x + w / 2, height, position.z + d / 2),
+            });
+          if (!object || this.disposed) return;
+          this.root.add(object);
+          return id;
+        },
+      ),
+    );
+    return new Set(replaced.filter((id) => id !== undefined));
+  }
   async build() {
-    if (this.hasStreet && !this.level.layoutVersion) {
+    if (this.level.layoutVersion) return this.buildLayout();
+    if (this.hasStreet) {
       const street = streetDetails(this.level);
       this.root.add(...street.objects);
       this.geometries.push(...street.geometries);
@@ -171,7 +237,6 @@ export class WorldView {
       {
         kind: string;
         detail: boolean;
-        proxy: boolean;
         material: T.Material;
         items: {
           position: Vec3;
@@ -183,9 +248,6 @@ export class WorldView {
     >();
     let source = '';
     let detail = false;
-    // Hidden nominal primitives of blocking props: the collision sweep audits these
-    // against the shared colliders; the visible model is fitted inside them.
-    let proxy = false;
     const add = (
       kind: string,
       material: T.Material,
@@ -193,10 +255,10 @@ export class WorldView {
       size: Vec3,
       rotation?: T.Quaternion,
     ) => {
-      const key = `${kind}-${detail}-${proxy}-${material.uuid}-${Math.floor(position.x / 80)}-${Math.floor(position.z / 80)}`;
+      const key = `${kind}-${detail}-${material.uuid}-${Math.floor(position.x / 80)}-${Math.floor(position.z / 80)}`;
       let b = buckets.get(key);
       if (!b) {
-        b = { kind, detail, proxy, material, items: [] };
+        b = { kind, detail, material, items: [] };
         buckets.set(key, b);
       }
       b.items.push({ position, size, source, rotation });
@@ -317,66 +379,12 @@ export class WorldView {
     this.extraMaterials.push(window);
     source = '';
     for (const s of this.level.solids ?? []) {
-      if (s.prop) {
-        this.props.add({
-          id: s.id,
-          key: s.prop,
-          fallback: s.fallback,
-          min: {
-            x: s.position.x - s.size.x / 2,
-            y: s.position.y - s.size.y / 2,
-            z: s.position.z - s.size.z / 2,
-          },
-          max: {
-            x: s.position.x + s.size.x / 2,
-            y: s.position.y + s.size.y / 2,
-            z: s.position.z + s.size.z / 2,
-          },
-          yaw: s.yaw ?? 0,
-          zone: s.zone,
-          solid: true,
-          tint: s.tint ?? 0.5,
-        });
-        source = s.id;
-        proxy = true;
-        add(s.shape, this.proxyMaterial, s.position, s.size);
-        proxy = false;
-        continue;
-      }
-      // Ground slabs span several zones: the slab stays the hidden collision
-      // proxy and each zone's part is drawn with that zone's ground material.
-      if (this.level.layoutVersion && /^ground-/.test(s.id)) {
-        source = s.id;
-        proxy = true;
-        add(s.shape, this.proxyMaterial, s.position, s.size);
-        proxy = false;
-        source = '';
-        detail = false;
-        for (const piece of zonePieces(s, this.level.zones))
-          add(
-            s.shape,
-            this.materials.getZoned(s.surface, piece.zone, s.color),
-            piece.position,
-            piece.size,
-          );
-        continue;
-      }
       source = s.id;
       detail = false;
-      add(
-        s.shape,
-        this.level.layoutVersion
-          ? this.materials.getZoned(s.surface, s.zone, s.color)
-          : this.materials.get(s.surface, s.color),
-        s.position,
-        s.size,
-      );
+      add(s.shape, this.materials.get(s.surface, s.color), s.position, s.size);
     }
     let decorationsBuilt = 0;
-    for (const d of [
-      ...this.level.decor,
-      ...(this.level.layoutVersion ? [] : facadeDetails(this.level)),
-    ]) {
+    for (const d of [...this.level.decor, ...facadeDetails(this.level)]) {
       if (++decorationsBuilt % 256 === 0) {
         await new Promise<void>((resolve) => setTimeout(resolve, 0));
         if (this.disposed) return;
@@ -405,28 +413,6 @@ export class WorldView {
         const sign = new T.Mesh(geo, mat);
         sign.position.set(d.position.x, d.position.y, d.position.z);
         this.root.add(sign);
-        continue;
-      }
-      if (d.prop && this.level.layoutVersion) {
-        this.props.add({
-          id: d.id,
-          key: d.prop,
-          fallback: d.fallback,
-          min: {
-            x: d.position.x - d.size.x / 2,
-            y: d.position.y - d.size.y / 2,
-            z: d.position.z - d.size.z / 2,
-          },
-          max: {
-            x: d.position.x + d.size.x / 2,
-            y: d.position.y + d.size.y / 2,
-            z: d.position.z + d.size.z / 2,
-          },
-          yaw: d.rotation?.y ?? 0,
-          zone: d.zone ?? 'boundary',
-          solid: false,
-          tint: d.tint ?? 0.5,
-        });
         continue;
       }
       if (d.prop) {
@@ -485,10 +471,6 @@ export class WorldView {
       );
       mesh.userData.sources = b.items.map((item) => item.source);
       this.root.add(mesh);
-      if (b.proxy) {
-        mesh.visible = false;
-        continue;
-      }
       if (b.detail) this.details.push(mesh);
       this.meshes.push(mesh);
       if (++built % 32 === 0) {
@@ -496,6 +478,10 @@ export class WorldView {
         if (this.disposed) return;
       }
     }
+    this.buildMarkers();
+  }
+  /** Lamp halos and the developer spawn/route/encounter overlay. */
+  private buildMarkers() {
     const c = document.createElement('canvas');
     c.width = c.height = 64;
     const ctx = c.getContext('2d')!,
@@ -601,10 +587,14 @@ export class WorldView {
     }
   }
   async prepare(progress: (value: number) => void) {
+    await this.assets.init();
+    if (this.disposed) return;
     await this.build();
     if (this.disposed) return;
     progress(0.2);
-    await this.assets.init();
+    // Real surface maps go into the shared array before the first frame.
+    await this.arch?.material.load(this.assets, this.preset === 'LOW');
+    if (this.disposed) return;
     progress(0.35);
     const sky = await this.assets.sky();
     if (sky && !this.disposed) {
@@ -626,8 +616,12 @@ export class WorldView {
       pmrem.dispose();
     }
     let count = 0;
-    const entries = Object.entries(this.assets.manifest.textures);
+    // Layout levels pack their surfaces into the architecture array above.
+    const entries = this.level.layoutVersion
+      ? []
+      : Object.entries(this.assets.manifest.textures);
     for (const [key, set] of entries) {
+      if (this.disposed) return;
       if (
         !['asphalt', 'concrete', 'brick', 'metal', 'wood', 'glass'].includes(
           key,
@@ -669,11 +663,13 @@ export class WorldView {
       return this.disposed;
     });
     if (this.disposed) return;
-    await this.applyZoneMaterials();
-    if (this.disposed) return;
     // Upload CC0 prop and zone maps now: distance-culled props would otherwise
     // upload theirs mid-run, the first time they come into range.
-    for (const t of [...this.props.uploads, ...this.assets.textures])
+    for (const t of [
+      ...this.props.uploads,
+      ...(this.level.layoutVersion ? [] : this.assets.textures),
+      ...(this.arch?.material.textures ?? []),
+    ])
       this.renderer.initTexture(t);
     progress(0.9);
     // Replacement meshes have the exact authored collider footprint. Hide their
@@ -724,44 +720,6 @@ export class WorldView {
       this.ready = true;
     }
   }
-  /** CC0 surface sets per zone (LOW loads the 512 px copies). Each zoned material
-   * keeps its colour identity, softened so real albedo is not crushed. */
-  private async applyZoneMaterials() {
-    const sets = this.assets.manifest.materials ?? {},
-      loaded = new Map<string, Promise<T.Texture | null>>();
-    const load = (path?: string) => {
-      if (!path) return Promise.resolve(null);
-      let t = loaded.get(path);
-      if (!t) loaded.set(path, (t = this.assets.texture(path)));
-      return t;
-    };
-    for (const m of [
-      ...this.materials.materials.values(),
-      ...this.props.forgeMaterials,
-    ]) {
-      const key = m.userData.materialKey as string | undefined,
-        set = key ? sets[key] : undefined;
-      if (!set) continue;
-      const maps = this.preset === 'LOW' ? (set.low ?? set.maps) : set.maps;
-      const [albedo, rough] = await Promise.all([
-        load(maps.albedo),
-        load(maps.roughness),
-      ]);
-      if (this.disposed) return;
-      if (!albedo) continue;
-      albedo.colorSpace = T.SRGBColorSpace;
-      albedo.anisotropy = 4;
-      m.map = albedo;
-      m.bumpMap = albedo;
-      m.bumpScale = 0.004;
-      if (rough) m.roughnessMap = rough;
-      m.roughness = 0.95;
-      m.color.lerp(new T.Color('#ffffff'), 0.55);
-      m.userData.realMaps = true;
-      m.userData.worldTile = 1 / Math.max(0.25, set.tile ?? 2);
-      m.needsUpdate = true;
-    }
-  }
   resize() {
     const size = this.renderer.getDrawingBufferSize(new T.Vector2());
     this.post.resize(size.x, size.y);
@@ -769,64 +727,11 @@ export class WorldView {
       ?.getRenderTarget()
       .setSize(Math.max(128, size.x / 2), Math.max(128, size.y / 2));
   }
+  /** How much of each landmark this camera position can actually see. */
   landmarkVisibility(camera: T.PerspectiveCamera, id?: string) {
-    const caster = new T.Raycaster(),
-      matrix = new T.Matrix4(),
-      point = new T.Vector3(),
-      direction = new T.Vector3();
-    this.root.updateMatrixWorld(true);
-    camera.updateMatrixWorld(true);
     return (this.level.landmarks ?? [])
       .filter((lm) => !id || lm.id === id)
-      .map((lm) => {
-        const source = `${lm.id}/crown`,
-          parts = this.propInstances.get(source) ?? [];
-        let visibleSamples = 0,
-          probes = 0;
-        for (
-          let i = 0;
-          i < parts.length;
-          i += Math.max(1, Math.floor(parts.length / 40))
-        ) {
-          const part = parts[i]!;
-          part.mesh.getMatrixAt(part.index, matrix);
-          point
-            .setFromMatrixPosition(matrix)
-            .applyMatrix4(part.mesh.matrixWorld);
-          const ndc = point.clone().project(camera);
-          if (
-            Math.abs(ndc.x) > 1 ||
-            Math.abs(ndc.y) > 1 ||
-            ndc.z > 1 ||
-            ndc.z < -1
-          )
-            continue;
-          direction.copy(point).sub(camera.position).normalize();
-          caster.set(camera.position, direction);
-          caster.far = 300;
-          const hit = caster.intersectObjects(
-            this.meshes.filter((m) => m.visible),
-            false,
-          )[0];
-          probes++;
-          if (
-            hit &&
-            (hit.object.userData.sources as string[] | undefined)?.[
-              hit.instanceId ?? -1
-            ] === source
-          )
-            visibleSamples++;
-        }
-        return {
-          id: lm.id,
-          distance: Math.hypot(
-            camera.position.x - lm.position.x,
-            camera.position.z - lm.position.z,
-          ),
-          visibleSamples,
-          probes,
-        };
-      });
+      .map((lm) => landmarkView(this.level, lm.id, camera.position));
   }
   cameraView(name: string, camera: T.PerspectiveCamera) {
     this.mode = name;
@@ -899,13 +804,6 @@ export class WorldView {
     }
     this.sky.position.copy(camera.position);
     if (this.level.layoutVersion) {
-      for (const object of this.meshes) {
-        const mesh = object as T.InstancedMesh;
-        mesh.visible =
-          !mesh.boundingSphere ||
-          camera.position.distanceTo(mesh.boundingSphere.center) <
-            210 + mesh.boundingSphere.radius;
-      }
       const zone = this.level.zones.find(
         (z) =>
           z.bounds &&
@@ -922,18 +820,22 @@ export class WorldView {
     }
     // The loading warm-up frame draws every prop, so each one's post-pass
     // program compiles behind the loading screen instead of on first sight.
-    if (this.level.layoutVersion && this.warmed)
+    if (this.level.layoutVersion && this.warmed) {
       this.props.cull(camera, this.preset);
+      this.arch!.cull(camera, this.preset);
+    }
     this.warmed = true;
+    this.arch?.material.setDetail(this.preset !== 'LOW');
+    this.arch?.material.setWet(this.puddles);
+    this.arch?.material.setHeightFog(
+      this.level.atmosphere.heightFog * (this.fog / this.level.atmosphere.fog),
+    );
     for (const mesh of this.details)
       mesh.visible =
         !mesh.boundingSphere ||
         camera.position.distanceTo(mesh.boundingSphere.center) <
           (this.preset === 'LOW' ? 55 : 90) + mesh.boundingSphere.radius;
-    for (const m of [
-      ...this.materials.materials.values(),
-      ...this.props.forgeMaterials,
-    ]) {
+    for (const m of this.materials.materials.values()) {
       m.envMapIntensity = this.puddles ? 1 : 0.05;
       if (m.userData.heightDensity)
         m.userData.heightDensity.value =
@@ -1037,12 +939,6 @@ export class WorldView {
           this.level.atmosphere.horizon,
         ),
         replacements = new Map<T.Material, T.Material>();
-      // Zone materials carry imported CC0 maps that do not depend on the preset.
-      for (const [key, material] of [...old.materials])
-        if (material.userData.realMaps) {
-          old.materials.delete(key);
-          next.materials.set(key, material);
-        }
       for (const material of old.materials.values()) {
         const replacement = next.get(
           material.userData.worldSurface,
@@ -1079,7 +975,6 @@ export class WorldView {
       next.textures.push(...retained);
       old.dispose();
       this.materials = next;
-      this.props.retexture(next);
     }
     this.root.remove(this.weather.group);
     this.weather.dispose();
@@ -1089,29 +984,28 @@ export class WorldView {
     this.renderer.setSize(innerWidth, innerHeight);
     this.resize();
   }
-  /** Decoded texture memory per zone: zone materials plus that zone's props.
-   * A texture shared by two zones counts in both. */
+  /** Decoded texture memory per zone: the shared architecture array plus that
+   * zone's imported props. A texture shared by two zones counts in both. */
   private zoneTextureMiB() {
     const zones = new Map<string, Set<T.Texture>>();
-    const add = (zone: string, m: T.Material | T.Material[]) => {
-      const set = zones.get(zone) ?? zones.set(zone, new Set()).get(zone)!;
-      for (const material of [m].flat())
+    for (const mesh of this.props.meshes) {
+      const zone = mesh.userData.zone as string,
+        set = zones.get(zone) ?? zones.set(zone, new Set()).get(zone)!;
+      for (const material of [mesh.material].flat())
         for (const value of Object.values(material))
           if (value instanceof T.Texture) set.add(value);
-    };
-    for (const m of this.materials.materials.values())
-      if (m.userData.zone) add(m.userData.zone, m);
-    for (const mesh of this.props.meshes)
-      add(mesh.userData.zone, mesh.material);
+    }
+    const shared = this.arch?.material.textureMiB ?? 0;
     return Object.fromEntries(
       [...zones].map(([zone, set]) => [
         zone,
         Math.round(
-          ([...set].reduce((sum, t) => {
-            const img = t.image as { width?: number; height?: number } | null;
-            return sum + (img?.width ?? 0) * (img?.height ?? 0) * 4 * 1.33;
-          }, 0) /
-            1048576) *
+          (shared +
+            [...set].reduce((sum, t) => {
+              const img = t.image as { width?: number; height?: number } | null;
+              return sum + (img?.width ?? 0) * (img?.height ?? 0) * 4 * 1.33;
+            }, 0) /
+              1048576) *
             10,
         ) / 10,
       ]),
@@ -1120,6 +1014,7 @@ export class WorldView {
   stats() {
     return {
       props: this.props.stats(),
+      architecture: this.arch?.stats(),
       zoneTextureMiB: this.zoneTextureMiB(),
       preset: this.preset,
       drawCalls: this.drawCalls,
@@ -1160,8 +1055,10 @@ export class WorldView {
     this.post.dispose();
     this.reflection.dispose();
     this.environment?.dispose();
+    for (const mesh of this.meshes)
+      if (mesh instanceof T.InstancedMesh) mesh.dispose();
     this.props.dispose();
-    this.proxyMaterial.dispose();
+    this.arch?.dispose();
     this.materials.dispose();
     this.geometries.forEach((g) => g.dispose());
     this.extraMaterials.forEach((m) => m.dispose());
@@ -1169,47 +1066,4 @@ export class WorldView {
     this.renderer.renderLists.dispose();
   }
 }
-/** Split a box along every zone boundary that crosses it; each piece takes the
- * zone holding its centre (the box's own zone outside all zone bounds). */
-function zonePieces(
-  s: { position: Vec3; size: Vec3; zone: string },
-  zones: Level['zones'],
-) {
-  const cuts = (axis: 'x' | 'z') => {
-    const lo = s.position[axis] - s.size[axis] / 2,
-      hi = s.position[axis] + s.size[axis] / 2;
-    return [
-      ...new Set([
-        lo,
-        hi,
-        ...zones
-          .flatMap((z) =>
-            z.bounds ? [z.bounds.min[axis], z.bounds.max[axis]] : [],
-          )
-          .filter((v) => v > lo && v < hi),
-      ]),
-    ].sort((a, b) => a - b);
-  };
-  const xs = cuts('x'),
-    zs = cuts('z'),
-    pieces: { zone: string; position: Vec3; size: Vec3 }[] = [];
-  for (let i = 1; i < xs.length; i++)
-    for (let j = 1; j < zs.length; j++) {
-      const x = (xs[i - 1]! + xs[i]!) / 2,
-        z = (zs[j - 1]! + zs[j]!) / 2;
-      pieces.push({
-        zone:
-          zones.find(
-            (zn) =>
-              zn.bounds &&
-              x >= zn.bounds.min.x &&
-              x <= zn.bounds.max.x &&
-              z >= zn.bounds.min.z &&
-              z <= zn.bounds.max.z,
-          )?.id ?? s.zone,
-        position: { x, y: s.position.y, z },
-        size: { x: xs[i]! - xs[i - 1]!, y: s.size.y, z: zs[j]! - zs[j - 1]! },
-      });
-    }
-  return pieces;
-}
+const v3 = (x: number, y: number, z: number): Vec3 => ({ x, y, z });

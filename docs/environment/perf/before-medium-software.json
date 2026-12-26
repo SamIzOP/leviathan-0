@@ -1,0 +1,152 @@
+{
+  "label": "before-medium-software",
+  "preset": "MEDIUM",
+  "resolution": [1920, 1080],
+  "software": true,
+  "views": 28,
+  "drawCalls": {
+    "median": 358,
+    "p95": 450,
+    "max": 479
+  },
+  "triangles": {
+    "median": 320450,
+    "p95": 388540,
+    "max": 406528
+  },
+  "frameMs": {
+    "median": 652.1,
+    "p95": 663.2,
+    "max": 706.9
+  },
+  "heaviestRouteCamera": [0, 1.65, 81, 10, 3, 81],
+  "stations": {
+    "1-entrance-p1": {
+      "drawCalls": 479,
+      "triangles": 406528
+    },
+    "1-entrance-p2": {
+      "drawCalls": 377,
+      "triangles": 329817
+    },
+    "1-entrance-p3": {
+      "drawCalls": 315,
+      "triangles": 346296
+    },
+    "1-entrance-high": {
+      "drawCalls": 426,
+      "triangles": 351943
+    },
+    "2-tenements-p1": {
+      "drawCalls": 276,
+      "triangles": 269710
+    },
+    "2-tenements-p2": {
+      "drawCalls": 237,
+      "triangles": 202634
+    },
+    "2-tenements-p3": {
+      "drawCalls": 395,
+      "triangles": 258410
+    },
+    "2-tenements-high": {
+      "drawCalls": 326,
+      "triangles": 271947
+    },
+    "3-rail-p1": {
+      "drawCalls": 470,
+      "triangles": 354938
+    },
+    "3-rail-p2": {
+      "drawCalls": 255,
+      "triangles": 251128
+    },
+    "3-rail-p3": {
+      "drawCalls": 338,
+      "triangles": 229138
+    },
+    "3-rail-high": {
+      "drawCalls": 307,
+      "triangles": 250220
+    },
+    "4-pumps-p1": {
+      "drawCalls": 450,
+      "triangles": 391776
+    },
+    "4-pumps-p2": {
+      "drawCalls": 366,
+      "triangles": 388540
+    },
+    "4-pumps-p3": {
+      "drawCalls": 345,
+      "triangles": 357769
+    },
+    "4-pumps-high": {
+      "drawCalls": 359,
+      "triangles": 366333
+    },
+    "5-slag-p1": {
+      "drawCalls": 418,
+      "triangles": 371931
+    },
+    "5-slag-p2": {
+      "drawCalls": 418,
+      "triangles": 369806
+    },
+    "5-slag-p3": {
+      "drawCalls": 395,
+      "triangles": 344988
+    },
+    "5-slag-high": {
+      "drawCalls": 422,
+      "triangles": 382619
+    },
+    "6-hall-p1": {
+      "drawCalls": 303,
+      "triangles": 338857
+    },
+    "6-hall-p2": {
+      "drawCalls": 266,
+      "triangles": 320450
+    },
+    "6-hall-p3": {
+      "drawCalls": 352,
+      "triangles": 302874
+    },
+    "6-hall-high": {
+      "drawCalls": 315,
+      "triangles": 274937
+    },
+    "7-core-p1": {
+      "drawCalls": 438,
+      "triangles": 291023
+    },
+    "7-core-p2": {
+      "drawCalls": 376,
+      "triangles": 276524
+    },
+    "7-core-p3": {
+      "drawCalls": 258,
+      "triangles": 283230
+    },
+    "7-core-high": {
+      "drawCalls": 358,
+      "triangles": 230748
+    }
+  },
+  "world": {
+    "zoneTextureMiB": {
+      "rail": 228.4,
+      "pumps": 173.9,
+      "hall": 219.1,
+      "slag": 208.5,
+      "tenements": 236.4,
+      "core": 180.2,
+      "entrance": 256.4,
+      "boundary": 16
+    },
+    "geometries": 1544,
+    "textures": 262
+  },
+  "errors": []
+}

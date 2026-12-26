@@ -3,11 +3,13 @@ import { chromium } from 'playwright';
 import { getLevel } from '../packages/shared/src/level';
 import {
   boundsAudit,
+  slopeAudit,
   wallWalkAudit,
 } from '../packages/shared/src/collision-audit';
 const level = getLevel(),
   bounds = boundsAudit(level),
-  walk = wallWalkAudit(level);
+  walk = wallWalkAudit(level),
+  slopes = slopeAudit(level);
 console.log(
   JSON.stringify(
     { bounds: bounds.slice(0, 30), boundsCount: bounds.length, walk },
@@ -41,7 +43,7 @@ if (!process.argv.includes('--data-only')) {
 }
 await writeFile(
   'docs/layout/collision-audit.json',
-  JSON.stringify({ bounds, walk, sweep }, null, 2),
+  JSON.stringify({ bounds, walk, slopes, sweep }, null, 2),
 );
 const mismatches =
   (sweep as { mismatches?: unknown[] } | undefined)?.mismatches?.length ?? 0;
@@ -49,7 +51,9 @@ console.log(
   JSON.stringify({
     bounds: bounds.length,
     walk: walk.errors.length,
+    slopes: slopes.length,
     sweepMismatches: mismatches,
   }),
 );
-if (bounds.length || walk.errors.length || mismatches) process.exitCode = 1;
+if (bounds.length || walk.errors.length || slopes.length || mismatches)
+  process.exitCode = 1;

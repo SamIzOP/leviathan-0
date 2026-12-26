@@ -1,13 +1,14 @@
 {
   "bounds": [],
   "walk": {
-    "probes": 5292,
+    "probes": 16640,
     "errors": []
   },
+  "slopes": [],
   "sweep": {
     "rays": 3445464,
     "lines": 6852,
-    "meshCount": 3436,
+    "meshCount": 6057,
     "mismatches": []
   }
 }

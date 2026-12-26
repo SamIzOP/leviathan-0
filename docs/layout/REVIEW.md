@@ -1,4 +1,20 @@
-# Visual review — 23 October 2026
+# Visual review — 24 December 2026 (environment architecture pass)
+
+This section supersedes the October review below, which is kept as the record of what was wrong. All 28 fixed views (one elevated and three at player height in each district), 36 ground-level landmark views and all eleven room interiors were rendered from the final build and inspected one by one. The same cameras were used before and after.
+
+| October gap                                      | What the final captures show                                                                                                                                                                                                               | Result                                                       |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| Tall repetitive masses, repeated facade rhythm   | The 36–40 m gridded walls are gone. District walls are 22–26 m and carry their own frontages. Each building has its own outline, bay rhythm and materials; a test rejects two buildings that match in shape, even when turned or mirrored. | Resolved                                                     |
+| Floating roofs, detached crowns, hanging bunkers | Every roof, tank, bunker and gallery stands on something visible. `supportAudit` traces each piece to the ground by contact and reports none left over.                                                                                    | Resolved                                                     |
+| Overlapping tanks and machinery                  | Machinery was re-placed against the building footprints. No solid crosses another building in the inspected views.                                                                                                                         | Resolved                                                     |
+| Some landmarks only readable from the air        | Nine landmarks each have four standing positions 150–217 m away. A render with and without the landmark measures that it changes at least 4° of the picture. At those distances they are modest shapes above the roofs, not dominant ones. | Resolved by measurement; NEEDS HUMAN REVIEW for impact       |
+| Sparse interiors                                 | All eleven rooms have windows that match their outside wall, piers, a roof frame, a lamp and a name board. They remain large and very dark.                                                                                                | Improved; NEEDS HUMAN REVIEW                                 |
+| Broad empty ground                               | Setts, wet patches, drains, kerbs, spoil and yard fences break up the floors. The 8 m routes and combat spaces were not narrowed, so the widest yards (Bracken Courts, Vesper Core) are still open.                                        | Improved                                                     |
+| Reads as blockout                                | Surfaces have rust runs, damp footings, soot, spalled concrete, broken glazing and faded signs.                                                                                                                                            | Resolved in the captures; NEEDS HUMAN REVIEW for final taste |
+
+Before and after pairs, defects that remain and measurements are in [the environment report](../environment/REPORT.md).
+
+# Visual review — 23 October 2026 (superseded)
 
 The redesign is technically playable but **does not yet satisfy all of the requested visual acceptance criteria**. All 37 final world views and all six gallery views were inspected on the eleven contact sheets. The 15 baseline images and their measurements remain in [CRITIQUE.md](CRITIQUE.md). No image-difference score is presented as a substitute for visual judgment.
 

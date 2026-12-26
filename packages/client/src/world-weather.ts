@@ -19,6 +19,19 @@ export class WorldWeather {
       level.landmarks?.filter((l) => l.id.startsWith('stack-')) ?? [];
     const steam = level.audio.emitters.find((e) => e.kind === 'steam')
       ?.position ?? { x: -60, y: 0, z: -63 };
+    // Lowered yards: ripples there belong on the yard floor, not at street level.
+    const yards = (level.solids ?? []).filter((s) => /^sunken-\d+$/.test(s.id)),
+      pits = yards.map(
+        ({ position: p, size: d }) =>
+          new T.Vector4(
+            p.x - d.x / 2,
+            p.z - d.z / 2,
+            p.x + d.x / 2,
+            p.z + d.z / 2,
+          ),
+      ),
+      pitFloor = yards[0] ? yards[0].position.y + yards[0].size.y / 2 : 0;
+    if (!pits.length) pits.push(new T.Vector4());
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 128;
     const c = canvas.getContext('2d')!,
@@ -54,14 +67,16 @@ export class WorldWeather {
           },
           cloud: { value: cloud },
           fogColor: { value: new T.Color(level.atmosphere.horizon) },
+          pits: { value: pits },
+          pitFloor: { value: pitFloor },
         },
         vertexShader: `
-      uniform float time,type;uniform vec3 cameraPos,wind;varying vec2 vUv;varying float age,dist;
+      uniform float time,type,pitFloor;uniform vec3 cameraPos,wind;uniform vec4 pits[${pits.length}];varying vec2 vUv;varying float age,dist;
       void main(){vUv=uv;vec3 p=instanceMatrix[3].xyz;float seed=instanceMatrix[0][0];age=fract(seed+time*.026);
         vec2 size=vec2(1.);
         if(type<.5){p.y=mod(p.y-time*17.,26.)-4.;p.x+=sin(time*.5+seed)*.2;p+=cameraPos;size=vec2(.018,.7);}
         else if(type<1.5){p+=vec3(age*65.,age*25.,age*5.);size=vec2(8.+age*25.);}
-        else if(type<2.5){p+=vec3(cameraPos.x,0.,cameraPos.z);p.xz=floor(p.xz*.5)*2.;p.y=.03;size=vec2(.35+age*.7);}
+        else if(type<2.5){p+=vec3(cameraPos.x,0.,cameraPos.z);p.xz=floor(p.xz*.5)*2.;p.y=.03;for(int i=0;i<${pits.length};i++)if(p.x>pits[i].x&&p.x<pits[i].z&&p.z>pits[i].y&&p.z<pits[i].w)p.y=pitFloor+.03;size=vec2(.35+age*.7);}
         else {p+=vec3(age*2.,age*3.,0.);size=vec2(.6+age*2.);}
         vec4 mv=viewMatrix*vec4(p,1.);dist=length(mv.xyz);
         if(type>1.5&&type<2.5){p+=vec3(position.x*size.x,0.,position.y*size.y);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}
@@ -131,6 +146,8 @@ export class WorldWeather {
     this.materials.forEach((m) => m.dispose());
     this.geometries.forEach((g) => g.dispose());
     this.textures.forEach((t) => t.dispose());
+    for (const o of this.group.children)
+      if (o instanceof T.InstancedMesh) o.dispose();
     this.group.clear();
   }
 }

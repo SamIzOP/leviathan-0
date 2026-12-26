@@ -161,10 +161,8 @@ for (const peer of bots) {
   }
 }
 // 3. Perimeter pieces carry no traversal flags.
-const perimeter = level.colliders.filter((c) =>
-  /^(perimeter-|seal-buttress-)/.test(c.id),
-);
-assert(perimeter.length >= 9);
+const perimeter = level.colliders.filter((c) => c.id.startsWith('perimeter-'));
+assert.equal(perimeter.length, 4);
 assert(perimeter.every((c) => !c.wallRunnable && !c.mantleable));
 // 4. Adversarial full-movement search from every elevated platform near the perimeter.
 const started = performance.now();
@@ -185,7 +183,7 @@ const report = {
   secondsPerDirection: 60,
   simulationTicks: 14400,
   outOfBoundsRecovered: 24,
-  flood,
+  flood: { ...flood, positions: undefined },
   samples,
 };
 await writeFile(

@@ -278,7 +278,8 @@ export class Renderer {
     }
     if (this.world?.ready) {
       this.world.render(this.camera, now, local?.move?.mode);
-      this.overlay?.(this.renderer, now);
+      // Review cameras (worldDebug.view) frame the world without the viewmodel.
+      if (this.world.mode !== 'review') this.overlay?.(this.renderer, now);
     }
   }
 }

@@ -1,6 +1,10 @@
+import { MOVE } from './config';
 import type { Level, Surface } from './level';
-import { LevelKit } from './level-kit';
-import { forgeAsset, seeded } from './forge-data';
+import { LevelKit, v } from './level-kit';
+import { seeded } from './forge-data';
+import { forgeFootprint } from './forge-sizes';
+import { PLANT_PLACEMENT } from './forge-plant';
+import { STRUCTURE_PLACEMENT } from './forge-structures';
 import { ASSET_MODELS } from './asset-catalog';
 type Vec = { x: number; y: number; z: number };
 /** A placeable dressing kind: a CC0 catalog model (procedural forge fallback) or a
@@ -59,74 +63,6 @@ const FORGE: Record<string, string[]> = {
   bucket: ['drum'],
   misc: ['crate'],
 };
-const forgeSize = (family: string): Vec => {
-  const a = forgeAsset(family, 0);
-  let x0 = Infinity,
-    y0 = Infinity,
-    z0 = Infinity,
-    x1 = -Infinity,
-    y1 = -Infinity,
-    z1 = -Infinity;
-  for (const p of a.parts) {
-    x0 = Math.min(x0, p.position.x - p.size.x / 2);
-    x1 = Math.max(x1, p.position.x + p.size.x / 2);
-    y0 = Math.min(y0, p.position.y - p.size.y / 2);
-    y1 = Math.max(y1, p.position.y + p.size.y / 2);
-    z0 = Math.min(z0, p.position.z - p.size.z / 2);
-    z1 = Math.max(z1, p.position.z + p.size.z / 2);
-  }
-  return { x: x1 - x0, y: y1 - y0, z: z1 - z0 };
-};
-/** Real-world sizes for forge families whose recipe is unit-scaled. */
-const FORGE_SIZE: Record<string, Vec> = {
-  barrel: { x: 0.6, y: 0.9, z: 0.6 },
-  drum: { x: 0.58, y: 0.88, z: 0.58 },
-  crate: { x: 1.1, y: 0.9, z: 1.1 },
-  pallet: { x: 1.2, y: 0.15, z: 1.0 },
-  pipe: { x: 0.6, y: 0.6, z: 4 },
-  'curved-pipe': { x: 2.4, y: 2.4, z: 0.6 },
-  manifold: { x: 1.8, y: 1.4, z: 0.8 },
-  valve: { x: 0.6, y: 0.9, z: 0.6 },
-  tank: { x: 2.2, y: 2.6, z: 2.2 },
-  vat: { x: 3, y: 2.4, z: 3 },
-  'gas-cylinder': { x: 0.32, y: 1.5, z: 0.32 },
-  'electrical-cabinet': { x: 1.2, y: 1.9, z: 0.6 },
-  transformer: { x: 2, y: 2.2, z: 1.6 },
-  substation: { x: 3.2, y: 2.6, z: 2.4 },
-  'chain-link-fence': { x: 4, y: 2.2, z: 0.2 },
-  railing: { x: 3, y: 1.1, z: 0.12 },
-  floodlight: { x: 0.8, y: 5.5, z: 0.8 },
-  'lamp-post': { x: 0.4, y: 6, z: 0.4 },
-  cart: { x: 1.4, y: 1, z: 0.8 },
-  press: { x: 2.4, y: 3, z: 2 },
-  generator: { x: 2.2, y: 1.6, z: 1.2 },
-  workstation: { x: 2, y: 1.2, z: 0.9 },
-  conveyor: { x: 5, y: 1.1, z: 1.2 },
-  forklift: { x: 1.3, y: 2.2, z: 2.6 },
-  'jersey-barrier': { x: 3, y: 0.8, z: 0.6 },
-  barrier: { x: 2, y: 1, z: 0.4 },
-  'concrete-block': { x: 1.6, y: 0.8, z: 0.8 },
-  bollard: { x: 0.3, y: 1, z: 0.3 },
-  dumpster: { x: 2, y: 1.4, z: 1.2 },
-  'wheelie-bin': { x: 0.6, y: 1.05, z: 0.7 },
-  tire: { x: 0.9, y: 0.35, z: 0.9 },
-  ladder: { x: 0.5, y: 3.6, z: 0.15 },
-  vent: { x: 1, y: 1.2, z: 1 },
-  duct: { x: 0.8, y: 0.8, z: 3.5 },
-  'power-pole': { x: 0.5, y: 6.5, z: 0.5 },
-  locker: { x: 1, y: 2, z: 0.6 },
-  sign: { x: 1.6, y: 2.2, z: 0.12 },
-  'cable-tray': { x: 3, y: 0.3, z: 0.5 },
-  debris: { x: 1.4, y: 0.35, z: 1 },
-  rubble: { x: 2.4, y: 0.9, z: 2 },
-  truss: { x: 5, y: 0.6, z: 0.6 },
-  'sedan-wreck': { x: 1.9, y: 1.4, z: 4.5 },
-  'van-wreck': { x: 2.1, y: 2.3, z: 5.2 },
-  'small-truck-wreck': { x: 2.3, y: 2.6, z: 6 },
-  'open-container': { x: 2.44, y: 2.6, z: 6.1 },
-  'broken-container': { x: 2.44, y: 2.6, z: 6.1 },
-  tarpaulin: { x: 1.8, y: 0.9, z: 1.4 },
-};
 export function propKinds(): Record<string, PropKind[]> {
   const kinds: Record<string, PropKind[]> = {};
   // Near-zero footprints (a 4 cm conduit piece) would only pad prop counts.
@@ -144,9 +80,21 @@ export function propKinds(): Record<string, PropKind[]> {
         key: `prop.${family}`,
         fallback: `prop.${family}`,
         category,
-        size: FORGE_SIZE[family] ?? forgeSize(family),
+        size: forgeFootprint(family),
         surface: SURFACE[category] ?? 'metal',
       });
+  // Authored plant and structures small enough to scatter as loose dressing.
+  for (const [family, category] of Object.entries({
+    ...PLANT_PLACEMENT,
+    ...STRUCTURE_PLACEMENT,
+  }))
+    (kinds[category] ??= []).push({
+      key: `prop.${family}`,
+      fallback: `prop.${family}`,
+      category,
+      size: forgeFootprint(family),
+      surface: SURFACE[category] ?? 'metal',
+    });
   return kinds;
 }
 /** Zone identities as weighted category palettes (ground clusters). */
@@ -327,6 +275,13 @@ const pickWeighted = (palette: [string, number][], r: number) => {
   for (const [c, w] of palette) if ((t -= w) <= 0) return c;
   return palette.at(-1)![0];
 };
+type Box = Level['colliders'][number];
+type Bounds = Pick<Box, 'min' | 'max'>;
+/** Tallest prop a player can mantle onto from the ground. */
+const CLIMBABLE = 2.6,
+  /** Height of a jump plus a double jump, and how far a slide-jump carries. */
+  RISE = MOVE.jumpHeight + MOVE.doubleJump ** 2 / (2 * MOVE.gravity),
+  HOP = 15;
 /** Dressing pass: real props on every district floor and roof, collision as simple
  * boxes (the shared solid's footprint), decorative-only items classified. */
 export function dressProps(k: LevelKit, ctx: DressContext) {
@@ -394,7 +349,6 @@ export function dressProps(k: LevelKit, ctx: DressContext) {
     };
   };
   // Local 8 m grid over colliders (including props as they are added).
-  type Box = Level['colliders'][number];
   const grid = new Map<string, Box[]>(),
     CELL = 8;
   const cells = (x0: number, z0: number, x1: number, z1: number) => {
@@ -426,6 +380,31 @@ export function dressProps(k: LevelKit, ctx: DressContext) {
           p.z - p.d / 2 - pad < b.max.z,
       ),
     );
+  /** Could a player hop from one top to the other? Lamps and poles would
+   * otherwise become the missing rung of a climb onto the district walls. */
+  const hop = (low: Bounds, high: Bounds) =>
+      low.max.y > high.max.y - RISE &&
+      low.max.y < high.max.y &&
+      Math.hypot(
+        Math.max(0, low.min.x - high.max.x, high.min.x - low.max.x),
+        Math.max(0, low.min.z - high.max.z, high.min.z - low.max.z),
+      ) < HOP,
+    tall: Bounds[] = [];
+  /** A tall prop needs no top near it, and later props may not provide one. */
+  const rung = (p: Placement) => {
+    const box = {
+      min: v(p.x - p.w / 2, p.y, p.z - p.d / 2),
+      max: v(p.x + p.w / 2, p.y + p.h, p.z + p.d / 2),
+    };
+    if (tall.some((high) => hop(box, high))) return true;
+    if (p.y !== 0 || p.h <= CLIMBABLE) return false;
+    return cells(
+      box.min.x - HOP,
+      box.min.z - HOP,
+      box.max.x + HOP,
+      box.max.z + HOP,
+    ).some((key) => (grid.get(key) ?? []).some((low) => hop(low, box)));
+  };
   // Least-used kind first (seeded tie-break), so every catalog model and forge
   // family in a category gets placed before any repeats.
   const usage = new Map<string, number>();
@@ -450,7 +429,18 @@ export function dressProps(k: LevelKit, ctx: DressContext) {
     f.w = Math.max(f.w, 0.12);
     f.d = Math.max(f.d, 0.12);
     const p = { x, y, z, ...f };
+    // A cluster grows outward from its anchor and must not cross the district edge.
+    const b = level.zones.find((other) => other.id === zone)?.bounds;
+    if (
+      b &&
+      (x - f.w / 2 < b.min.x ||
+        x + f.w / 2 > b.max.x ||
+        z - f.d / 2 < b.min.z ||
+        z + f.d / 2 > b.max.z)
+    )
+      return false;
     if (overlaps(p, 0.12)) return false;
+    if (rung(p)) return false;
     if (
       !(y === 0 ? ctx.clear : ctx.roofClear)(
         x,
@@ -485,7 +475,8 @@ export function dressProps(k: LevelKit, ctx: DressContext) {
     }
     const c = k.box(id, x, y, z, f.w, f.h, f.d, kind.surface, false);
     insert(c);
-    c.mantleable = f.h >= 0.5 && f.h <= 2.6 && Math.min(f.w, f.d) >= 0.6;
+    if (y === 0 && f.h > CLIMBABLE) tall.push(c);
+    c.mantleable = f.h >= 0.5 && f.h <= CLIMBABLE && Math.min(f.w, f.d) >= 0.6;
     const s = solids.at(-1)!;
     s.prop = kind.key;
     s.fallback = kind.fallback;
@@ -591,12 +582,29 @@ export function dressProps(k: LevelKit, ctx: DressContext) {
     const top = roof.position.y + roof.size.y / 2,
       hw = roof.size.x / 2 - 2.2,
       hd = roof.size.z / 2 - 2.2;
+    // Attics and slates over this roof, solid or drawn: nothing belongs inside
+    // them or in the gap beneath.
+    const above = [...solids, ...(level.skins ?? [])].filter(
+      (s) =>
+        s.position.y + s.size.y / 2 > top + 0.3 &&
+        Math.abs(s.position.x - roof.position.x) <
+          (roof.size.x + s.size.x) / 2 &&
+        Math.abs(s.position.z - roof.position.z) < (roof.size.z + s.size.z) / 2,
+    );
     const supported = (p: Placement) =>
       Math.abs(p.x - roof.position.x) + p.w / 2 <= hw + 1.5 &&
-      Math.abs(p.z - roof.position.z) + p.d / 2 <= hd + 1.5;
-    const want = Math.max(5, Math.round((roof.size.x * roof.size.z) / 90));
+      Math.abs(p.z - roof.position.z) + p.d / 2 <= hd + 1.5 &&
+      !above.some(
+        (s) =>
+          // A squat unit may sit under a high beam, but not in the low gap of an attic.
+          s.position.y - s.size.y / 2 < top + Math.max(3, p.h + 0.3) &&
+          Math.abs(s.position.x - p.x) < (s.size.x + p.w) / 2 &&
+          Math.abs(s.position.z - p.z) < (s.size.z + p.d) / 2,
+      );
+    // Many roofs are pitched now, so the flat ones carry more of the plant.
+    const want = Math.max(6, Math.round((roof.size.x * roof.size.z) / 45));
     let here = 0;
-    for (let attempt = 0; attempt < 400 && here < want; attempt++) {
+    for (let attempt = 0; attempt < 900 && here < want; attempt++) {
       const kindList = pool(pickWeighted(ROOF_PALETTE, rng()));
       const kind = choose(kindList);
       if (

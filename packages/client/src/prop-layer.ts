@@ -3,7 +3,14 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Vec3 } from '@leviathan/shared';
 import { forgeAsset, type Recipe } from '../../shared/src/forge-data';
 import { primitive, partMatrix, RECIPES } from './forge';
-import { grime, type WorldMaterials } from './world-materials';
+import { grime } from './world-materials';
+import {
+  MergeBuffer,
+  fromGeometry,
+  template,
+  type Template,
+} from './arch-geometry';
+import { layerIndex, type ArchMaterial } from './arch-material';
 import type { WorldAssets } from './world-assets';
 /** One dressing prop: the shared level fixes its footprint; the client picks the look. */
 export interface PropPlacement {
@@ -18,13 +25,22 @@ export interface PropPlacement {
   tint: number;
 }
 interface Prototype {
+  /** Imported model, instanced. */
   parts: { geometry: T.BufferGeometry; material: T.Material }[];
+  /** Procedural model, merged into the shared architecture material. */
+  forge?: ForgePiece[][];
   bounds: T.Box3;
   source: string;
-  triangles: number;
 }
-/** CC0 material sets for procedural prop recipes; glass, rubber and tarp stay procedural. */
-const RECIPE_MATERIALS: Partial<Record<Recipe, string>> = {
+interface ForgePiece {
+  shape: Template;
+  matrix: T.Matrix4;
+  size: [number, number, number];
+  rgb: [number, number, number];
+  layer: number;
+}
+/** Architecture texture layers for procedural prop recipes. */
+const RECIPE_LAYERS: Record<Recipe, string> = {
   steel: 'metal.painted',
   rust: 'metal.rusted',
   galvanized: 'metal.plates',
@@ -33,6 +49,9 @@ const RECIPE_MATERIALS: Partial<Record<Recipe, string>> = {
   concrete: 'concrete.stained',
   brick: 'brick.red',
   wood: 'wood.planks',
+  rubber: 'plain',
+  glass: 'plain',
+  tarp: 'plain',
 };
 interface Bucket {
   key: string;
@@ -42,13 +61,16 @@ interface Bucket {
 const CELL = 48;
 /** Distance culling per preset; big silhouettes (tanks, containers) stay longer. */
 const RANGE = { LOW: 55, MEDIUM: 100, HIGH: 140 } as const;
+/** Procedural props swap to their reduced model (no detail parts, six-sided
+ * round stock) beyond this distance. */
+const LOD_RANGE = { LOW: 22, MEDIUM: 40, HIGH: 60 } as const;
 const triangles = (g: T.BufferGeometry) =>
   (g.index ? g.index.count : g.attributes.position!.count) / 3;
 const count = (m: T.Mesh) => (m instanceof T.InstancedMesh ? m.count : 1);
 /** Dressing props: each prototype loads once (imported GLB, else the procedural
  * forge family). Imported models are instanced per 48 m cell; procedural props
- * share eleven recipe materials, so they are merged per cell and material, which
- * bounds draw calls however many families a cell mixes. Frustum and distance
+ * share the architecture material, so a cell is one draw call however many
+ * families it mixes, at two levels of detail. Frustum and distance
  * culling work per cell. Yaw, fitted scale and grey tint vary repeats. Collision
  * stays the shared solid's nominal primitive. */
 export class PropLayer {
@@ -64,10 +86,11 @@ export class PropLayer {
   private geometries: T.BufferGeometry[] = [];
   private ownedMaterials: T.Material[] = [];
   private textures = new Set<T.Texture>();
-  private recipeMaterials = new Map<Recipe, T.MeshStandardMaterial>();
+  /** Models that did not load: their other placements go straight to the forge. */
+  private failed = new Set<string>();
   constructor(
     private root: T.Group,
-    private materials: WorldMaterials,
+    private shared: ArchMaterial | undefined,
     private seed: number,
     private haze: { heightFog: number; horizon: string },
   ) {}
@@ -76,7 +99,7 @@ export class PropLayer {
   }
   private async assetPrototype(assets: WorldAssets, key: string) {
     const path = assets.manifest.models[key];
-    if (!path || !(await assetExists(assets, path))) return null;
+    if (!path || !(await assets.exists(path))) return null;
     try {
       const gltf = await assets.loader.loadAsync(path);
       gltf.scene.updateMatrixWorld(true);
@@ -120,43 +143,9 @@ export class PropLayer {
       return null;
     }
   }
-  /** Vertex-coloured copy of the recipe's world material, so merged props keep
-   * their per-prop tint without touching the shared architecture materials. */
-  private recipeMaterial(recipe: Recipe) {
-    let m = this.recipeMaterials.get(recipe);
-    if (!m) {
-      const r = RECIPES[recipe];
-      m = this.materials.get(r.surface, r.color).clone();
-      m.vertexColors = true;
-      m.userData = {
-        worldSurface: r.surface,
-        worldColor: r.color,
-        materialKey: RECIPE_MATERIALS[recipe],
-      };
-      grime(m, this.haze.heightFog, this.haze.horizon, true, 0.35);
-      this.recipeMaterials.set(recipe, m);
-      this.ownedMaterials.push(m);
-    }
-    return m;
-  }
   /** Imported prop textures, uploaded during loading rather than on first sight. */
   get uploads() {
     return [...this.textures];
-  }
-  /** Recipe materials, for CC0 map assignment and preset texture swaps. */
-  get forgeMaterials() {
-    return [...this.recipeMaterials.values()];
-  }
-  /** Follow a preset's procedural maps; imported CC0 maps are preset independent. */
-  retexture(next: WorldMaterials) {
-    for (const m of this.recipeMaterials.values()) {
-      if (m.userData.realMaps) continue;
-      const base = next.get(m.userData.worldSurface, m.userData.worldColor);
-      m.map = base.map;
-      m.bumpMap = base.bumpMap;
-      m.roughnessMap = base.roughnessMap;
-      m.needsUpdate = true;
-    }
   }
   private shrunk = new Map<T.Texture, T.Texture>();
   private tier(material: T.MeshStandardMaterial, size: number) {
@@ -201,54 +190,68 @@ export class PropLayer {
     }
     material.needsUpdate = true;
   }
-  private forgePrototype(key: string, variant: number) {
-    const asset = forgeAsset(key, variant, this.seed, 0);
-    const byMaterial = new Map<T.Material, T.BufferGeometry[]>();
-    for (const part of asset.parts) {
-      const material = this.recipeMaterial(part.recipe);
-      const g = primitive(part.shape).applyMatrix4(partMatrix(part));
-      for (const name of Object.keys(g.attributes))
-        if (!['position', 'normal', 'uv'].includes(name))
-          g.deleteAttribute(name);
-      const n = g.attributes.position!.count;
-      if (!g.attributes.uv)
-        g.setAttribute(
-          'uv',
-          new T.Float32BufferAttribute(new Float32Array(n * 2), 2),
-        );
-      if (!g.index) g.setIndex([...Array(n).keys()]);
-      byMaterial.set(material, [...(byMaterial.get(material) ?? []), g]);
-    }
-    const parts: Prototype['parts'] = [];
-    for (const [material, list] of byMaterial) {
-      const merged = mergeGeometries(list, false) ?? list[0]!;
-      list.forEach((g) => g !== merged && g.dispose());
-      parts.push({ geometry: merged, material });
-    }
-    return this.finish(parts, 'procedural');
+  private shapes = new Map<string, Template>();
+  /** Both detail levels of a procedural model, as merge-ready pieces. */
+  private forgePrototype(key: string, variant: number): Prototype {
+    const bounds = new T.Box3(),
+      forge = [0, 1].map((lod) =>
+        forgeAsset(key, variant, this.seed, lod).parts.map(
+          (part): ForgePiece => {
+            const id = `${part.shape}/${lod}`;
+            let shape = this.shapes.get(id);
+            if (!shape)
+              this.shapes.set(
+                id,
+                (shape =
+                  part.shape === 'box'
+                    ? template('box')
+                    : fromGeometry(primitive(part.shape, lod))),
+              );
+            const { color } = RECIPES[part.recipe],
+              c = new T.Color(color).convertLinearToSRGB();
+            const matrix = partMatrix(part);
+            if (!lod) {
+              const p = new T.Vector3();
+              for (let i = 0; i < shape.position.length; i += 3)
+                bounds.expandByPoint(
+                  p.fromArray(shape.position, i).applyMatrix4(matrix),
+                );
+            }
+            return {
+              shape,
+              matrix,
+              size: [part.size.x, part.size.y, part.size.z],
+              rgb: [c.r, c.g, c.b],
+              layer: layerIndex(RECIPE_LAYERS[part.recipe]),
+            };
+          },
+        ),
+      );
+    return { parts: [], forge, bounds, source: 'procedural' };
   }
   private finish(parts: Prototype['parts'], source: string): Prototype {
     const bounds = new T.Box3();
-    let tris = 0;
     for (const p of parts) {
       p.geometry.computeBoundingBox();
       bounds.union(p.geometry.boundingBox!);
-      tris += triangles(p.geometry);
       this.geometries.push(p.geometry);
     }
-    return { parts, bounds, source, triangles: tris };
+    return { parts, bounds, source };
   }
   private async prototype(assets: WorldAssets, p: PropPlacement) {
     const procedural = p.key.startsWith('prop.') ? p.key : p.fallback;
     const variant = [...p.id].reduce((sum, c) => sum + c.charCodeAt(0), 0) % 3;
-    const id = assets.manifest.models[p.key]
-      ? p.key
-      : `${procedural}#${variant}`;
+    const id =
+      assets.manifest.models[p.key] && !this.failed.has(p.key)
+        ? p.key
+        : `${procedural}#${variant}`;
     let proto = this.prototypes.get(id);
     if (proto) return { id, proto };
-    proto = (await this.assetPrototype(assets, p.key)) ?? undefined;
+    if (id === p.key)
+      proto = (await this.assetPrototype(assets, p.key)) ?? undefined;
     if (proto) this.status[p.key] = proto.source;
     else {
+      this.failed.add(p.key);
       const fallbackId = `${procedural}#${variant}`;
       proto = this.prototypes.get(fallbackId);
       if (!proto) {
@@ -305,10 +308,10 @@ export class PropLayer {
         string,
         {
           zone: string;
-          material: T.Material;
+          lod: number;
           large: boolean;
-          parts: T.BufferGeometry[];
-          ids: string[];
+          buffer: MergeBuffer;
+          ids: Set<string>;
         }
       >();
     // Seeded grey-scale tint with a faint rust or cold cast, never saturated.
@@ -317,37 +320,64 @@ export class PropLayer {
         w = Math.sin(p.tint * 41.7) * 0.05;
       return color.setRGB(g * (1 + w), g, g * (1 - w * 0.8));
     };
+    const full = new T.Matrix4();
     for (const b of buckets.values()) {
       const proto = this.prototypes.get(b.protoId)!,
         large = proto.bounds.getSize(new T.Vector3()).length() > 6;
       const matrices = b.items.map((p) => this.matrix(p, proto.bounds));
-      if (proto.source === 'procedural') {
+      if (proto.forge) {
         b.items.forEach((p, i) => {
           const c = tint(p);
-          for (const part of proto.parts) {
-            const key = `${p.zone}|${b.key}|${part.material.uuid}|${large}`;
+          proto.forge!.forEach((pieces, lod) => {
+            const key = `${b.key}|${p.zone}|${large}|${lod}`;
             let group = merged.get(key);
             if (!group)
               merged.set(
                 key,
                 (group = {
                   zone: p.zone,
-                  material: part.material,
+                  lod,
                   large,
-                  parts: [],
-                  ids: [],
+                  buffer: new MergeBuffer(),
+                  ids: new Set(),
                 }),
               );
-            const g = part.geometry.clone().applyMatrix4(matrices[i]!),
-              n = g.attributes.position!.count,
-              rgb = new Uint8Array(n * 3);
-            for (let v = 0; v < n; v++)
-              rgb.set([c.r * 255, c.g * 255, c.b * 255], v * 3);
-            g.setAttribute('color', new T.Uint8BufferAttribute(rgb, 3, true));
-            group.parts.push(g);
-            group.ids.push(p.id);
-          }
+            group.ids.add(p.id);
+            for (const piece of pieces) {
+              const e = full.multiplyMatrices(
+                matrices[i]!,
+                piece.matrix,
+              ).elements;
+              group.buffer.add(
+                piece.shape,
+                [
+                  e[0],
+                  e[4],
+                  e[8],
+                  e[12],
+                  e[1],
+                  e[5],
+                  e[9],
+                  e[13],
+                  e[2],
+                  e[6],
+                  e[10],
+                  e[14],
+                ] as number[],
+                piece.size,
+                {
+                  rgb: [
+                    piece.rgb[0] * c.r,
+                    piece.rgb[1] * c.g,
+                    piece.rgb[2] * c.b,
+                  ],
+                  layer: piece.layer,
+                },
+              );
+            }
+          });
         });
+        if (await yieldEvery()) return;
         continue;
       }
       for (const part of proto.parts) {
@@ -370,17 +400,20 @@ export class PropLayer {
         );
       }
     }
+    let sphere: T.Sphere | null = null;
     for (const group of merged.values()) {
-      const geometry = mergeGeometries(group.parts, false)!;
-      group.parts.forEach((g) => g.dispose());
-      geometry.computeBoundingSphere();
+      const geometry = group.buffer.build();
+      // A cell's reduced model follows its full one and switches at its distance.
+      if (group.lod) geometry.boundingSphere = sphere;
+      else sphere = geometry.boundingSphere;
       this.geometries.push(geometry);
       this.place(
-        new T.Mesh(geometry, group.material),
+        new T.Mesh(geometry, this.shared!.opaque),
         group.zone,
         'procedural',
-        [...new Set(group.ids)],
+        [...group.ids],
         group.large,
+        group.lod,
       );
       if (await yieldEvery()) return;
     }
@@ -391,8 +424,9 @@ export class PropLayer {
     prop: string,
     sources: string[],
     large: boolean,
+    lod?: number,
   ) {
-    mesh.userData = { zone, prop, sources, large };
+    mesh.userData = { zone, prop, sources, large, lod };
     this.root.add(mesh);
     this.meshes.push(mesh);
   }
@@ -403,10 +437,12 @@ export class PropLayer {
         mesh instanceof T.InstancedMesh
           ? mesh.boundingSphere
           : mesh.geometry.boundingSphere;
+      if (!s) continue;
+      const distance = camera.position.distanceTo(s.center) - s.radius,
+        { lod, large } = mesh.userData as { lod?: number; large: boolean };
       mesh.visible =
-        !s ||
-        camera.position.distanceTo(s.center) - s.radius <
-          range * (mesh.userData.large ? 1.8 : 1);
+        distance < range * (large ? 1.8 : 1) &&
+        (lod === undefined || lod === Number(distance > LOD_RANGE[preset]));
     }
   }
   /** Per-zone dressing statistics for reports and budget checks. */
@@ -429,6 +465,7 @@ export class PropLayer {
     for (const mesh of this.meshes) {
       const z = zones[mesh.userData.zone as string];
       if (!z) continue;
+      if (mesh.userData.lod === 1) continue;
       z.drawCalls++;
       z.triangles += triangles(mesh.geometry) * count(mesh);
     }
@@ -460,22 +497,6 @@ export class PropLayer {
     this.ownedMaterials = [];
     this.textures.clear();
     this.prototypes.clear();
-    this.recipeMaterials.clear();
     this.shrunk.clear();
   }
-}
-const existence = new WeakMap<WorldAssets, Map<string, Promise<boolean>>>();
-function assetExists(assets: WorldAssets, path: string) {
-  let cache = existence.get(assets);
-  if (!cache) existence.set(assets, (cache = new Map()));
-  let found = cache.get(path);
-  if (!found) {
-    found = fetch(path, { method: 'HEAD' })
-      .then(
-        (r) => r.ok && !r.headers.get('content-type')?.includes('text/html'),
-      )
-      .catch(() => false);
-    cache.set(path, found);
-  }
-  return found;
 }

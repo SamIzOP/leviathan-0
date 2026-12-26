@@ -1,6 +1,9 @@
 import type { Box, Vec3 } from './types';
+import type { LayeredShape } from './solid-shapes';
 import { stairRun } from './stairs';
 import { INDUSTRIAL_FAMILIES, industrialParts } from './forge-industrial';
+import { PLANT_FAMILIES, plantParts } from './forge-plant';
+import { STRUCTURE_FAMILIES, structureParts } from './forge-structures';
 export type Recipe =
   | 'steel'
   | 'rust'
@@ -14,6 +17,13 @@ export type Recipe =
   | 'tarp'
   | 'pale';
 export type Primitive =
+  | LayeredShape
+  | 'cylinderX'
+  | 'elbow'
+  | 'dome'
+  | 'cone'
+  | 'ball'
+  | 'ring'
   | 'box'
   | 'bevel'
   | 'cylinder'
@@ -45,6 +55,8 @@ export interface ForgeAsset {
 }
 export const FORGE_CATALOG = [
   ...INDUSTRIAL_FAMILIES,
+  ...(Object.keys(PLANT_FAMILIES) as (keyof typeof PLANT_FAMILIES)[]),
+  ...(Object.keys(STRUCTURE_FAMILIES) as (keyof typeof STRUCTURE_FAMILIES)[]),
   'container',
   'crate',
   'pallet',
@@ -126,8 +138,7 @@ export function forgeAsset(
   if (key === 'car') key = 'sedan';
   if (!FORGE_CATALOG.includes(key as ForgeKey))
     throw new Error('Unknown forge asset: ' + key);
-  const random = seeded(seed + variant * 107),
-    parts: Part[] = [];
+  const parts: Part[] = [];
   const v = (x: number, y: number, z: number): Vec3 => ({ x, y, z });
   const add = (
     shape: Primitive,
@@ -226,10 +237,10 @@ export function forgeAsset(
       rail(x + side * 0.35, height / 2, z, 0.07, height, 0.08);
     for (let y = 0.3; y < height; y += 0.3) rail(x, y, z, 0.7, 0.05, 0.07);
   };
-  const vehicle = /^(sedan|hatchback|pickup|small-truck|van)(-wreck)?$/.test(
-    key,
-  );
+  const vehicle = /^(sedan|hatchback|pickup|small-truck|van)$/.test(key);
   const large =
+    key in PLANT_FAMILIES ||
+    key in STRUCTURE_FAMILIES ||
     (INDUSTRIAL_FAMILIES as readonly string[]).includes(key) ||
     [
       'tank',
@@ -242,42 +253,43 @@ export function forgeAsset(
       'smokestack',
       'stair-run',
     ].includes(key);
-  const industrial = industrialParts(key, variant, seed, lod);
+  // Authored modules win, so they can also replace older families in place.
+  const industrial =
+    plantParts(key, variant, seed, lod) ??
+    structureParts(key, variant, seed, lod) ??
+    industrialParts(key, variant, lod);
   if (industrial) parts.push(...industrial);
   else if (vehicle) {
-    const base = key.replace('-wreck', ''),
-      wreck = key.endsWith('-wreck');
-    const width = base === 'small-truck' ? 2.3 : base === 'van' ? 2.1 : 1.8;
+    const width = key === 'small-truck' ? 2.3 : key === 'van' ? 2.1 : 1.8;
     const length =
-      base === 'hatchback'
+      key === 'hatchback'
         ? 3.7
-        : base === 'small-truck'
+        : key === 'small-truck'
           ? 6.2
-          : base === 'van'
+          : key === 'van'
             ? 5.2
             : 4.5;
     const height =
-      base === 'van'
+      key === 'van'
         ? 2.6
-        : base === 'small-truck'
+        : key === 'small-truck'
           ? 2.8
-          : base === 'pickup'
+          : key === 'pickup'
             ? 1.8
             : 1.5;
     const paint: Recipe =
-      base === 'van' && !wreck ? 'pale' : variant === 1 ? 'rust' : 'steel';
+      key === 'van' ? 'pale' : variant === 1 ? 'rust' : 'steel';
     add('bevel', 0, 0.65, 0, width, 0.65, length, paint);
-    const cabZ =
-      base === 'pickup' || base === 'small-truck' ? -length * 0.22 : 0;
+    const cabZ = key === 'pickup' || key === 'small-truck' ? -length * 0.22 : 0;
     const cabLength =
-      base === 'van'
+      key === 'van'
         ? length * 0.9
-        : base === 'hatchback'
+        : key === 'hatchback'
           ? length * 0.65
           : length * 0.43;
     add(
-      base === 'van' ? 'bevel' : 'cabin',
-      wreck ? 0.12 : 0,
+      key === 'van' ? 'bevel' : 'cabin',
+      0,
       (height + 0.95) / 2,
       cabZ,
       width * 0.88,
@@ -288,15 +300,15 @@ export function forgeAsset(
     for (const side of [-1, 1]) {
       add(
         'box',
-        side * width * (base === 'van' ? 0.446 : 0.415),
+        side * width * (key === 'van' ? 0.446 : 0.415),
         height * 0.76,
-        base === 'van' ? -cabLength * 0.32 : cabZ,
+        key === 'van' ? -cabLength * 0.32 : cabZ,
         0.025,
         height * 0.22,
-        cabLength * (base === 'van' ? 0.2 : 0.65),
-        wreck ? 'iron' : 'glass',
+        cabLength * (key === 'van' ? 0.2 : 0.65),
+        'glass',
         false,
-        v(0, 0, base === 'van' ? 0 : -side * 0.12),
+        v(0, 0, key === 'van' ? 0 : -side * 0.12),
       );
       for (const end of [-1, 1]) {
         add(
@@ -362,17 +374,17 @@ export function forgeAsset(
         'box',
         0,
         height * 0.76,
-        cabZ + end * cabLength * (base === 'van' ? 0.505 : 0.44),
+        cabZ + end * cabLength * (key === 'van' ? 0.505 : 0.44),
         width * 0.73,
         height * 0.22,
         0.025,
-        wreck ? 'iron' : 'glass',
+        'glass',
         false,
-        v(base === 'van' ? 0 : end * 0.22, 0, 0),
+        v(key === 'van' ? 0 : end * 0.22, 0, 0),
       );
       box(0, 0.4, (end * length) / 2, width, 0.16, 0.08, 'rubber');
     }
-    if (base === 'van') {
+    if (key === 'van') {
       // Split rear doors and exposed glazing prevent a blank cargo-box silhouette.
       box(
         0,
@@ -408,7 +420,7 @@ export function forgeAsset(
           );
       }
     }
-    if (base === 'pickup' || base === 'small-truck') {
+    if (key === 'pickup' || key === 'small-truck') {
       box(0, 1, length * 0.3, width * 0.9, 0.12, length * 0.32, 'wood');
       for (const side of [-1, 1])
         box(
@@ -421,20 +433,6 @@ export function forgeAsset(
           paint,
         );
     }
-    if (wreck)
-      for (let i = 0; i < 6; i++)
-        add(
-          'bevel',
-          (random() - 0.5) * width,
-          0.15,
-          (random() - 0.5) * length,
-          0.35,
-          0.18,
-          0.4,
-          'rust',
-          false,
-          v(0, random() * 3, 0),
-        );
   } else if (key === 'container') {
     box(0, 1.3, 0, 2.44, 2.6, 12.2, variant === 1 ? 'rust' : 'steel');
     ribs(2.46, 2.48, 12, 32);
@@ -458,25 +456,11 @@ export function forgeAsset(
       ribs(1.24, 1.2, 1.2, 4, 'wood');
     }
   } else if (
-    [
-      'barrel',
-      'drum',
-      'gas-cylinder',
-      'tank',
-      'vat',
-      'boiler',
-      'water-tower',
-      'smokestack',
-      'chimney',
-    ].includes(key)
+    ['barrel', 'drum', 'water-tower', 'smokestack', 'chimney'].includes(key)
   ) {
     const dims: Record<string, [number, number]> = {
       barrel: [0.6, 0.9],
       drum: [0.65, 1],
-      'gas-cylinder': [0.3, 1.5],
-      tank: [4, 6],
-      vat: [5, 3],
-      boiler: [5, 9],
       'water-tower': [10, 32],
       smokestack: [5, 95],
       chimney: [1, 3],
@@ -502,7 +486,7 @@ export function forgeAsset(
       ladder(31, -3.6, 3.5);
     } else {
       add(
-        key === 'gas-cylinder' ? 'lathe' : 'cylinder',
+        'cylinder',
         0,
         h / 2,
         0,
@@ -524,61 +508,23 @@ export function forgeAsset(
           'iron',
         );
       if (key === 'smokestack') ladder(h, 0, w / 2 + 0.12);
-      if (['boiler', 'tank', 'vat'].includes(key)) {
-        cylinder(w * 0.6, 0.8, 0, 0.5, 1.6);
-        box(0, 1, w / 2 + 0.08, 1, 1, 0.15, 'iron');
-      }
-      if (key === 'gas-cylinder') {
-        cylinder(0, h + 0.08, 0, 0.08, 0.16);
-        add('tube', 0, h + 0.16, 0, 0.24, 0.1, 0.24, 'steel');
-      }
     }
-  } else if (
-    ['pipe', 'valve', 'manifold', 'duct', 'vent', 'cable-tray'].includes(key)
-  ) {
-    if (key === 'pipe' || key === 'manifold' || key === 'valve') {
-      add('tube', 0, 1, 0, 0.4, 2, 0.4, 'rust', false, v(Math.PI / 2, 0, 0));
-      for (const z of [-0.95, 0.95])
-        add(
-          'tube',
-          0,
-          1,
-          z,
-          0.55,
-          0.08,
-          0.55,
-          'iron',
-          false,
-          v(Math.PI / 2, 0, 0),
-        );
-      if (key !== 'pipe') {
-        cylinder(0, 1.3, 0, 0.1, 0.6);
-        add('tube', 0, 1.65, 0, 0.7, 0.06, 0.7, 'rust');
-      }
-      if (key === 'manifold')
-        for (const x of [-0.6, 0.6]) {
-          box(x, 1, 0, 1.2, 0.14, 0.14);
-          cylinder(x, 1.35, 0, 0.18, 0.6);
-        }
-    } else {
-      panel(1, 0.8, 2, 'galvanized');
-      for (let i = 0; i < 10; i++)
-        box(0, 0.82, -0.9 + i * 0.2, 0.9, 0.04, 0.04, 'iron', true);
-    }
+  } else if (['duct', 'vent', 'cable-tray'].includes(key)) {
+    panel(1, 0.8, 2, 'galvanized');
+    for (let i = 0; i < 10; i++)
+      box(0, 0.82, -0.9 + i * 0.2, 0.9, 0.04, 0.04, 'iron', true);
   } else if (
     [
       'dumpster',
       'wheelie-bin',
       'electrical-cabinet',
       'transformer',
-      'generator',
-      'press',
       'forge',
       'hopper',
     ].includes(key)
   ) {
     const w = key === 'wheelie-bin' ? 0.6 : key === 'dumpster' ? 2 : 1.7,
-      h = key === 'press' ? 4 : key === 'wheelie-bin' ? 1 : 2;
+      h = key === 'wheelie-bin' ? 1 : 2;
     panel(w, h, 1.2, variant === 2 ? 'rust' : 'steel');
     box(0, h + 0.06, 0, w * 1.04, 0.12, 1.28, 'iron');
     if (key === 'transformer')
@@ -586,8 +532,7 @@ export function forgeAsset(
         cylinder(x, h + 0.35, 0, 0.22, 0.6, 'rubber');
         add('tube', x, h + 0.5, 0, 0.32, 0.08, 0.32, 'iron');
       }
-    if (key === 'generator') cylinder(0, h / 2, 0.85, 0.8, 0.8);
-    if (key === 'press' || key === 'forge') {
+    if (key === 'forge') {
       legs(w + 1, h, 1.2);
       box(0, 0.25, 0.9, w, 0.3, 1.4, 'iron');
     }
@@ -607,14 +552,9 @@ export function forgeAsset(
           v(0, 0, Math.PI / 2),
         );
   } else if (
-    [
-      'bollard',
-      'barrier',
-      'concrete-block',
-      'jersey-barrier',
-      'tire',
-      'debris',
-    ].includes(key)
+    ['bollard', 'barrier', 'concrete-block', 'jersey-barrier', 'tire'].includes(
+      key,
+    )
   ) {
     if (key === 'tire')
       add(
@@ -632,19 +572,7 @@ export function forgeAsset(
     else if (key === 'bollard') {
       cylinder(0, 0.5, 0, 0.2, 1);
       cylinder(0, 0.05, 0, 0.4, 0.1);
-    } else if (key === 'debris')
-      for (let i = 0; i < 5; i++)
-        add(
-          'bevel',
-          (random() - 0.5) * 1.5,
-          0.1 + random() * 0.2,
-          (random() - 0.5) * 1.5,
-          0.3 + random() * 0.4,
-          0.2,
-          0.4,
-          'concrete',
-        );
-    else {
+    } else {
       add('bevel', 0, 0.5, 0, 3, 1, 0.7, 'concrete');
       box(0, 0.12, 0, 3.2, 0.24, 1, 'concrete');
     }
@@ -675,54 +603,21 @@ export function forgeAsset(
         false,
         v(-Math.atan2(3.6, 5.8), 0, 0),
       );
-  } else if (
-    [
-      'catwalk',
-      'railing',
-      'ladder',
-      'truss',
-      'pillar',
-      'gantry',
-      'overhead-crane',
-      'gantry-crane',
-      'conveyor',
-    ].includes(key)
-  ) {
+  } else if (['railing', 'ladder', 'pillar', 'gantry'].includes(key)) {
     if (key === 'ladder') ladder(6);
     else if (key === 'pillar') {
       box(0, 5, 0, 0.35, 10, 0.35);
       for (const y of [0.08, 9.92]) box(0, y, 0, 0.7, 0.16, 0.7);
     } else {
-      const crane = key.includes('crane') || key === 'gantry',
-        h = crane
-          ? key === 'gantry-crane'
-            ? 28
-            : 12
-          : key === 'conveyor'
-            ? 1
-            : 1.2;
-      const w = crane ? 24 : key === 'railing' ? 4 : 2.4,
+      const crane = key === 'gantry',
+        h = crane ? 12 : 1.2,
+        w = crane ? 24 : 4,
         d = crane ? 3 : 6;
       if (crane) legs(w, h, d);
       box(0, h - 0.15, 0, w, 0.3, d, 'steel');
       for (let i = 0; i < 8; i++)
-        for (const side of [-1, 1]) {
-          if (key === 'conveyor')
-            add(
-              'cylinder',
-              0,
-              h,
-              -d / 2 + ((i + 0.5) * d) / 8,
-              0.2,
-              w,
-              0.2,
-              'iron',
-              false,
-              v(0, 0, Math.PI / 2),
-            );
-          else
-            rail((side * w) / 2, h + 0.5, -d / 2 + (i * d) / 7, 0.06, 1, 0.06);
-        }
+        for (const side of [-1, 1])
+          rail((side * w) / 2, h + 0.5, -d / 2 + (i * d) / 7, 0.06, 1, 0.06);
       for (const x of [-w / 2, w / 2]) rail(x, h + 1, 0, 0.07, 0.07, d);
       if (crane) {
         panel(1.5, 1.5, 1.5);
@@ -742,18 +637,12 @@ export function forgeAsset(
       }
     }
   } else if (
-    [
-      'blast-door',
-      'furnace-door',
-      'roller-shutter',
-      'gate',
-      'chain-link-fence',
-    ].includes(key)
+    ['blast-door', 'furnace-door', 'roller-shutter', 'gate'].includes(key)
   ) {
     const w = key === 'blast-door' ? 8 : 6,
       h = key === 'blast-door' ? 8 : 3;
     for (const x of [-w / 2, w / 2]) rail(x, h / 2, 0, 0.2, h, 0.2);
-    if (key === 'chain-link-fence' || key === 'gate') {
+    if (key === 'gate') {
       for (let i = 0; i < 16; i++)
         rail(-w / 2 + (i * w) / 15, h / 2, 0, 0.025, h, 0.025);
       for (let i = 0; i < 8; i++) rail(0, (i * h) / 7, 0, w, 0.025, 0.025);

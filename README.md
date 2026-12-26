@@ -137,7 +137,7 @@ For full mouse look, open the game in Chrome or Edge. When embedded browsers den
 
 The enlarged factory is visibly sealed and all spawns/recovery points are at its entrance. Stairs and low obstacles up to 0.5 m are walked automatically, with camera smoothing; higher ledges still require the existing jump. F4 retains composition/free camera and world controls.
 
-Export editable models with npm run forge:export. Outputs: packages/client/public/assets/models/generated/*.glb plus manifest.json (63 assets × 3 variants). See ASSETS.md for override behavior and export contents. Verification commands include npm test, npm run level:check, npm run assets:check, npm run lint and npm run build. scripts/boundary-test.ts checks confinement; scripts/revision-features.ts checks actual stair walking and pointer-lock timeout; scripts/gallery-test.ts checks gallery rendering; scripts/revision-browser.ts captures views, benchmarks and replay cycles. Evidence is in docs/screens/revision and docs/perf.
+Export editable models with npm run forge:export. Outputs: packages/client/public/assets/models/generated/*.glb plus manifest.json (every family × 3 variants). See ASSETS.md for override behavior and export contents. Verification commands include npm test, npm run level:check, npm run assets:check, npm run lint and npm run build. scripts/boundary-test.ts checks confinement; scripts/revision-features.ts checks actual stair walking and pointer-lock timeout; scripts/gallery-test.ts checks gallery rendering; scripts/revision-browser.ts captures views, benchmarks and replay cycles. Evidence is in docs/screens/revision and docs/perf.
 
 ## Movement
 

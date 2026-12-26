@@ -1,3 +1,20 @@
+## Environment architecture pass — 2026-12-24
+
+- **Scope:** environment art, architecture, forge models, materials and landmarks. Movement, networking, weapons, AI, menus and deployment are unchanged. The seven districts, their order, routes, gates and encounter data are unchanged.
+- **Solid first:** anything a player can reach is a `mass`, which creates the shape and its colliders in one call. Render-only trim must hug a solid or sit above head height, and an audit checks it. This keeps the collision contract true without anyone having to remember it.
+- **Lower district walls:** perimeter walls went from 36 m to 26 m, and partitions from 40 m to 22–25 m, because the old walls hid every landmark from the ground. `climbAudit` replaces height as the guarantee: it searches for any climb onto those walls with the real slide-jump, double-jump, mantle and wall-run values.
+- **Architecture is not a movement surface by default.** New masses are neither mantleable nor wall-runnable unless flagged, so extra detail does not open new routes. Existing room walls keep their wall-run flag.
+- **Slopes collide as steps.** The movement code only knows boxes, and changing it was out of scope. Slopes a player can touch use steps of at most 0.35 m. Steep, tall shapes use a few tall steps, because many thin ones would form a ladder. The mesh sweep skips slopes; `slopeAudit` bounds them instead.
+- **Variety is measured, not declared.** A building needs a name, and it must also differ from every other in outline, proportions, roof shapes and materials. The measure ignores orientation and mirroring, and a test proves that a renamed, turned copy is caught.
+- **Landmarks are proven from the ground.** `landmark-solve.ts` searches standing positions 150–250 m away and renders the view with and without the landmark. A position counts only if the landmark changes at least 4° of the picture's height, through fog and past every building. The chosen positions are committed. A test re-checks their sight lines, and `--check` re-measures the pixels.
+- **One material for all architecture.** Merged cells with a texture array replaced per-material instancing. Draw calls fell although there is far more geometry. The texture-array size is fixed when the world is built, so a preset change during a match keeps the old texture size until the next match.
+- **Sky light per vertex.** The first version of the architecture shader took 28% longer per frame than the old world on a software renderer, our stand-in for weak graphics hardware. Almost half of that was reading the environment map for every pixel, although the light is constant across a flat wall. It is now read per vertex for every preset. Water and glass draw their own reflections and are not affected.
+- **Prop clusters stay inside their district.** Placement previously checked only for overlaps, so a cluster could step past the outer wall.
+- **Scattered objects may not complete a climb.** A lamp or pole too tall to climb from the ground is only placed where no nearby top reaches it. Otherwise one unlucky seed turned a lamp head into the missing rung of a way over a district wall.
+- **Interiors repeat the outside.** Rooms take their windows from their own facade, so inside and outside agree without a second set of data. The fittings are render-only: no clearance, cover or route in a room changes.
+- **Players arrive to a clear view.** Loose cover keeps out of a 10 m wide, 12 m deep strip ahead of every player spawn. The development firing range uses the same strip.
+- **Flat pieces are checked too.** Windows, lettering and stains carry nothing in the support audit, and a second audit rejects any that are drawn behind the wall they belong on.
+
 ## Weapons and combat core (Prompt 4) — 2026-10-25
 
 - **Scope:**
