@@ -1,8 +1,13 @@
 import type { Level } from './level';
+import type { Vec3 } from './types';
 import { LevelKit, v } from './level-kit';
 import { seeded } from './forge-data';
-import { ARCHETYPES } from './buildings';
-import { dressArchitecture } from './foundry-dressing';
+import { buildArchitecture, dressInteriors, openWindows } from './arch';
+import { reviewCameras } from './foundry-cameras';
+import { free, nearRoute, nearRoutes } from './foundry-space';
+import { WALL } from './arch/walls';
+import { PIT } from './arch/pit';
+import { dressArchitecture, placeAssemblies } from './foundry-dressing';
 import { dressProps } from './foundry-props';
 
 /** Seven connected industrial districts; all reachable structure is shared data. */
@@ -17,6 +22,7 @@ export function buildFoundry(): Level {
     colliders: [],
     decor: [],
     solids: [],
+    skins: [],
     gates: [],
     zones: [],
     buildings: [],
@@ -122,12 +128,16 @@ export function buildFoundry(): Level {
       dressingPer1000: 12,
     });
   }
-  // Ground slabs are partitioned around two genuine lowered yards (not overlays).
-  const holes = [
-    { x0: -180, x1: -150, z0: -210, z1: -180 },
-    { x0: -20, x1: 20, z0: -75, z1: -45 },
-  ];
-  const zs = [-250, -210, -180, -75, -45, 90];
+  // Ground slabs are partitioned around two genuine lowered yards and the
+  // casting pit (not overlays).
+  const yards = [
+      { x0: -180, x1: -150, z0: -210, z1: -180 },
+      { x0: -20, x1: 20, z0: -75, z1: -45 },
+    ],
+    holes = [...yards, PIT],
+    zs = [...new Set([-250, ...holes.flatMap((h) => [h.z0, h.z1]), 90])].sort(
+      (a, b) => a - b,
+    );
   for (let i = 0; i < zs.length - 1; i++) {
     const z0 = zs[i]!,
       z1 = zs[i + 1]!,
@@ -152,7 +162,7 @@ export function buildFoundry(): Level {
       );
     }
   }
-  holes.forEach((h, i) => {
+  yards.forEach((h, i) => {
     k.zone = i ? 'slag' : 'rail';
     k.box(
       `sunken-${i}`,
@@ -166,7 +176,8 @@ export function buildFoundry(): Level {
       true,
     );
     for (const x of [h.x0 + 4, h.x1 - 4])
-      k.stairs(`pit-${i}-${x}`, x, -3, h.z0 + 2, 3, 4, 1);
+      // Heads meet the yard edge; they used to climb to the middle of the yard.
+      k.stairs(`pit-${i}-${x}`, x, -3, h.z0 + 20 * 0.42, 3, 4, -1);
     k.decor(
       `flood-${i}`,
       'box',
@@ -184,26 +195,18 @@ export function buildFoundry(): Level {
   });
   k.zone = 'boundary';
   for (const x of [-208, 208])
-    k.box(`perimeter-x${x}`, x, -4, -80, 4, 40, 340, 'concrete');
+    k.box(
+      `perimeter-x${x}`,
+      x,
+      -4,
+      -80,
+      4,
+      WALL.perimeter + 4,
+      340,
+      'concrete',
+    );
   for (const z of [-248, 88])
-    k.box(`perimeter-z${z}`, 0, -4, z, 420, 40, 4, 'concrete');
-  // Break the retaining megastructure into buttresses, pilasters and pipe galleries.
-  for (let x = -196; x < 210; x += 16)
-    for (const z of [-245.8, 85.8]) {
-      k.box(`seal-buttress-${x}-${z}`, x, 0, z, 2, 32, 1, 'brick');
-      k.decor(
-        `seal-rib-${x}-${z}`,
-        'box',
-        x,
-        40,
-        z,
-        0.18,
-        16,
-        0.18,
-        'metal',
-        'small',
-      );
-    }
+    k.box(`perimeter-z${z}`, 0, -4, z, 420, WALL.perimeter + 4, 4, 'concrete');
   // Open data gates carry progression metadata only. Permanent physical partitions
   // enforce the sequence even while future encounter shutters remain unimplemented.
   const partition = (
@@ -229,7 +232,7 @@ export function buildFoundry(): Level {
         0,
         axis === 'z' ? at : (a! + b!) / 2,
         axis === 'x' ? 3 : b! - a!,
-        40,
+        WALL.partition,
         axis === 'z' ? 3 : b! - a!,
         'concrete',
       );
@@ -240,7 +243,7 @@ export function buildFoundry(): Level {
       7,
       axis === 'z' ? at : gate,
       axis === 'x' ? 3 : 10,
-      33,
+      WALL.partition - 7,
       axis === 'z' ? 3 : 10,
       'brick',
     );
@@ -252,14 +255,6 @@ export function buildFoundry(): Level {
       connects: [from, to],
       width: 10,
     });
-    k.sign(
-      `${id}/wayfinding`,
-      `${to.toUpperCase()} →`,
-      position.x,
-      5.3,
-      position.z + 1.52,
-      8,
-    );
   };
   partition('gate-01', 'x', -60, 0, 90, 10, 'entrance', 'tenements');
   partition('gate-02', 'z', -70, -210, -60, -190, 'tenements', 'rail');
@@ -268,11 +263,29 @@ export function buildFoundry(): Level {
   partition('gate-05', 'x', 60, -110, -70, -85, 'slag', 'hall');
   partition('gate-06', 'z', -70, 60, 210, 185, 'hall', 'core');
   // Remaining district edges are solid backing buildings, never invisible clips.
-  k.box('partition-tenement-slag', -60, 0, -55, 3, 40, 110, 'brick');
-  k.box('partition-entrance-slag', 0, 0, 0, 120, 40, 3, 'brick');
-  k.box('partition-entrance-core', 60, 0, 45, 3, 40, 90, 'concrete');
-  k.box('partition-pumps-hall', 60, 0, -180, 3, 40, 140, 'brick');
-  k.box('partition-slag-core', 60, 0, -35, 3, 40, 70, 'brick');
+  k.box(
+    'partition-tenement-slag',
+    -60,
+    0,
+    -55,
+    3,
+    WALL.partition,
+    110,
+    'brick',
+  );
+  k.box('partition-entrance-slag', 0, 0, 0, 120, WALL.partition, 3, 'brick');
+  k.box(
+    'partition-entrance-core',
+    60,
+    0,
+    45,
+    3,
+    WALL.partition,
+    90,
+    'concrete',
+  );
+  k.box('partition-pumps-hall', 60, 0, -180, 3, WALL.partition, 140, 'brick');
+  k.box('partition-slag-core', 60, 0, -35, 3, WALL.partition, 70, 'brick');
   // Retained entrance position/yaw and occupancy spacing.
   for (let row = 0; row < 3; row++)
     for (let col = 0; col < 4; col++)
@@ -359,15 +372,15 @@ export function buildFoundry(): Level {
   // Tall firebreaks make the authored bends meaningful. Their two sides host
   // routes and equipment; the far ends have broad circulation around them.
   k.zone = 'tenements';
-  k.box('court-firebreak', -135, 0, 30, 74, 26, 7, 'brick');
+  k.box('court-firebreak', -135, 0, 30, 74, WALL.divider, 7, 'brick');
   k.zone = 'rail';
-  k.box('rail-cut-1', -150, 0, -125, 116, 28, 6, 'metal');
-  k.box('rail-cut-2', -120, 0, -185, 116, 28, 6, 'concrete');
+  k.box('rail-cut-1', -150, 0, -125, 116, WALL.divider, 6, 'metal');
+  k.box('rail-cut-2', -120, 0, -185, 116, WALL.divider, 6, 'concrete');
   k.zone = 'pumps';
-  k.box('pump-boiler-divider', 0, 0, -196, 7, 34, 108, 'brick');
+  k.box('pump-boiler-divider', 0, 0, -196, 7, WALL.divider, 108, 'brick');
   k.zone = 'slag';
-  k.box('slag-screen-west', -12, 0, -53, 7, 36, 70, 'metal');
-  k.box('slag-screen-east', 12, 0, -53, 7, 36, 70, 'brick');
+  k.box('slag-screen-west', -12, 0, -53, 7, WALL.divider, 70, 'metal');
+  k.box('slag-screen-east', 12, 0, -53, 7, WALL.divider, 70, 'brick');
   // Central slag screens terminate below the north route; the south/main turn
   // uses a wide opening, with the lower yard visible through its own culvert.
   for (const b of level.colliders.filter((b) =>
@@ -381,9 +394,9 @@ export function buildFoundry(): Level {
     s.size.z = 40;
   }
   k.zone = 'hall';
-  k.box('hall-furnace-spine', 135, 0, -143, 14, 32, 142, 'brick');
+  k.box('hall-furnace-spine', 135, 0, -143, 14, WALL.divider, 142, 'brick');
   k.zone = 'core';
-  k.box('core-divider', 140, 0, -10, 12, 32, 120, 'concrete');
+  k.box('core-divider', 140, 0, -10, 12, WALL.divider, 120, 'concrete');
 
   // Two broad alternatives per beat, linked at both ends. All routes are data
   // for map/debug/clearance tests; only optional slide/jump branches need tricks.
@@ -525,27 +538,12 @@ export function buildFoundry(): Level {
   for (let z = -215; z <= -100; z += 24)
     for (const x of [73, 200])
       k.box(`hall-column-${x}-${z}`, x, 0, z, 1.6, 30, 1.6, 'metal');
-  // Broken roof has real support beams; the skin is overhead and inaccessible.
-  for (let z = -225; z < -90; z += 18) {
-    k.box(`hall-roof-beam-${z}`, 135, 29, z, 128, 1.2, 0.8, 'metal');
-    k.decor(
-      `hall-roof-vault-${z}`,
-      'box',
-      135,
-      33,
-      z,
-      126,
-      5,
-      15,
-      'metal',
-      'overhead',
-      'prop.vault-roof',
-    );
-  }
   // Explicit optional slide tunnel, with two mouths and a walk-around loop.
   k.zone = 'pumps';
   k.box('steam-tunnel-left', -52, 0, -167, 1, 3, 20, 'concrete');
-  k.box('steam-tunnel-right', -46, 0, -167, 1, 3, 20, 'concrete');
+  // The east wall opens towards the ducts across the lane (arch/traversal.ts).
+  k.box('steam-tunnel-right', -46, 0, -174.75, 1, 3, 4.5, 'concrete');
+  k.box('steam-tunnel-right-south', -46, 0, -163.25, 1, 3, 12.5, 'concrete');
   k.box('steam-tunnel-cap', -49, 1.3, -167, 7, 1.7, 20, 'concrete');
   level.routes!.push({
     id: 'steam-slide',
@@ -589,91 +587,11 @@ export function buildFoundry(): Level {
       shortcut: true,
     });
   }
-  // Distinct large forms. Curved base volumes use inset collision strips;
-  // inaccessible upper machinery is explicit overhead ornament, not a fake wall.
-  const landmark = (
-    id: string,
-    zone: string,
-    x: number,
-    z: number,
-    h: number,
-    prop: string,
-    w: number,
-    d = w,
-  ) => {
-    k.zone = zone;
-    level.landmarks!.push({ id, zone, position: v(x, 0, z), height: h });
-    if (prop === 'gantry-crane' || prop === 'ore-bridge') {
-      for (const sx of [-1, 1])
-        for (const sz of [-1, 1])
-          k.box(
-            `${id}/leg-${sx}-${sz}`,
-            x + sx * w * 0.48,
-            0,
-            z + sz * d * 0.48,
-            0.8,
-            5,
-            0.8,
-            'metal',
-          );
-    } else k.cylinder(`${id}/pedestal`, x, 0, z, w * 0.32, 5, 'concrete');
-    k.decor(
-      `${id}/crown`,
-      'box',
-      x,
-      5 + (h - 5) / 2,
-      z,
-      w,
-      h - 5,
-      d,
-      'metal',
-      'overhead',
-      `prop.${prop}`,
-    );
-  };
-  landmark('water-tower', 'entrance', -47, 22, 62, 'water-tower', 13);
-  landmark('bracken-signal', 'tenements', -165, 14, 58, 'signal-tower', 12);
-  landmark('freight-gantry', 'rail', -130, -140, 42, 'gantry-crane', 55, 18);
-  landmark('vale-gasholder', 'pumps', 27, -155, 52, 'gas-holder', 24);
-  for (let i = 0; i < 3; i++)
-    landmark(
-      `stack-${i}`,
-      'slag',
-      -22 + i * 22,
-      -12,
-      80 + i * 15,
-      'smokestack',
-      7,
-    );
-  landmark('ore-bridge', 'hall', 160, -235, 48, 'ore-bridge', 64, 10);
-  landmark('vesper-furnace', 'core', 115, 45, 65, 'furnace', 20, 18);
-  k.zone = 'pumps';
-  for (const [x, z] of [
-    [20, -200],
-    [44, -200],
-    [20, -212],
-    [44, -212],
-  ]) {
-    k.cylinder(`tank-${x}-${z}`, x!, 0, z!, 4, 7, 'metal', '#687b7c');
-    k.decor(
-      `tank-crown-${x}-${z}`,
-      'box',
-      x!,
-      10,
-      z!,
-      8,
-      6,
-      8,
-      'metal',
-      'overhead',
-      'prop.cooling-tower',
-    );
-  }
   k.zone = 'rail';
   for (let row = 0; row < 3; row++)
     for (let col = 0; col < 4; col++) {
       const x = -170 + col * 22,
-        z = -114 - row * 38;
+        z = [-114, -152, -191.4][row]!;
       // Rows are staggered; leave every authored route's reservation free.
       if (nearRoutes(x, z, 7, level)) continue;
       for (let tier = 0; tier < 1 + ((row + col) % 3); tier++) {
@@ -705,66 +623,24 @@ export function buildFoundry(): Level {
           );
       }
     }
-  // Building silhouettes around the district edges: 28 distinct archetype
-  // signatures, setbacks and alternating heights, never a cloned neighbour.
-  for (let i = 0; i < ARCHETYPES.length; i++) {
-    const side = i % 2 ? -1 : 1,
-      x = side * (82 + (i % 7) * 17),
-      z = i < 14 ? 80 : -239,
-      h = 14 + ((i * 7) % 9);
-    k.zone =
-      i < 14 ? (side < 0 ? 'tenements' : 'core') : side < 0 ? 'rail' : 'hall';
-    if (nearRoutes(x, z, 7, level)) continue;
-    k.box(
-      `backing-building-${i}`,
-      x,
-      0,
-      z,
-      12,
-      h,
-      12,
-      i % 3 ? 'brick' : 'concrete',
-    );
-    k.box(
-      `backing-setback-${i}`,
-      x + ((i % 3) - 1) * 2,
-      h,
-      z,
-      7,
-      3 + (i % 5),
-      8,
-      'metal',
-    );
-    k.decor(
-      `backing-roof-${i}`,
-      'box',
-      x,
-      h + 6,
-      z,
-      12,
-      4,
-      12,
-      'metal',
-      'overhead',
-      i % 2 ? 'prop.vault-roof' : 'prop.sawtooth-roof',
-    );
-    level.buildings.push({
-      id: `backing-building-${i}`,
-      side,
-      x,
-      z,
-      width: 12,
-      depth: 12,
-      height: h,
-      floors: Math.floor(h / 3.6),
-      roof: ['flat', 'pitched', 'sawtooth', 'stepped', 'collapsed'][
-        i % 5
-      ] as Level['buildings'][number]['roof'],
-      archetype: i,
-      damage: ((i * 19) % 100) / 100,
-    });
-  }
+  placeAssemblies(k);
+  // District architecture claims its ground before loose dressing is scattered.
+  buildArchitecture(k);
 
+  // Kerbs, rails and drains already drawn on the ground keep their places.
+  const flat = level.skins!.filter(
+      ({ position: p, size: s, shape, tile }) =>
+        p.y < 0.5 &&
+        (shape !== 'quad'
+          ? s.y > 0.04
+          : tile === 'grille' || Math.max(s.x, s.y) < 2.2),
+    ),
+    drawn = (x: number, z: number, r: number) =>
+      flat.some(
+        ({ position: p, size: s }) =>
+          Math.abs(p.x - x) < Math.max(s.x, s.z) / 2 + r &&
+          Math.abs(p.z - z) < Math.max(s.x, s.z) / 2 + r,
+      );
   // Deterministic clustering around safe route margins. Large objects always
   // use solid primitives; flat stains/loose cables stay deliberately nonblocking.
   for (const zone of level.zones) {
@@ -777,7 +653,33 @@ export function buildFoundry(): Level {
         z = b.min.z + 8 + rng() * (b.max.z - b.min.z - 16);
       if (
         nearRoutes(x, z, 6, level) ||
+        // Rooms are furnished by hand.
+        level.rooms!.some(
+          ({ bounds: r }) =>
+            x > r.min.x - 1 &&
+            x < r.max.x + 1 &&
+            z > r.min.z - 1 &&
+            z < r.max.z + 1,
+        ) ||
         !free(x, z, 2, level) ||
+        flat.some(
+          (s) =>
+            s.tile === 'grille' &&
+            Math.hypot(s.position.x - x, s.position.z - z) < 3.2,
+        ) ||
+        // Players arrive to a clear view (and firing range) ahead.
+        level.spawns.some(
+          ({ type, position: p }) =>
+            type === 'player' &&
+            Math.abs(x - p.x) < 5 &&
+            z > p.z - 12 &&
+            z < p.z + 3,
+        ) ||
+        // Nobody can take cover inside the next crate.
+        (placed < 24 && !free(x, z + 2.2, 0.5, level)) ||
+        level.coverPoints!.some(
+          (c) => Math.hypot(c.position.x - x, c.position.z - z) < 2.4,
+        ) ||
         holes.some(
           (h) => x > h.x0 - 2 && x < h.x1 + 2 && z > h.z0 - 2 && z < h.z1 + 2,
         )
@@ -807,20 +709,21 @@ export function buildFoundry(): Level {
           heightClass: height,
           colliderId: cid,
         });
-      k.decor(
-        `${id}/oil`,
-        'box',
-        x + 0.3,
-        0.015,
-        z,
-        3 + r * 3,
-        0.02,
-        2 + r,
-        'asphalt',
-        'surface',
-        undefined,
-        '#26353a',
-      );
+      // Irregular leaks soak the slab instead of a dark rectangular mat.
+      if (!drawn(x, z, 1.2))
+        level.skins!.push({
+          owner: id,
+          zone: zone.id,
+          shape: 'quad',
+          position: v(x + 0.3, 0.02, z),
+          size: v(4.4 + r * 2, 3.6 + r * 1.2, 0.01),
+          rotation: v(-Math.PI / 2, r * 6, 0),
+          turn: 0,
+          finish: 'decal',
+          tone: 1,
+          tier: 1,
+          tile: (['oilA', 'damp', 'oilB', 'crack'] as const)[placed % 4]!,
+        });
       k.decor(
         `${id}/scrap`,
         'box',
@@ -935,13 +838,13 @@ export function buildFoundry(): Level {
         `${zone.id}/lamp-head-${i}`,
         'lamp',
         x,
-        5.8,
+        6.06,
         z,
         1,
         0.15,
         0.3,
         'metal',
-        'overhead',
+        'small',
       );
       level.lights.push({ position: v(x, 5.6, z), intensity: 0.5 });
     }
@@ -958,44 +861,9 @@ export function buildFoundry(): Level {
     { id: 'burn-point', zone: 'core', position: v(115, 0, 25), kind: 'burn' },
     { id: 'exit-machine', zone: 'core', position: v(85, 0, 35), kind: 'exit' },
   );
-  level.cameras.composition = { position: v(0, 9, 82), target: v(0, 26, -12) };
-  level.cameras.spawn = { position: v(0, 1.65, 81), target: v(0, 4, 10) };
-  level.cameras.stacks = { position: v(-35, 1.65, -50), target: v(0, 65, -12) };
-  level.cameras.hall = level.cameras['hall-player']!;
-  level.cameras.containers = level.cameras['rail-high']!;
-  level.cameras.van = level.cameras['entrance-player']!;
-  level.cameras.puddle = level.cameras['pumps-player']!;
-  level.cameras.stairs = {
-    position: v(-149, 1.65, -174),
-    target: v(-149, 4, -199),
-  };
-  level.cameras.wallrun = {
-    position: v(-197, 1.65, 8),
-    target: v(-197, 2, -38),
-  };
-  level.cameras.tunnel = {
-    position: v(-49, 0.9, -183),
-    target: v(-49, 0.8, -156),
-  };
-  level.cameras.boundary = {
-    position: v(-193, 1.65, 55),
-    target: v(-208, 25, 55),
-  };
-  for (const room of level.rooms!.slice(0, 3))
-    level.cameras[`inside-${room.id}`] = {
-      position: v(
-        (room.bounds.min.x + room.bounds.max.x) / 2,
-        1.65,
-        room.bounds.max.z - 2,
-      ),
-      target: v(room.bounds.max.x - 2, 1.6, room.bounds.min.z + 2),
-    };
-  for (const lm of level.landmarks!)
-    level.cameras[`landmark-${lm.id}`] = {
-      position: v(lm.position.x, 10, lm.position.z + 170),
-      target: v(lm.position.x, lm.height * 0.6, lm.position.z),
-    };
   dressArchitecture(k);
+  dressInteriors(k);
+  openWindows(k);
   // Prop dressing stays beside routes: clear of route reservations (by width),
   // combat markers, cover points, player spawns, gates, lowered yards and rooms.
   const keepClear = [
@@ -1005,6 +873,10 @@ export function buildFoundry(): Level {
   ];
   dressProps(k, {
     clear: (x, z, r) =>
+      !flat.some(
+        ({ tile, position: p }) =>
+          tile === 'grille' && Math.hypot(p.x - x, p.z - z) < r + 0.6,
+      ) &&
       !holes.some(
         (h) =>
           x > h.x0 - 2 - r &&
@@ -1031,106 +903,7 @@ export function buildFoundry(): Level {
         nearRoute(route.points, x, z, route.width / 2 + r + 0.6),
       ),
   });
-  // Check the whole footprint against physical tops, including optional roofs
-  // and equipment. "platform" is navigation metadata, not a collision exemption.
-  for (const d of [...level.decor].filter((d) => d.reason === 'overhead')) {
-    const bottom = d.position.y - d.size.y / 2;
-    const below = level.colliders.filter(
-      (c) =>
-        c.max.y >= 0 &&
-        c.min.x < d.position.x + d.size.x / 2 - 1e-5 &&
-        c.max.x > d.position.x - d.size.x / 2 + 1e-5 &&
-        c.min.z < d.position.z + d.size.z / 2 - 1e-5 &&
-        c.max.z > d.position.z - d.size.z / 2 + 1e-5,
-    );
-    const top = below.reduce((highest, c) => Math.max(highest, c.max.y), 0),
-      lift = Math.max(0, top + 3.2 - bottom);
-    if (!lift) continue;
-    d.position.y += lift;
-    k.zone = d.zone ?? 'boundary';
-    for (const side of [-1, 1])
-      k.decor(
-        `${d.id}/stand-off-${side}`,
-        'box',
-        d.position.x + side * d.size.x * 0.3,
-        top + 1.6,
-        d.position.z,
-        0.16,
-        3.2,
-        0.16,
-        'metal',
-        'small',
-      );
-    const lm = level.landmarks!.find((l) => d.id === `${l.id}/crown`);
-    if (lm) lm.height = d.position.y + d.size.y / 2;
-  }
-  // Review viewpoints face each district's actual equipment and circulation.
-  const review: Record<
-    string,
-    [number, number, number, number, number, number]
-  > = {
-    'entrance-player': [0, 1.65, 76, 0, 14, 15],
-    'tenements-player': [-190, 1.65, 60, -138, 15, 0],
-    'rail-player': [-190, 1.65, -155, -130, 18, -140],
-    'pumps-player': [40, 1.65, -135, 27, 25, -180],
-    'slag-player': [-35, 1.65, -30, 0, 35, -12],
-    'hall-player': [185, 1.65, -220, 153, 12, -170],
-    'core-player': [185, 1.65, 60, 115, 25, 45],
-    'rail-high': [-178, 26, -175, -145, 0, -198],
-    'pumps-high': [45, 26, -140, 10, 2, -204],
-    'slag-high': [-36, 26, -90, 0, 0, -56],
-    'hall-high': [175, 22, -212, 145, 10, -150],
-    'core-high': [185, 22, 65, 115, 16, 25],
-    stairs: [-146, 1.65, -184, -146, 4, -201],
-  };
-  // Dressing review: three fixed stations for each named play area
-  // (street = entrance, roofs = tenements, yard = rail, stacks = slag/pumps,
-  // hall = hall/core).
-  Object.assign(review, {
-    'dress-street-1': [0, 1.65, 80, 0, 4, 40],
-    'dress-street-2': [51, 1.65, 11, 37, 0.6, 25],
-    'dress-street-3': [-20, 12, 75, 10, 0, 40],
-    'dress-roofs-1': [-116, 20, 16, -150, 15, -40],
-    'dress-roofs-2': [-166, 16.4, -31, -128, 18, 0],
-    'dress-roofs-3': [-95, 26, -30, -140, 16, -10],
-    'dress-yard-1': [-151, 1.65, -147, -159, 0.6, -165],
-    'dress-yard-2': [-190, 1.65, -170, -150, 3, -190],
-    'dress-yard-3': [-120, 18, -150, -170, 0, -180],
-    'dress-stacks-1': [-30, 1.65, -40, 0, 30, -10],
-    'dress-stacks-2': [-5, 1.65, -243, -19, 0.6, -229],
-    'dress-stacks-3': [50, 22, -100, 10, 0, -60],
-    'dress-hall-1': [160, 1.65, -110, 168, 1, -128],
-    'dress-hall-2': [143, 1.65, -159, 157, 0.6, -145],
-    'dress-hall-3': [85, 1.65, 10, 72, 1, 24],
-  } satisfies typeof review);
-  for (const [name, p] of Object.entries(review))
-    level.cameras[name] = {
-      position: v(p[0], p[1], p[2]),
-      target: v(p[3], p[4], p[5]),
-    };
-  level.cameras.containers = level.cameras['rail-high']!;
-  level.cameras.hall = level.cameras['hall-player']!;
-  level.cameras.puddle = level.cameras['pumps-player']!;
-  // Stations verified against rendered mesh occlusion, at 165 m. Four are
-  // elevated review views; they are not represented as ground-level sightlines.
-  const stations: Record<string, [number, number, number]> = {
-    'water-tower': [-199.44012286436234, 1.65, -41.142766340239795],
-    'bracken-signal': [0, 42, 14],
-    'freight-gantry': [35, 42, -140],
-    'vale-gasholder': [192, 42, -155],
-    'stack-0': [-183.829571266533, 1.65, 20.18990313266122],
-    'stack-1': [-152.4401228643623, 1.65, 51.14276634023983],
-    'stack-2': [54.18990313266117, 1.65, -173.829571266533],
-    'ore-bridge': [192.1899031326612, 1.65, -73.17042873346699],
-    'vesper-furnace': [-46.82957126653301, 28, 77.18990313266121],
-  };
-  for (const lm of level.landmarks!) {
-    const p = stations[lm.id]!;
-    level.cameras[`landmark-${lm.id}`] = {
-      position: v(...p),
-      target: v(lm.position.x, lm.height * 0.7, lm.position.z),
-    };
-  }
+  reviewCameras(level);
   // platform denotes a required conservative navigation destination. Cover,
   // equipment and optional advanced tops retain mantle flags without becoming
   // mandatory nodes in the basic-route graph.
@@ -1147,39 +920,13 @@ export function buildFoundry(): Level {
     )
       c.platform = false;
   }
+  // Engines round sines differently in the last digit; a very fine binary grid
+  // gives the server and every browser colliders that agree to the bit.
+  const GRID = 2 ** 34;
+  const snap = (p: Vec3) => {
+    for (const axis of ['x', 'y', 'z'] as const)
+      p[axis] = Math.round(p[axis] * GRID) / GRID;
+  };
+  for (const c of level.colliders) [c.min, c.max].forEach(snap);
   return level;
-}
-function nearRoutes(x: number, z: number, clear: number, level: Level) {
-  return level.routes!.some((r) => nearRoute(r.points, x, z, clear));
-}
-function nearRoute(
-  points: { x: number; z: number }[],
-  x: number,
-  z: number,
-  clear: number,
-) {
-  return points.slice(1).some((b, i) => {
-    const a = points[i]!,
-      dx = b.x - a.x,
-      dz = b.z - a.z,
-      t = Math.max(
-        0,
-        Math.min(
-          1,
-          ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1),
-        ),
-      );
-    return Math.hypot(x - a.x - t * dx, z - a.z - t * dz) < clear;
-  });
-}
-function free(x: number, z: number, r: number, level: Level) {
-  return !level.colliders.some(
-    (b) =>
-      b.max.y > 0.1 &&
-      b.min.y < 3 &&
-      x + r > b.min.x &&
-      x - r < b.max.x &&
-      z + r > b.min.z &&
-      z - r < b.max.z,
-  );
 }

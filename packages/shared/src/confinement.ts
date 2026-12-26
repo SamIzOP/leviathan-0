@@ -204,6 +204,8 @@ export function confinement(level: Level) {
     boundary,
     unreachable,
     visited: seen.size,
+    /** Every reachable standing position on the one-metre grid. */
+    positions: queue,
     highest: queue.reduce((top, p) => Math.max(top, p.y), 0),
     elevatedProbes,
     elevatedEscapes: [...new Set(elevatedEscapes)],

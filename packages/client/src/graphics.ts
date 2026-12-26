@@ -1,9 +1,69 @@
 export type Preset = 'LOW' | 'MEDIUM' | 'HIGH';
 export type Quality = Preset | 'AUTO';
-export const PRESETS = {
-  LOW: { scale: 1, texture: 512, rain: 350, smoke: 36, ao: false },
-  MEDIUM: { scale: 1, texture: 1024, rain: 700, smoke: 48, ao: true },
-  HIGH: { scale: 1, texture: 2048, rain: 1600, smoke: 108, ao: true },
+export interface PresetSettings {
+  scale: number;
+  texture: number;
+  rain: number;
+  smoke: number;
+  /** Filtered environment face size (each size is its own set of shader
+   * programs, so LOW and MEDIUM share one) and baked sun shadow map size. */
+  environment: number;
+  shadow: number;
+  packedHdr: boolean;
+  msaa: number;
+  aoSamples: number;
+  shaftSteps: number;
+  shaftScale: number;
+  bloom: boolean;
+  sharpen: number;
+}
+/** Every preset renders at the full canvas resolution (scale 1). */
+export const PRESETS: Record<Preset, PresetSettings> = {
+  LOW: {
+    scale: 1,
+    texture: 512,
+    rain: 350,
+    smoke: 36,
+    environment: 128,
+    shadow: 2048,
+    packedHdr: true,
+    msaa: 0,
+    aoSamples: 0,
+    shaftSteps: 0,
+    shaftScale: 0.25,
+    bloom: false,
+    sharpen: 0,
+  },
+  MEDIUM: {
+    scale: 1,
+    texture: 1024,
+    rain: 700,
+    smoke: 48,
+    environment: 128,
+    shadow: 4096,
+    packedHdr: true,
+    msaa: 0,
+    aoSamples: 7,
+    shaftSteps: 8,
+    shaftScale: 0.25,
+    bloom: true,
+    sharpen: 0.05,
+  },
+  HIGH: {
+    scale: 1,
+    texture: 1024,
+    rain: 1600,
+    smoke: 108,
+    environment: 256,
+    shadow: 4096,
+    packedHdr: false,
+    msaa: 2,
+    aoSamples: 10,
+    shaftSteps: 14,
+    shaftScale: 0.25,
+    bloom: true,
+    sharpen: 0.05,
+  },
 };
 export const graphics = {
   quality: 'AUTO' as Quality,

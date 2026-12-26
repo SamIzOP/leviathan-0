@@ -1,6 +1,6 @@
 {
   "pass": true,
-  "probes": 1296,
+  "probes": 1188,
   "modes": ["GROUND", "SLIDE", "AIR", "CROUCH", "WALLRUN", "MANTLE"],
   "failures": [],
   "flood": {
@@ -32,6 +32,6 @@
       }
     ],
     "gridMetres": 0.5,
-    "shortestGroundManhattan": 1625
+    "shortestGroundManhattan": 1636
   }
 }

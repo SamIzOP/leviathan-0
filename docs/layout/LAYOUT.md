@@ -2,6 +2,10 @@
 
 This replaces the playable `foundry-row` layout with a 420 × 340 m compound (x −210…210, z −250…90), seed 71017. The entrance player spawns and yaw are retained. `foundry-row-overcast` uses the same structural data with its weather variant. Combat markers and gates have no new behavior.
 
+**24 December 2026:** the environment architecture pass rebuilt what stands on this layout. Zone bounds, order, routes, gates, rooms, stairs and encounter data below are unchanged. Buildings, walls and landmarks are described in [the environment report](../environment/REPORT.md).
+
+**27 December 2026 (Prompt 6):** bounds, order, gates, routes and markers are again unchanged. New on this layout: a 5 m casting pit in Narrow Iron (x 149…158, z −185…−117) with two stairs and two crossings; two slide ducts with cross passages in Vale Condensers; four wall-run lines; four jumps; nine broken-window shortcuts; 18 hoardings that cut long views; nine service blocks. There are 24,320 colliders. The stairs of both −3 m yards now climb to the yard edge. See [the environment documents](../environment/ARCHITECTURE.md).
+
 ![Current compound map](map-after.svg)
 
 ## Progression and timing
@@ -25,7 +29,7 @@ The half-metre ground graph measures 1,625 m using cardinal steps to the final w
 
 All authored primary reservations are 8 m wide; secondary reservations are 4 m. Gate openings are 10 m wide and 7 m high. Rooms have two 4 × 3.6 m doorways. The main and secondary routes are swept at one-metre intervals for a 3.2 m standing clearance, including their full width and a longitudinal hull margin. Both ends of every flank touch the main route; the slide and jump lanes are explicitly optional shortcuts.
 
-Ground slabs have real openings over the two −3 m yards. Rail stairs reach +4 m. Required roof routes use the 14.4 m gate workshop and 18 m tenement. Gate workshop and tenement have internal 6 m mezzanines; the hall supplies three further gallery levels. Other roofs are optional surfaces, not compulsory navigation destinations. Stair treads are 0.42 m deep, at least 4 m wide, with risers at most 0.15 m. No sloped collision was added.
+Ground slabs have real openings over the two −3 m yards. Rail stairs reach +4 m. Required roof routes use the 14.4 m gate workshop and 18 m tenement. Gate workshop and tenement have internal 6 m mezzanines; the hall supplies three further gallery levels. Other roofs are optional surfaces, not compulsory navigation destinations. Stair treads are 0.42 m deep, at least 4 m wide, with risers at most 0.15 m. No sloped collision was added; pitched and vaulted roofs collide as inscribed level steps.
 
 Three authored wall-run faces are 48 m long. Jump pads are 6 m apart centre-to-centre with 4 m clear gaps. Cover supplies mantle-sized edges; perimeter and partition walls are not wall-runnable or mantleable. Every structural object, including furniture, posts, steps and protruding sills, is authored in shared level data.
 
@@ -45,4 +49,4 @@ The client sweep uses actual instanced geometries at 0.3/1.0/1.7 m, a 1 m grid a
 
 `before/` preserves the baseline captures, `after/` contains 1920 × 1080 redesign views and gallery captures, and `contact/` provides inspection sheets. `CRITIQUE.md` records the original measured problems; `REVIEW.md` compares them with the final state. The camera catalogue contains player and elevated views of every zone, three interiors, stairs, wall-run face, slide tunnel, seal and distant landmark views. `view-variety.json` reports pairwise image differences and actual mesh-occlusion probes.
 
-The distant landmark stations are 165 m away. The signal tower, freight gantry and gas holder use elevated free-fly stations; the furnace station is also elevated. They must not be described as proven ground-level 165 m sightlines. The tall district partitions remain visually dominant in some views. These constraints are recorded in the acceptance report rather than hidden by the camera tests.
+The October landmark stations included elevated free-fly cameras. Since 24 December every landmark has four stations at standing height, 150–217 m away, chosen and re-checked by rendering the view with and without the landmark (`npx tsx scripts/landmark-solve.ts --check`). The district walls came down from 36–40 m to 22–26 m to open those views; `climbAudit` and the boundary test confirm that nobody can get over them.

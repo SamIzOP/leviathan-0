@@ -1,0 +1,96 @@
+{
+  "samples": [
+    {
+      "step": "HIGH 1",
+      "geometries": 1496,
+      "glTextures": 271,
+      "textureMiB": 596.8,
+      "bufferMiB": 87.1,
+      "programs": 45,
+      "resolution": "1280x720",
+      "heapMiB": 40.6
+    },
+    {
+      "step": "LOW 1",
+      "geometries": 1496,
+      "glTextures": 267,
+      "textureMiB": 450.9,
+      "bufferMiB": 87,
+      "programs": 45,
+      "resolution": "1280x720",
+      "heapMiB": 39.8
+    },
+    {
+      "step": "MEDIUM 1",
+      "geometries": 1496,
+      "glTextures": 271,
+      "textureMiB": 588.8,
+      "bufferMiB": 87,
+      "programs": 45,
+      "resolution": "1280x720",
+      "heapMiB": 40.9
+    },
+    {
+      "step": "HIGH 2",
+      "geometries": 1496,
+      "glTextures": 271,
+      "textureMiB": 596.8,
+      "bufferMiB": 87.1,
+      "programs": 45,
+      "resolution": "1280x720",
+      "heapMiB": 40.1
+    },
+    {
+      "step": "LOW 2",
+      "geometries": 1496,
+      "glTextures": 267,
+      "textureMiB": 450.9,
+      "bufferMiB": 87,
+      "programs": 45,
+      "resolution": "1280x720",
+      "heapMiB": 40.1
+    },
+    {
+      "step": "MEDIUM 2",
+      "geometries": 1496,
+      "glTextures": 271,
+      "textureMiB": 588.8,
+      "bufferMiB": 87,
+      "programs": 45,
+      "resolution": "1280x720",
+      "heapMiB": 39.2
+    },
+    {
+      "step": "HIGH 3",
+      "geometries": 1496,
+      "glTextures": 271,
+      "textureMiB": 596.8,
+      "bufferMiB": 87.1,
+      "programs": 45,
+      "resolution": "1280x720",
+      "heapMiB": 39.4
+    },
+    {
+      "step": "LOW 3",
+      "geometries": 1496,
+      "glTextures": 267,
+      "textureMiB": 450.9,
+      "bufferMiB": 87,
+      "programs": 45,
+      "resolution": "1280x720",
+      "heapMiB": 40.2
+    },
+    {
+      "step": "MEDIUM 3",
+      "geometries": 1496,
+      "glTextures": 271,
+      "textureMiB": 588.8,
+      "bufferMiB": 87,
+      "programs": 45,
+      "resolution": "1280x720",
+      "heapMiB": 41
+    }
+  ],
+  "linkErrors": [],
+  "console": []
+}

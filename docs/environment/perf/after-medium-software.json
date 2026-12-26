@@ -1,0 +1,157 @@
+{
+  "label": "after-medium-software",
+  "preset": "MEDIUM",
+  "resolution": [1920, 1080],
+  "software": true,
+  "views": 28,
+  "drawCalls": {
+    "median": 128,
+    "p95": 176,
+    "max": 186
+  },
+  "triangles": {
+    "median": 395470,
+    "p95": 541242,
+    "max": 558231
+  },
+  "frameMs": {
+    "median": 510.6,
+    "p95": 584.1,
+    "max": 604.5
+  },
+  "heaviestRouteCamera": [0, 1.65, 81, 10, 3, 81],
+  "stations": {
+    "1-entrance-p1": {
+      "drawCalls": 186,
+      "triangles": 555636
+    },
+    "1-entrance-p2": {
+      "drawCalls": 128,
+      "triangles": 450286
+    },
+    "1-entrance-p3": {
+      "drawCalls": 101,
+      "triangles": 419612
+    },
+    "1-entrance-high": {
+      "drawCalls": 176,
+      "triangles": 496135
+    },
+    "2-tenements-p1": {
+      "drawCalls": 105,
+      "triangles": 368817
+    },
+    "2-tenements-p2": {
+      "drawCalls": 101,
+      "triangles": 289831
+    },
+    "2-tenements-p3": {
+      "drawCalls": 169,
+      "triangles": 391037
+    },
+    "2-tenements-high": {
+      "drawCalls": 130,
+      "triangles": 395470
+    },
+    "3-rail-p1": {
+      "drawCalls": 184,
+      "triangles": 470007
+    },
+    "3-rail-p2": {
+      "drawCalls": 90,
+      "triangles": 264203
+    },
+    "3-rail-p3": {
+      "drawCalls": 151,
+      "triangles": 349692
+    },
+    "3-rail-high": {
+      "drawCalls": 117,
+      "triangles": 365779
+    },
+    "4-pumps-p1": {
+      "drawCalls": 173,
+      "triangles": 558231
+    },
+    "4-pumps-p2": {
+      "drawCalls": 122,
+      "triangles": 439703
+    },
+    "4-pumps-p3": {
+      "drawCalls": 106,
+      "triangles": 421356
+    },
+    "4-pumps-high": {
+      "drawCalls": 119,
+      "triangles": 449725
+    },
+    "5-slag-p1": {
+      "drawCalls": 141,
+      "triangles": 541242
+    },
+    "5-slag-p2": {
+      "drawCalls": 128,
+      "triangles": 451991
+    },
+    "5-slag-p3": {
+      "drawCalls": 117,
+      "triangles": 483550
+    },
+    "5-slag-high": {
+      "drawCalls": 146,
+      "triangles": 510855
+    },
+    "6-hall-p1": {
+      "drawCalls": 108,
+      "triangles": 393096
+    },
+    "6-hall-p2": {
+      "drawCalls": 96,
+      "triangles": 320869
+    },
+    "6-hall-p3": {
+      "drawCalls": 148,
+      "triangles": 450687
+    },
+    "6-hall-high": {
+      "drawCalls": 120,
+      "triangles": 337168
+    },
+    "7-core-p1": {
+      "drawCalls": 150,
+      "triangles": 389548
+    },
+    "7-core-p2": {
+      "drawCalls": 151,
+      "triangles": 394386
+    },
+    "7-core-p3": {
+      "drawCalls": 82,
+      "triangles": 317014
+    },
+    "7-core-high": {
+      "drawCalls": 149,
+      "triangles": 300215
+    }
+  },
+  "world": {
+    "architecture": {
+      "meshes": 203,
+      "triangles": [187608, 303856, 261562],
+      "textureMiB": 84.8,
+      "imported": 11
+    },
+    "zoneTextureMiB": {
+      "entrance": 239.1,
+      "tenements": 232.5,
+      "rail": 209.9,
+      "pumps": 156.7,
+      "slag": 156.7,
+      "hall": 201.9,
+      "core": 164.6
+    },
+    "geometries": 512,
+    "textures": 194
+  },
+  "errors": []
+}

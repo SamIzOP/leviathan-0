@@ -1,0 +1,31 @@
+{
+  "preset": "MEDIUM",
+  "date": "2026-12-26T17:31:40.536Z",
+  "browser": "Chromium 143.0.7499.4 headless, uncapped",
+  "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+  "seconds": 60.07,
+  "frames": 4181,
+  "averageFps": 69.6,
+  "low1PctFps": 6.1,
+  "medianMs": 5.1,
+  "p95Ms": 87.3,
+  "p99Ms": 143.1,
+  "worstMs": 256.5,
+  "cpuMedianMs": 4.2,
+  "cpuP95Ms": 85,
+  "gpuMedianMs": 12.79,
+  "gpuP95Ms": 16.42,
+  "drawCallsMedian": 341,
+  "drawCallsMax": 484,
+  "trianglesMax": 411973,
+  "textureMiB": 603.2,
+  "bufferMiB": 88.1,
+  "jsHeapMiB": 206.4,
+  "shaderPrograms": 34,
+  "canvas": "1920x1080",
+  "internalResolution": "1920x1080",
+  "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x000046A3) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}

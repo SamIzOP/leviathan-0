@@ -1,0 +1,235 @@
+{
+  "preset": "LOW",
+  "resolution": [1280, 720],
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "loadSeconds": 5.038,
+  "caps": {
+    "drawCalls": 406,
+    "triangles": 475000,
+    "zoneTextureMiB": 96
+  },
+  "overCaps": [],
+  "cameras": [
+    {
+      "name": "dress-street-1",
+      "drawCalls": 134,
+      "triangles": 352205,
+      "frameMs": 3.79,
+      "gpuMs": 0.4992,
+      "textures": 135,
+      "geometries": 470,
+      "preset": "LOW"
+    },
+    {
+      "name": "dress-street-2",
+      "drawCalls": 94,
+      "triangles": 295968,
+      "frameMs": 3.57,
+      "gpuMs": 3.524096,
+      "textures": 135,
+      "geometries": 480,
+      "preset": "LOW"
+    },
+    {
+      "name": "dress-street-3",
+      "drawCalls": 123,
+      "triangles": 317858,
+      "frameMs": 3.57,
+      "gpuMs": 3.493088,
+      "textures": 135,
+      "geometries": 486,
+      "preset": "LOW"
+    },
+    {
+      "name": "dress-roofs-1",
+      "drawCalls": 101,
+      "triangles": 306434,
+      "frameMs": 3.57,
+      "gpuMs": 0.253312,
+      "textures": 135,
+      "geometries": 490,
+      "preset": "LOW"
+    },
+    {
+      "name": "dress-roofs-2",
+      "drawCalls": 114,
+      "triangles": 288510,
+      "frameMs": 3.57,
+      "gpuMs": 0.538784,
+      "textures": 135,
+      "geometries": 493,
+      "preset": "LOW"
+    },
+    {
+      "name": "dress-roofs-3",
+      "drawCalls": 69,
+      "triangles": 216830,
+      "frameMs": 3.57,
+      "gpuMs": 2.515968,
+      "textures": 135,
+      "geometries": 494,
+      "preset": "LOW"
+    },
+    {
+      "name": "dress-yard-1",
+      "drawCalls": 55,
+      "triangles": 138782,
+      "frameMs": 3.57,
+      "gpuMs": 0.182688,
+      "textures": 135,
+      "geometries": 494,
+      "preset": "LOW"
+    },
+    {
+      "name": "dress-yard-2",
+      "drawCalls": 104,
+      "triangles": 244660,
+      "frameMs": 3.57,
+      "gpuMs": 0.409888,
+      "textures": 135,
+      "geometries": 494,
+      "preset": "LOW"
+    },
+    {
+      "name": "dress-yard-3",
+      "drawCalls": 62,
+      "triangles": 164025,
+      "frameMs": 3.57,
+      "gpuMs": 0.407424,
+      "textures": 135,
+      "geometries": 494,
+      "preset": "LOW"
+    },
+    {
+      "name": "dress-stacks-1",
+      "drawCalls": 91,
+      "triangles": 356903,
+      "frameMs": 3.57,
+      "gpuMs": 0.318176,
+      "textures": 135,
+      "geometries": 494,
+      "preset": "LOW"
+    },
+    {
+      "name": "dress-stacks-2",
+      "drawCalls": 110,
+      "triangles": 290933,
+      "frameMs": 3.57,
+      "gpuMs": 0.479424,
+      "textures": 135,
+      "geometries": 494,
+      "preset": "LOW"
+    },
+    {
+      "name": "dress-stacks-3",
+      "drawCalls": 113,
+      "triangles": 368705,
+      "frameMs": 3.57,
+      "gpuMs": 3.610976,
+      "textures": 135,
+      "geometries": 494,
+      "preset": "LOW"
+    },
+    {
+      "name": "dress-hall-1",
+      "drawCalls": 58,
+      "triangles": 209747,
+      "frameMs": 3.57,
+      "gpuMs": 0.201696,
+      "textures": 135,
+      "geometries": 494,
+      "preset": "LOW"
+    },
+    {
+      "name": "dress-hall-2",
+      "drawCalls": 60,
+      "triangles": 227989,
+      "frameMs": 3.57,
+      "gpuMs": 3.467936,
+      "textures": 135,
+      "geometries": 494,
+      "preset": "LOW"
+    },
+    {
+      "name": "dress-hall-3",
+      "drawCalls": 91,
+      "triangles": 304221,
+      "frameMs": 3.57,
+      "gpuMs": 0.285344,
+      "textures": 135,
+      "geometries": 495,
+      "preset": "LOW"
+    }
+  ],
+  "props": {
+    "zones": {
+      "entrance": {
+        "props": 232,
+        "types": 70,
+        "drawCalls": 51,
+        "triangles": 208277
+      },
+      "tenements": {
+        "props": 380,
+        "types": 55,
+        "drawCalls": 64,
+        "triangles": 260191
+      },
+      "rail": {
+        "props": 455,
+        "types": 48,
+        "drawCalls": 65,
+        "triangles": 303460
+      },
+      "pumps": {
+        "props": 388,
+        "types": 37,
+        "drawCalls": 47,
+        "triangles": 265820
+      },
+      "core": {
+        "props": 434,
+        "types": 49,
+        "drawCalls": 51,
+        "triangles": 310062
+      },
+      "slag": {
+        "props": 364,
+        "types": 48,
+        "drawCalls": 43,
+        "triangles": 264235
+      },
+      "hall": {
+        "props": 561,
+        "types": 54,
+        "drawCalls": 58,
+        "triangles": 358366
+      }
+    },
+    "prototypes": 222,
+    "meshes": 507,
+    "textureMiB": 127,
+    "assets": 54
+  },
+  "zoneTextureMiB": {
+    "entrance": 82.7,
+    "tenements": 86.7,
+    "rail": 71.7,
+    "pumps": 49.8,
+    "slag": 43.8,
+    "hall": 71.4,
+    "core": 57.1
+  },
+  "textureMiB": 0,
+  "assets": {
+    "prop.signal-tower": "procedural",
+    "prop.gas-holder": "procedural",
+    "prop.ore-bridge": "procedural",
+    "prop.furnace": "procedural",
+    "prop.water-tower": "procedural",
+    "prop.gantry-crane": "procedural",
+    "prop.smokestack": "procedural"
+  },
+  "errors": [],
+  "failed": []
+}

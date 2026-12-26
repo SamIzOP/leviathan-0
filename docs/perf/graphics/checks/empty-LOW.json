@@ -1,0 +1,16 @@
+{
+  "samples": [
+    {
+      "step": "no assets",
+      "geometries": 1462,
+      "glTextures": 61,
+      "textureMiB": 57.1,
+      "bufferMiB": 86.6,
+      "programs": 26,
+      "resolution": "1280x720",
+      "heapMiB": 36.4
+    }
+  ],
+  "linkErrors": [],
+  "console": []
+}

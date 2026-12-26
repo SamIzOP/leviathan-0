@@ -2,11 +2,11 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
-import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { EXRLoader } from 'three/addons/loaders/EXRLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import type { Collider } from '@leviathan/shared';
-import { grime } from './world-materials';
+import { surface } from './surface-shader';
 export interface AssetManifest {
   models: Record<string, string>;
   textures: Record<
@@ -14,6 +14,9 @@ export interface AssetManifest {
     Partial<Record<'albedo' | 'normal' | 'roughness' | 'ao', string>>
   >;
   hdri: string[];
+  /** Optional HDR (.hdr/.exr) that replaces the procedural overcast sky and
+   * its lighting together. Unset or missing: fully procedural. */
+  environment?: string;
   audio: Record<string, string>;
   /** CC0 surface sets keyed by material key (see ZONE_MATERIALS). */
   materials?: Record<
@@ -69,11 +72,15 @@ export class WorldAssets {
       /* complete procedural fallback */
     }
   }
-  async model(key: string, box: Collider) {
+  /** One HEAD request per path, however many props share the model. */
+  exists(path: string) {
+    let found = this.existence.get(path);
+    if (!found) this.existence.set(path, (found = assetExists(path)));
+    return found;
+  }
+  async model(key: string, box: Pick<Collider, 'min' | 'max'>) {
     const path = this.manifest.models[key];
-    if (path && !this.existence.has(path))
-      this.existence.set(path, assetExists(path));
-    if (!path || !(await this.existence.get(path))) {
+    if (!path || !(await this.exists(path))) {
       this.status[key] = 'procedural';
       return null;
     }
@@ -105,7 +112,7 @@ export class WorldAssets {
             : [o.material];
           for (const m of materials)
             if (m instanceof T.MeshStandardMaterial)
-              grime(m, 0.018, '#8b989e', false);
+              surface(m, { kind: 'prop', projected: false });
         }
       });
       this.status[key] = path;
@@ -132,13 +139,23 @@ export class WorldAssets {
       return null;
     }
   }
+  /** Decoded image for CPU packing; never uploaded itself. */
+  async image(path?: string) {
+    if (!path || !(await assetExists(path))) return null;
+    try {
+      return await createImageBitmap(await (await fetch(path)).blob());
+    } catch {
+      return null;
+    }
+  }
   async sky() {
-    for (const path of this.manifest.hdri) {
+    const override = this.manifest.environment;
+    for (const path of override ? [override] : []) {
       if (!(await assetExists(path))) continue;
       try {
         const tex = await (/\.exr$/i.test(path)
           ? new EXRLoader().loadAsync(path)
-          : new RGBELoader().loadAsync(path));
+          : new HDRLoader().loadAsync(path));
         if (this.disposed) {
           tex.dispose();
           return null;
@@ -174,16 +191,14 @@ export class WorldAssets {
     this.textures = [];
   }
 }
-/** Grade a downloaded HDRI to the level's overcast look before it lights the
- * world: desaturate, soft-clip the sun, and pull each row most of the way to
- * its azimuthal mean so wet ground mirrors a sky that varies with elevation
- * (as overcast does) rather than one bright side. Returns the environment
- * intensity at which its upper hemisphere matches the procedural sky dome. */
+/** Grade an override HDR to the overcast look before it replaces the sky:
+ * desaturate, soft-clip the sun, pull each row most of the way to its azimuthal
+ * mean, and scale the upper hemisphere to the procedural sky's radiance so
+ * exposure and fog keep matching. */
 export function gradeOvercast(
   texture: T.Texture,
-  sky: { sky: string; horizon: string },
   desaturate = 0.75,
-  azimuthal = 0.8,
+  azimuthal = 0.6,
 ) {
   const img = texture.image as {
     data: Uint16Array | Float32Array;
@@ -227,11 +242,8 @@ export function gradeOvercast(
       weight += lat;
     }
   }
+  const scale = 0.95 / Math.max(1e-4, upper / weight);
+  for (let i = 0; i < img.data.length; i++)
+    if (stride < 4 || i % stride < 3) set(i, get(i) * scale);
   texture.needsUpdate = true;
-  const lum = (hex: string) => {
-    const c = new T.Color(hex);
-    return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
-  };
-  const target = (lum(sky.sky) + lum(sky.horizon)) / 2;
-  return Math.min(0.75, Math.max(0.1, target / Math.max(1e-4, upper / weight)));
 }

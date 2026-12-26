@@ -90,9 +90,15 @@ describe('Seven-beat foundry redesign', () => {
     const report = progressionAudit(level);
     expect(report.errors).toEqual([]);
     expect(report.checks).toHaveLength(6);
+    // Buildings back the wall on both sides, so cut a passage through them all.
     const breached = structuredClone(level);
     breached.colliders = breached.colliders.filter(
-      (c) => c.id !== 'partition-entrance-core',
+      (c) =>
+        c.max.y < 0.18 ||
+        c.max.x < 40 ||
+        c.min.x > 80 ||
+        c.max.z < 48 ||
+        c.min.z > 52,
     );
     expect(progressionAudit(breached).errors.length).toBeGreaterThan(0);
   });

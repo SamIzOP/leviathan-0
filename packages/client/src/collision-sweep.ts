@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { isLayered } from '../../shared/src/solid-shapes';
 import type { WorldView } from './world';
 type Interval = [number, number];
 const union = (parts: Interval[]) => {
@@ -22,18 +23,25 @@ function distances(t: number, spans: Interval[]): [number, number] {
 }
 /** Exact real-mesh intersections along complete grid lines are reused for each
  * 1 m origin and both directions. This is the same 8-direction sweep without
- * issuing millions of redundant triangle raycasts on identical lines. */
+ * issuing millions of redundant triangle raycasts on identical lines. Slopes are
+ * left out on both sides: they collide as inscribed steps, whose depth slopeAudit
+ * bounds instead. */
 export async function collisionSweep(world: Pick<WorldView, 'root' | 'level'>) {
   const meshes: T.Mesh[] = [],
     material = new T.MeshBasicMaterial({ side: T.DoubleSide }),
     matrix = new T.Matrix4();
+  const slopes = new Set(
+    (world.level.solids ?? [])
+      .filter((s) => isLayered(s.shape))
+      .map((s) => s.id),
+  );
   world.root.updateMatrixWorld(true);
   world.root.traverse((object) => {
     if (!(object instanceof T.InstancedMesh)) return;
     const ids = object.userData.solidIds as (string | null)[] | undefined;
     if (!ids) return;
     ids.forEach((id, i) => {
-      if (!id) return;
+      if (!id || slopes.has(id)) return;
       object.getMatrixAt(i, matrix);
       const mesh = new T.Mesh(object.geometry, material);
       mesh.matrixAutoUpdate = false;
@@ -45,13 +53,15 @@ export async function collisionSweep(world: Pick<WorldView, 'root' | 'level'>) {
   // Instanced GPU transforms use float32. A 50 micrometre edge tolerance makes
   // coplanar/tangent box rays stable at compound coordinates without concealing
   // any meaningful gap (the disagreement budget is 100 millimetres).
-  const boxes = world.level.colliders.map((c) => ({
-    id: c.id,
-    box: new T.Box3(
-      new T.Vector3(c.min.x, c.min.y, c.min.z),
-      new T.Vector3(c.max.x, c.max.y, c.max.z),
-    ).expandByScalar(0.00005),
-  }));
+  const boxes = world.level.colliders
+    .filter((c) => !slopes.has(c.visualId ?? ''))
+    .map((c) => ({
+      id: c.id,
+      box: new T.Box3(
+        new T.Vector3(c.min.x, c.min.y, c.min.z),
+        new T.Vector3(c.max.x, c.max.y, c.max.z),
+      ).expandByScalar(0.00005),
+    }));
   const min = world.level.bounds.min,
     max = world.level.bounds.max,
     raycaster = new T.Raycaster(),

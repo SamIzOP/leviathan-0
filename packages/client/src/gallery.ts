@@ -5,6 +5,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { FORGE_CATALOG, forgeAsset } from '../../shared/src/forge-data';
 import { forgeModel, disposeForge, triangleCount, RECIPES } from './forge';
 import { WorldMaterials } from './world-materials';
+import { lighting, noiseTexture } from './world-lighting';
 import { applyTheme } from './theme';
 export function startGallery() {
   applyTheme();
@@ -47,7 +48,11 @@ export function startGallery() {
   );
   reference.position.set(-3, 0.9, 0);
   scene.add(reference);
-  const materials = new WorldMaterials(512, 71017, 0.004, '#192026');
+  const materials = new WorldMaterials(71017);
+  // Studio light: no baked district around the model, no haze.
+  lighting.uNoise.value = noiseTexture(71017);
+  lighting.uVisOn.value = lighting.uShadowOn.value = lighting.uFog.value.x = 0;
+  lighting.uWet.value = 0;
   const app = document.querySelector<HTMLElement>('#app')!;
   app.replaceChildren();
   const panel = document.createElement('section');

@@ -1,8 +1,25 @@
 import * as T from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { getLevel, type Level, type Vec3 } from '@leviathan/shared';
+import { getLevel, inside, type Level, type Vec3 } from '@leviathan/shared';
 import { PRESETS, graphics, type Preset } from './graphics';
-import { WorldMaterials } from './world-materials';
+import {
+  WorldMaterials,
+  averageAlbedo,
+  packMaps,
+  type SurfaceMaps,
+} from './world-materials';
+import { surface } from './surface-shader';
+import {
+  applyWeather,
+  lighting,
+  noiseTexture,
+  SUN_DIRECTION,
+} from './world-lighting';
+import { WorldSky } from './world-sky';
+import { WorldBake } from './world-bake';
+import { WorldWindows, type WindowMode } from './world-windows';
+import { WorldLamps } from './world-lamps';
+import { groundDecals } from './world-decals';
 import { WorldWeather } from './world-weather';
 import { WorldPost } from './world-post';
 import { WorldAssets, gradeOvercast } from './world-assets';
@@ -15,6 +32,21 @@ import { streetDetails } from './street-details';
 import type { InputReader } from './input';
 import { AutoQuality } from './auto-quality';
 import { PropLayer } from './prop-layer';
+import { ArchLayer } from './arch-layer';
+import { ArchMaterial } from './arch-material';
+import { landmarkView } from '../../shared/src/arch/landmark-view';
+const QUALITY = { LOW: 0, MEDIUM: 1, HIGH: 2 } as const;
+/** Small dressing: drawn by the player's camera, skipped by the mirror. */
+const DETAIL_LAYER = 1;
+/** Haze radiance from an authored district tint: its hue, a daylight level. */
+function hazeColor(hex: string) {
+  const c = new T.Color(hex),
+    l = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+  return c
+    .multiplyScalar(1 / l)
+    .lerp(new T.Color(1, 1, 1), 0.45)
+    .multiplyScalar(0.86);
+}
 export class WorldView {
   gpu: GpuTimer;
   root = new T.Group();
@@ -25,9 +57,18 @@ export class WorldView {
   assets: WorldAssets;
   geometries: T.BufferGeometry[] = [];
   extraMaterials: T.Material[] = [];
-  environment?: T.WebGLRenderTarget;
   reflection: Reflector;
-  sky: T.Mesh;
+  sky = new WorldSky();
+  bake: WorldBake;
+  windows = new WorldWindows();
+  lamps: WorldLamps;
+  private override?: T.Texture;
+  private noise: T.DataTexture;
+  private relitRain: number;
+  private fogTarget = new T.Color();
+  private zoneTier?: 'low' | 'full';
+  private zoneTextures: T.Texture[] = [];
+  private zoneLoad: Promise<void> = Promise.resolve();
   mode = 'player';
   speed = 12;
   rain: number;
@@ -52,13 +93,16 @@ export class WorldView {
   slowSince = 0;
   autoChanges = 0;
   private autoQuality = new AutoQuality();
+  /** Dev-only reflection strength; PUDDLE REFLECTION off overrides it. */
+  reflectionScale = 1;
+  private relitAt = 0;
   private last = performance.now();
   private lastStat = 0;
-  private lamps: T.Sprite[] = [];
   private meshes: T.Object3D[] = [];
   private details: T.InstancedMesh[] = [];
   props: PropLayer;
-  private proxyMaterial = new T.MeshBasicMaterial({ visible: false });
+  /** Merged architecture of the shared layout levels. */
+  arch?: ArchLayer;
   private warmed = false;
   private propInstances = new Map<
     string,
@@ -78,88 +122,178 @@ export class WorldView {
     this.fog = this.level.atmosphere.fog;
     const a = this.level.atmosphere,
       p = PRESETS[this.preset];
-    renderer.toneMapping = T.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = a.exposure;
+    // Exposure, tone mapping and sRGB encoding happen once, in WorldPost.
+    renderer.toneMapping = T.NoToneMapping;
     renderer.info.autoReset = false;
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5) * p.scale);
-    scene.fog = new T.FogExp2(a.horizon, this.fog);
+    this.noise = noiseTexture(this.level.seed);
+    lighting.uNoise.value = this.noise;
+    lighting.uQuality.value = QUALITY[this.preset];
+    applyWeather(this.level, this.rain, this.fog);
+    this.relitRain = this.rain;
+    lighting.uFogColor.value.copy(hazeColor(a.horizon));
+    this.fogTarget.copy(lighting.uFogColor.value);
+    // Combat effects and avatars use the stock fog, matched to the same haze.
+    scene.fog = new T.FogExp2(0, this.fog);
     scene.background = null;
-    this.materials = new WorldMaterials(
-      p.texture,
-      this.level.seed,
-      a.heightFog,
-      a.horizon,
-    );
+    this.materials = new WorldMaterials(this.level.seed);
     this.assets = new WorldAssets(renderer);
-    this.props = new PropLayer(this.root, this.materials, this.level.seed, {
-      heightFog: a.heightFog,
-      horizon: a.horizon,
-    });
-    this.root.add(new T.HemisphereLight(a.sky, '#343a3c', 2.1));
-    const light = new T.DirectionalLight('#bbc6cb', 0.65);
-    light.position.set(-30, 70, 30);
-    this.root.add(light);
-    const skyMat = new T.ShaderMaterial({
-      side: T.BackSide,
-      depthWrite: false,
-      uniforms: {
-        zenith: { value: new T.Color(a.sky) },
-        horizon: { value: new T.Color(a.horizon) },
-      },
-      vertexShader:
-        'varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `varying vec3 dir;uniform vec3 zenith,horizon;void main(){vec3 d=normalize(dir);float band=sin(d.x*9.+d.z*13.+sin(d.y*25.))*sin(d.z*21.-d.y*7.);float h=smoothstep(-.08,.75,d.y);vec3 c=mix(horizon,zenith,h)+band*.018;float smokeWeight=exp(-pow((d.x-.22)*3.,2.)-pow((d.y-.16)*5.,2.))*.07;gl_FragColor=vec4(c-smokeWeight,1.);}`,
-    });
-    this.sky = new T.Mesh(new T.SphereGeometry(380, 32, 16), skyMat);
-    this.geometries.push(this.sky.geometry);
-    this.extraMaterials.push(skyMat);
-    this.root.add(this.sky);
-    const pmrem = new T.PMREMGenerator(renderer),
-      envScene = new T.Scene();
-    envScene.add(this.sky.clone());
-    this.environment = pmrem.fromScene(envScene, 0.04, 0.1, 500);
-    scene.environment = this.environment.texture;
-    pmrem.dispose();
-    this.post.material.uniforms.tint!.value.set(a.tint);
-    this.weather = new WorldWeather(this.level, p.rain, p.smoke);
+    if (this.level.layoutVersion)
+      this.arch = new ArchLayer(
+        this.root,
+        new ArchMaterial(this.preset === 'LOW' ? 512 : 1024, this.level.seed),
+        this.level,
+      );
+    this.props = new PropLayer(this.root, this.arch?.material, this.level.seed);
+    // One veiled sun; the filtered sky supplies all diffuse and bounce light.
+    const light = new T.DirectionalLight('#ffffff', 1);
+    light.color = lighting.uSunColor.value;
+    light.position.copy(SUN_DIRECTION).multiplyScalar(100);
+    this.root.add(light, this.sky.mesh);
+    this.bake = new WorldBake(this.level);
+    scene.environment = this.sky.relight(renderer, p.environment);
+    const tint = new T.Color(a.tint),
+      peak = Math.max(tint.r, tint.g, tint.b);
+    this.post.tint.setRGB(1, 1, 1).lerp(tint.multiplyScalar(1 / peak), 0.16);
+    this.post.look.exposure = a.exposure * 1.05;
+    this.lamps = new WorldLamps(this.level);
+    this.root.add(this.lamps.points);
+    this.weather = this.createWeather();
     this.root.add(this.weather.group);
-    const roadGeo = new T.PlaneGeometry(12.8, 99);
-    this.geometries.push(roadGeo);
-    this.reflection = new Reflector(roadGeo, {
-      textureWidth: Math.max(128, innerWidth / 2),
-      textureHeight: Math.max(128, innerHeight / 2),
-      color: 0x68757b,
+    // HIGH only: one half-resolution mirror for standing water at street level.
+    const waterGeo = new T.PlaneGeometry(150, 150);
+    this.geometries.push(waterGeo);
+    this.reflection = new Reflector(waterGeo, {
+      textureWidth: 128,
+      textureHeight: 128,
       clipBias: 0.003,
       multisample: 0,
     });
     const reflective = this.reflection.material as T.ShaderMaterial;
     reflective.transparent = true;
+    reflective.depthWrite = false;
+    for (const k of [
+      'uNoise',
+      'uVis',
+      'uVisMin',
+      'uVisInv',
+      'uWet',
+      'uReflect',
+    ] as const)
+      reflective.uniforms[k] = lighting[k];
+    // Lowered yards are holes in the street, not water at street level.
+    const pits = (this.level.solids ?? [])
+      .filter((s) => /^sunken-/.test(s.id))
+      .map(
+        ({ position: q, size: d }) =>
+          new T.Vector4(
+            q.x - d.x / 2,
+            q.z - d.z / 2,
+            q.x + d.x / 2,
+            q.z + d.z / 2,
+          ),
+      );
+    reflective.uniforms.pits = {
+      value: [0, 1, 2].map((i) => pits[i] ?? new T.Vector4()),
+    };
     reflective.vertexShader =
-      'varying vec2 puddleUv;\n' +
+      'varying vec3 vP;\n' +
       reflective.vertexShader.replace(
         'void main() {',
-        'void main() { puddleUv=uv;',
+        'void main() { vP=(modelMatrix*vec4(position,1.)).xyz;',
       );
-    reflective.fragmentShader =
-      'varying vec2 puddleUv;\n' +
-      reflective.fragmentShader.replace(
-        'gl_FragColor = vec4( blendOverlay( base.rgb, color ), 1.0 );',
-        `float mask=sin(puddleUv.x*57.+sin(puddleUv.y*71.))*sin(puddleUv.y*99.+sin(puddleUv.x*37.));gl_FragColor=vec4(blendOverlay(base.rgb,color),smoothstep(-.05,.45,mask)*.55);`,
-      );
+    // The same puddle field as the ground layers in surface-shader.ts.
+    reflective.fragmentShader = `uniform sampler2D tDiffuse,uNoise;uniform highp sampler3D uVis;uniform vec3 uVisMin,uVisInv;uniform float uWet,uReflect;uniform vec4 pits[3];varying vec4 vUv;varying vec3 vP;
+      void main(){vec2 w=vP.xz;vec4 nA=texture2D(uNoise,w*.041+.13),nB=texture2D(uNoise,w*.29+nA.rg*.06);
+        float open=clamp(texture(uVis,((vP+vec3(0.,1.25,0.)-uVisMin)*uVisInv).xzy).z*1.15,0.,1.);
+        for(int i=0;i<3;i++)if(vP.x>pits[i].x&&vP.x<pits[i].z&&vP.z>pits[i].y&&vP.z<pits[i].w)discard;
+        float low=nA.r*.62+nB.r*.24+.07;float water=smoothstep(.43,.375,low)*open*smoothstep(.25,.6,uWet);
+        if(water<.02)discard;
+        vec3 v=normalize(cameraPosition-vP);float f=.03+.97*pow(1.-max(v.y,0.),5.);
+        vec2 o=(texture2D(uNoise,w*.35).rg-.5)*.035;
+        vec3 c=texture2D(tDiffuse,vUv.xy/vUv.w+o).rgb;
+        float d=length(cameraPosition-vP);
+        gl_FragColor=vec4(c*uReflect,water*clamp(f*1.5+.06,0.,.92)*(1.-smoothstep(40.,72.,d)));}`;
     this.reflection.rotation.x = -Math.PI / 2;
-    this.reflection.position.set(0, 0.022, 35);
+    this.reflection.position.y = 0.012;
+    this.reflection.renderOrder = 1;
+    // The mirror image is blurred by ripples: shade it with the LOW branches.
+    const mirror = this.reflection.onBeforeRender;
+    this.reflection.onBeforeRender = (...args) => {
+      const quality = lighting.uQuality.value;
+      lighting.uQuality.value = 0;
+      mirror.apply(this.reflection, args);
+      lighting.uQuality.value = quality;
+    };
     this.root.add(this.reflection);
-    this.reflection.visible = this.preset === 'HIGH' && this.hasStreet;
+    this.reflection.visible = false;
     this.root.add(this.spawnGroup);
     scene.add(this.root);
     this.resize();
   }
-  /** Street dressing and the road reflector belong to the street levels only. */
+  private createWeather() {
+    const p = PRESETS[this.preset];
+    const weather = new WorldWeather(this.level, p.rain, p.smoke, {
+      texture: this.bake.cover.depthTexture,
+      matrix: this.bake.coverMatrix,
+    });
+    this.root.add(weather.group);
+    return weather;
+  }
+  /** Street dressing and standing water belong to the street levels only. */
   get hasStreet() {
     return this.level.buildings.length > 0;
   }
+  /** Shared layout levels: merged architecture plus dressing props. */
+  private async buildLayout() {
+    const pause = async () => {
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      return this.disposed;
+    };
+    for (const [list, solid] of [
+      [this.level.solids ?? [], true],
+      [this.level.decor, false],
+    ] as const)
+      for (const s of list) {
+        if (!s.prop) continue;
+        const { position: p, size } = s;
+        this.props.add({
+          id: s.id,
+          key: s.prop,
+          fallback: s.fallback,
+          min: v3(p.x - size.x / 2, p.y - size.y / 2, p.z - size.z / 2),
+          max: v3(p.x + size.x / 2, p.y + size.y / 2, p.z + size.z / 2),
+          yaw: ('yaw' in s && s.yaw) || ('rotation' in s && s.rotation?.y) || 0,
+          zone: s.zone ?? 'boundary',
+          solid,
+          tint: s.tint ?? 0.5,
+        });
+      }
+    await this.arch!.build(pause, await this.landmarkOverrides());
+    if (!this.disposed) this.buildMarkers();
+  }
+  /** Landmarks drawn from a manifest GLB instead of architecture pieces. */
+  private async landmarkOverrides() {
+    const replaced = await Promise.all(
+      (this.level.landmarks ?? []).map(
+        async ({ id, position, height, model }) => {
+          if (!model) return;
+          const { prop, x, w, d } = model,
+            object = await this.assets.model(prop, {
+              min: v3(x - w / 2, 0, position.z - d / 2),
+              max: v3(x + w / 2, height, position.z + d / 2),
+            });
+          if (!object || this.disposed) return;
+          this.root.add(object);
+          return id;
+        },
+      ),
+    );
+    return new Set(replaced.filter((id) => id !== undefined));
+  }
   async build() {
-    if (this.hasStreet && !this.level.layoutVersion) {
+    if (this.level.layoutVersion) return this.buildLayout();
+    if (this.hasStreet) {
       const street = streetDetails(this.level);
       this.root.add(...street.objects);
       this.geometries.push(...street.geometries);
@@ -171,7 +305,6 @@ export class WorldView {
       {
         kind: string;
         detail: boolean;
-        proxy: boolean;
         material: T.Material;
         items: {
           position: Vec3;
@@ -183,9 +316,6 @@ export class WorldView {
     >();
     let source = '';
     let detail = false;
-    // Hidden nominal primitives of blocking props: the collision sweep audits these
-    // against the shared colliders; the visible model is fitted inside them.
-    let proxy = false;
     const add = (
       kind: string,
       material: T.Material,
@@ -193,10 +323,10 @@ export class WorldView {
       size: Vec3,
       rotation?: T.Quaternion,
     ) => {
-      const key = `${kind}-${detail}-${proxy}-${material.uuid}-${Math.floor(position.x / 80)}-${Math.floor(position.z / 80)}`;
+      const key = `${kind}-${detail}-${material.uuid}-${Math.floor(position.x / 80)}-${Math.floor(position.z / 80)}`;
       let b = buckets.get(key);
       if (!b) {
-        b = { kind, detail, proxy, material, items: [] };
+        b = { kind, detail, material, items: [] };
         buckets.set(key, b);
       }
       b.items.push({ position, size, source, rotation });
@@ -307,76 +437,58 @@ export class WorldView {
           { ...size, x: size.x + 0.3, y: 0.01, z: size.z + 0.3 },
         );
     }
-    const window = new T.MeshStandardMaterial({
-      color: '#516872',
-      roughness: 0.82,
-      metalness: 0,
-      emissive: '#65757b',
-      emissiveIntensity: 0.08,
-    });
-    this.extraMaterials.push(window);
+    const oil = new T.MeshStandardMaterial({
+        transparent: true,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
+      }),
+      water = new T.MeshStandardMaterial();
+    surface(oil, { kind: 'oil' });
+    surface(water, { kind: 'water' });
+    const tube = new T.MeshBasicMaterial({
+        color: new T.Color(2.1, 2.4, 2.2),
+        fog: false,
+      }),
+      sodium = new T.MeshBasicMaterial({
+        color: new T.Color(3.2, 1.9, 0.8),
+        fog: false,
+      });
+    this.extraMaterials.push(oil, water, tube, sodium);
+    /** Interior mapping only where the wall hides nothing a player can enter. */
+    const windowMode = (d: Level['decor'][number]): WindowMode => {
+      if (d.id.endsWith('/glass')) return 'plain';
+      const near = (margin: number) =>
+        this.level.interiors.some(
+          (b) =>
+            d.position.x > b.min.x - margin &&
+            d.position.x < b.max.x + margin &&
+            d.position.z > b.min.z - margin &&
+            d.position.z < b.max.z + margin &&
+            d.position.y < b.max.y + margin,
+        );
+      if (near(-0.1)) return 'daylit';
+      if (near(1.6)) return 'frosted';
+      return d.surface === 'metal' || d.zone === 'hall' ? 'sash' : 'room';
+    };
     source = '';
     for (const s of this.level.solids ?? []) {
-      if (s.prop) {
-        this.props.add({
-          id: s.id,
-          key: s.prop,
-          fallback: s.fallback,
-          min: {
-            x: s.position.x - s.size.x / 2,
-            y: s.position.y - s.size.y / 2,
-            z: s.position.z - s.size.z / 2,
-          },
-          max: {
-            x: s.position.x + s.size.x / 2,
-            y: s.position.y + s.size.y / 2,
-            z: s.position.z + s.size.z / 2,
-          },
-          yaw: s.yaw ?? 0,
-          zone: s.zone,
-          solid: true,
-          tint: s.tint ?? 0.5,
-        });
-        source = s.id;
-        proxy = true;
-        add(s.shape, this.proxyMaterial, s.position, s.size);
-        proxy = false;
-        continue;
-      }
-      // Ground slabs span several zones: the slab stays the hidden collision
-      // proxy and each zone's part is drawn with that zone's ground material.
-      if (this.level.layoutVersion && /^ground-/.test(s.id)) {
-        source = s.id;
-        proxy = true;
-        add(s.shape, this.proxyMaterial, s.position, s.size);
-        proxy = false;
-        source = '';
-        detail = false;
-        for (const piece of zonePieces(s, this.level.zones))
-          add(
-            s.shape,
-            this.materials.getZoned(s.surface, piece.zone, s.color),
-            piece.position,
-            piece.size,
-          );
-        continue;
-      }
       source = s.id;
       detail = false;
-      add(
-        s.shape,
-        this.level.layoutVersion
-          ? this.materials.getZoned(s.surface, s.zone, s.color)
-          : this.materials.get(s.surface, s.color),
-        s.position,
-        s.size,
-      );
+      add(s.shape, this.materials.get(s.surface, s.color), s.position, s.size);
     }
+    // Whole bands of cladding become factory glazing, chosen per wall and row.
+    const glazed = (d: Level['decor'][number]) => {
+      const m = /^(.*)\/skin-(-?\d+)-.*-([\d.]+)$/.exec(d.id);
+      if (!m || d.surface !== 'metal') return false;
+      let h = 7;
+      for (const c of `${m[1]}${m[2]}${m[3]}`)
+        h = (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0;
+      return h % 100 < 46;
+    };
     let decorationsBuilt = 0;
-    for (const d of [
-      ...this.level.decor,
-      ...(this.level.layoutVersion ? [] : facadeDetails(this.level)),
-    ]) {
+    for (const d of [...this.level.decor, ...facadeDetails(this.level)]) {
       if (++decorationsBuilt % 256 === 0) {
         await new Promise<void>((resolve) => setTimeout(resolve, 0));
         if (this.disposed) return;
@@ -395,10 +507,13 @@ export class WorldView {
         ctx.fillText(d.text, 256, 70, 490);
         const texture = new T.CanvasTexture(canvas);
         this.materials.textures.push(texture);
-        const mat = new T.MeshBasicMaterial({
+        texture.colorSpace = T.SRGBColorSpace;
+        const mat = new T.MeshStandardMaterial({
           map: texture,
+          roughness: 0.7,
           side: T.DoubleSide,
         });
+        surface(mat, { kind: 'prop', projected: false });
         this.extraMaterials.push(mat);
         const geo = new T.PlaneGeometry(d.size.x, d.size.y);
         this.geometries.push(geo);
@@ -407,34 +522,37 @@ export class WorldView {
         this.root.add(sign);
         continue;
       }
-      if (d.prop && this.level.layoutVersion) {
-        this.props.add({
-          id: d.id,
-          key: d.prop,
-          fallback: d.fallback,
-          min: {
-            x: d.position.x - d.size.x / 2,
-            y: d.position.y - d.size.y / 2,
-            z: d.position.z - d.size.z / 2,
-          },
-          max: {
-            x: d.position.x + d.size.x / 2,
-            y: d.position.y + d.size.y / 2,
-            z: d.position.z + d.size.z / 2,
-          },
-          yaw: d.rotation?.y ?? 0,
-          zone: d.zone ?? 'boundary',
-          solid: false,
-          tint: d.tint ?? 0.5,
-        });
-        continue;
-      }
       if (d.prop) {
         forge(d.prop, d.position, d.size, d.id, d.rotation);
         continue;
       }
       detail =
-        d.kind !== 'window' && Math.max(d.size.x, d.size.y, d.size.z) < 4;
+        d.kind !== 'window' &&
+        d.kind !== 'lamp' &&
+        Math.max(d.size.x, d.size.y, d.size.z) < 4;
+      const pane = d.kind === 'window' || glazed(d);
+      if (pane) {
+        detail = false;
+        const mode = windowMode(d);
+        add('box', this.windows.get(mode), d.position, d.size);
+        if (mode === 'frosted' && d.kind === 'window') {
+          // The same pane seen from inside the enterable building.
+          const axis = d.size.x < d.size.z ? 'x' : 'z',
+            room = this.level.interiors.find(
+              (b) =>
+                d.position.x > b.min.x - 1.6 &&
+                d.position.x < b.max.x + 1.6 &&
+                d.position.z > b.min.z - 1.6 &&
+                d.position.z < b.max.z + 1.6,
+            )!,
+            mid = (room.min[axis] + room.max[axis]) / 2,
+            position = { ...d.position };
+          position[axis] -= Math.sign(position[axis] - mid) * 0.63;
+          if (/window-/.test(d.id))
+            add('box', this.windows.get('daylit'), position, d.size);
+        }
+        continue;
+      }
       if (d.kind === 'haze') {
         const mat = new T.MeshBasicMaterial({
           color: this.level.atmosphere.horizon,
@@ -448,7 +566,17 @@ export class WorldView {
       } else
         add(
           d.kind === 'cylinder' ? 'cylinder' : 'box',
-          d.kind === 'window' ? window : this.materials.get(d.surface, d.color),
+          d.kind === 'lamp'
+            ? /ceiling/.test(d.id)
+              ? tube
+              : sodium
+            : d.id.endsWith('/oil')
+              ? oil
+              : d.id.startsWith('flood-')
+                ? water
+                : /\/skin-/.test(d.id)
+                  ? this.materials.getZoned(d.surface, d.zone, d.color)
+                  : this.materials.get(d.surface, d.color),
           d.position,
           d.size,
           d.rotation
@@ -485,42 +613,20 @@ export class WorldView {
       );
       mesh.userData.sources = b.items.map((item) => item.source);
       this.root.add(mesh);
-      if (b.proxy) {
-        mesh.visible = false;
-        continue;
+      if (b.detail) {
+        this.details.push(mesh);
+        mesh.layers.set(DETAIL_LAYER);
       }
-      if (b.detail) this.details.push(mesh);
       this.meshes.push(mesh);
       if (++built % 32 === 0) {
         await new Promise<void>((resolve) => setTimeout(resolve, 0));
         if (this.disposed) return;
       }
     }
-    const c = document.createElement('canvas');
-    c.width = c.height = 64;
-    const ctx = c.getContext('2d')!,
-      g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-    g.addColorStop(0, 'rgba(223,218,194,.5)');
-    g.addColorStop(0.1, 'rgba(202,205,195,.15)');
-    g.addColorStop(1, 'rgba(202,205,195,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 64, 64);
-    const halo = new T.CanvasTexture(c);
-    this.materials.textures.push(halo);
-    for (const l of this.level.lights) {
-      const mat = new T.SpriteMaterial({
-        map: halo,
-        transparent: true,
-        depthWrite: false,
-        color: '#b6b9ad',
-      });
-      this.extraMaterials.push(mat);
-      const sprite = new T.Sprite(mat);
-      sprite.position.set(l.position.x, l.position.y, l.position.z);
-      sprite.scale.set(3, 3, 1);
-      this.lamps.push(sprite);
-      this.root.add(sprite);
-    }
+    this.buildMarkers();
+  }
+  /** The developer spawn/route/encounter overlay. */
+  private buildMarkers() {
     const markerColors: Record<string, string> = {
       player: '#a5d4aa',
       enemySpawn: '#db947b',
@@ -601,62 +707,38 @@ export class WorldView {
     }
   }
   async prepare(progress: (value: number) => void) {
+    await this.assets.init();
+    if (this.disposed) return;
     await this.build();
     if (this.disposed) return;
     progress(0.2);
-    await this.assets.init();
+    // Real surface maps go into the shared array before the first frame.
+    await this.arch?.material.load(this.assets, this.preset === 'LOW');
+    if (this.disposed) return;
     progress(0.35);
     const sky = await this.assets.sky();
     if (sky && !this.disposed) {
-      const intensity = this.level.layoutVersion
-        ? gradeOvercast(sky, this.level.atmosphere)
-        : 1;
-      const pmrem = new T.PMREMGenerator(this.renderer);
-      this.environment?.dispose();
-      this.environment = pmrem.fromEquirectangular(sky);
-      this.scene.environment = this.environment.texture;
-      // Overcast HDRI drives lighting and reflections only; the fogged procedural
-      // sky dome stays the visible background so the rain/fog look is unchanged.
-      if (this.level.layoutVersion) this.scene.environmentIntensity = intensity;
-      else {
-        this.scene.background = sky;
-        this.scene.backgroundIntensity = 0.8;
-        this.sky.visible = false;
-      }
-      pmrem.dispose();
-    }
-    let count = 0;
-    const entries = Object.entries(this.assets.manifest.textures);
-    for (const [key, set] of entries) {
-      if (
-        !['asphalt', 'concrete', 'brick', 'metal', 'wood', 'glass'].includes(
-          key,
-        )
-      )
-        continue;
-      const material = this.materials.get(
-        key as Parameters<WorldMaterials['get']>[0],
+      // A supplied HDR replaces the visible sky and its lighting together.
+      gradeOvercast(sky);
+      this.override = sky;
+      this.scene.environment = this.sky.relight(
+        this.renderer,
+        PRESETS[this.preset].environment,
+        sky,
       );
-      for (const [channel, path] of Object.entries(set)) {
-        const t = await this.assets.texture(path);
-        if (t && !this.disposed) {
-          for (const target of this.materials.materials.values()) {
-            if (target !== material && target.userData.worldSurface !== key)
-              continue;
-            if (channel === 'albedo') {
-              t.colorSpace = T.SRGBColorSpace;
-              target.map = t;
-            }
-            if (channel === 'normal') {
-              target.normalMap = t;
-              target.bumpMap = null;
-            }
-            if (channel === 'roughness') target.roughnessMap = t;
-            if (channel === 'ao') target.aoMap = t;
-            target.needsUpdate = true;
-          }
-        }
-      }
+      this.scene.background = sky;
+      this.sky.mesh.visible = false;
+    }
+    const entries = Object.entries(this.assets.manifest.textures);
+    let count = 0;
+    for (const [key, set] of entries) {
+      // Hand-supplied base sets for surfaces without a district material.
+      const maps = await this.loadMaps(set, 2);
+      if (this.disposed) return;
+      if (maps)
+        for (const m of this.materials.materials.values())
+          if (m.userData.worldSurface === key && !m.userData.materialKey)
+            this.materials.assign(m, maps);
       progress(0.35 + (0.2 * ++count) / Math.max(1, entries.length));
     }
     progress(0.6);
@@ -671,9 +753,21 @@ export class WorldView {
     if (this.disposed) return;
     await this.applyZoneMaterials();
     if (this.disposed) return;
+    progress(0.75);
+    const decals = groundDecals(this.props.placements.filter((p) => p.solid));
+    this.geometries.push(decals.geometry);
+    this.extraMaterials.push(decals.material as T.Material);
+    this.root.add(decals);
+    for (const mesh of this.props.meshes)
+      if (!mesh.userData.large) mesh.layers.set(DETAIL_LAYER);
+    if (!(await this.bakeOcclusion())) return;
     // Upload CC0 prop and zone maps now: distance-culled props would otherwise
     // upload theirs mid-run, the first time they come into range.
-    for (const t of [...this.props.uploads, ...this.assets.textures])
+    for (const t of [
+      ...this.props.uploads,
+      ...(this.level.layoutVersion ? [] : this.assets.textures),
+      ...(this.arch?.material.textures ?? []),
+    ])
       this.renderer.initTexture(t);
     progress(0.9);
     // Replacement meshes have the exact authored collider footprint. Hide their
@@ -719,114 +813,137 @@ export class WorldView {
         }
       }
     }
+    // The preset may have changed while loading; a no-op when it did not.
+    await this.applyZoneMaterials();
     if (!this.disposed) {
       progress(1);
       this.ready = true;
     }
   }
-  /** CC0 surface sets per zone (LOW loads the 512 px copies). Each zoned material
-   * keeps its colour identity, softened so real albedo is not crushed. */
-  private async applyZoneMaterials() {
-    const sets = this.assets.manifest.materials ?? {},
-      loaded = new Map<string, Promise<T.Texture | null>>();
-    const load = (path?: string) => {
-      if (!path) return Promise.resolve(null);
-      let t = loaded.get(path);
-      if (!t) loaded.set(path, (t = this.assets.texture(path)));
-      return t;
+  private get casters() {
+    const solid = (o: T.Object3D) =>
+      ![(o as T.Mesh).material].flat().some((m) => m!.transparent);
+    return [
+      ...this.meshes.filter(
+        (m) => !this.details.includes(m as T.InstancedMesh) && solid(m),
+      ),
+      ...this.props.meshes.filter((m) => solid(m) && !m.userData.lod),
+      ...(this.arch?.meshes ?? []).filter(
+        (m) => solid(m) && m.userData.tier < 2,
+      ),
+    ];
+  }
+  /** Sun shadows and sky visibility, once, behind the loading screen. */
+  private async bakeOcclusion() {
+    const casters = this.casters;
+    this.root.updateMatrixWorld(true);
+    this.bake.sun(
+      this.renderer,
+      this.root,
+      casters,
+      PRESETS[this.preset].shadow,
+    );
+    return this.bake.sky(this.renderer, this.root, casters, async () => {
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      return this.disposed;
+    });
+  }
+  private async loadMaps(
+    set: Partial<Record<'albedo' | 'normal' | 'roughness' | 'ao', string>>,
+    tile: number,
+    track?: T.Texture[],
+  ): Promise<SurfaceMaps | null> {
+    const [albedo, normal, roughness, ao] = await Promise.all([
+      set.albedo ? this.assets.texture(set.albedo) : null,
+      this.assets.image(set.normal),
+      this.assets.image(set.roughness),
+      this.assets.image(set.ao),
+    ]);
+    if (!albedo || this.disposed) return null;
+    albedo.colorSpace = T.SRGBColorSpace;
+    albedo.anisotropy = 4;
+    const image = albedo.image as HTMLImageElement,
+      // Compressed (KTX2) albedo cannot be read back; assume a mid grey.
+      readable = image instanceof HTMLImageElement,
+      pack = packMaps({
+        normal,
+        roughness,
+        ao,
+        size: Math.min(1024, normal?.width ?? roughness?.width ?? 4),
+      });
+    for (const i of [normal, roughness, ao]) i?.close();
+    this.assets.textures.push(pack);
+    track?.push(albedo, pack);
+    return {
+      albedo,
+      pack,
+      average: readable ? averageAlbedo(image) : 0.2,
+      tile,
     };
-    for (const m of [
-      ...this.materials.materials.values(),
-      ...this.props.forgeMaterials,
-    ]) {
+  }
+  /** CC0 surface sets per zone (LOW loads the 512 px copies). Crossing between
+   * LOW and the other presets reloads them and releases the previous tier. */
+  private async applyZoneMaterials() {
+    const tier = this.preset === 'LOW' ? 'low' : 'full';
+    if (tier === this.zoneTier) return;
+    this.zoneTier = tier;
+    const sets = this.assets.manifest.materials ?? {},
+      loaded = new Map<string, Promise<SurfaceMaps | null>>(),
+      textures: T.Texture[] = [];
+    const load = (key: string) => {
+      const set = sets[key];
+      if (!set) return Promise.resolve(null);
+      let maps = loaded.get(key);
+      if (!maps)
+        loaded.set(
+          key,
+          (maps = this.loadMaps(
+            tier === 'low' ? (set.low ?? set.maps) : set.maps,
+            set.tile ?? 2,
+            textures,
+          )),
+        );
+      return maps;
+    };
+    for (const m of this.materials.materials.values()) {
       const key = m.userData.materialKey as string | undefined,
-        set = key ? sets[key] : undefined;
-      if (!set) continue;
-      const maps = this.preset === 'LOW' ? (set.low ?? set.maps) : set.maps;
-      const [albedo, rough] = await Promise.all([
-        load(maps.albedo),
-        load(maps.roughness),
-      ]);
+        kind = m.userData.worldSurface as string;
+      if (!key) continue;
+      const maps = await load(key);
+      const under =
+        kind === 'asphalt' || kind === 'concrete'
+          ? await load(
+              key === 'rock.rubble' || kind === 'concrete'
+                ? 'concrete.stained'
+                : 'rock.rubble',
+            )
+          : null;
       if (this.disposed) return;
-      if (!albedo) continue;
-      albedo.colorSpace = T.SRGBColorSpace;
-      albedo.anisotropy = 4;
-      m.map = albedo;
-      m.bumpMap = albedo;
-      m.bumpScale = 0.004;
-      if (rough) m.roughnessMap = rough;
-      m.roughness = 0.95;
-      m.color.lerp(new T.Color('#ffffff'), 0.55);
-      m.userData.realMaps = true;
-      m.userData.worldTile = 1 / Math.max(0.25, set.tile ?? 2);
-      m.needsUpdate = true;
+      if (maps) this.materials.assign(m, maps);
+      if (under) this.materials.assignUnder(m, under);
     }
+    const old = this.zoneTextures;
+    this.zoneTextures = textures;
+    for (const t of old) t.dispose();
+    this.assets.textures = this.assets.textures.filter((t) => !old.includes(t));
+    for (const t of textures) this.renderer.initTexture(t);
   }
   resize() {
     const size = this.renderer.getDrawingBufferSize(new T.Vector2());
     this.post.resize(size.x, size.y);
+    this.post.configure(PRESETS[this.preset]);
     this.reflection
       ?.getRenderTarget()
-      .setSize(Math.max(128, size.x / 2), Math.max(128, size.y / 2));
+      .setSize(
+        Math.max(128, Math.floor(size.x / 2)),
+        Math.max(128, Math.floor(size.y / 2)),
+      );
   }
+  /** How much of each landmark this camera position can actually see. */
   landmarkVisibility(camera: T.PerspectiveCamera, id?: string) {
-    const caster = new T.Raycaster(),
-      matrix = new T.Matrix4(),
-      point = new T.Vector3(),
-      direction = new T.Vector3();
-    this.root.updateMatrixWorld(true);
-    camera.updateMatrixWorld(true);
     return (this.level.landmarks ?? [])
       .filter((lm) => !id || lm.id === id)
-      .map((lm) => {
-        const source = `${lm.id}/crown`,
-          parts = this.propInstances.get(source) ?? [];
-        let visibleSamples = 0,
-          probes = 0;
-        for (
-          let i = 0;
-          i < parts.length;
-          i += Math.max(1, Math.floor(parts.length / 40))
-        ) {
-          const part = parts[i]!;
-          part.mesh.getMatrixAt(part.index, matrix);
-          point
-            .setFromMatrixPosition(matrix)
-            .applyMatrix4(part.mesh.matrixWorld);
-          const ndc = point.clone().project(camera);
-          if (
-            Math.abs(ndc.x) > 1 ||
-            Math.abs(ndc.y) > 1 ||
-            ndc.z > 1 ||
-            ndc.z < -1
-          )
-            continue;
-          direction.copy(point).sub(camera.position).normalize();
-          caster.set(camera.position, direction);
-          caster.far = 300;
-          const hit = caster.intersectObjects(
-            this.meshes.filter((m) => m.visible),
-            false,
-          )[0];
-          probes++;
-          if (
-            hit &&
-            (hit.object.userData.sources as string[] | undefined)?.[
-              hit.instanceId ?? -1
-            ] === source
-          )
-            visibleSamples++;
-        }
-        return {
-          id: lm.id,
-          distance: Math.hypot(
-            camera.position.x - lm.position.x,
-            camera.position.z - lm.position.z,
-          ),
-          visibleSamples,
-          probes,
-        };
-      });
+      .map((lm) => landmarkView(this.level, lm.id, camera.position));
   }
   cameraView(name: string, camera: T.PerspectiveCamera) {
     this.mode = name;
@@ -897,15 +1014,11 @@ export class WorldView {
         T.MathUtils.lerp(a.target.z, b.target.z, alpha),
       );
     }
-    this.sky.position.copy(camera.position);
+    const dt = Math.min(0.1, Math.max(0, ms / 1000));
+    lighting.uTime.value = time;
+    camera.layers.enable(DETAIL_LAYER);
+    this.sky.mesh.position.copy(camera.position);
     if (this.level.layoutVersion) {
-      for (const object of this.meshes) {
-        const mesh = object as T.InstancedMesh;
-        mesh.visible =
-          !mesh.boundingSphere ||
-          camera.position.distanceTo(mesh.boundingSphere.center) <
-            210 + mesh.boundingSphere.radius;
-      }
       const zone = this.level.zones.find(
         (z) =>
           z.bounds &&
@@ -914,53 +1027,59 @@ export class WorldView {
           camera.position.z >= z.bounds.min.z &&
           camera.position.z <= z.bounds.max.z,
       );
-      if (zone?.fogTint)
-        (this.scene.fog as T.FogExp2).color.lerp(
-          new T.Color(zone.fogTint),
-          0.02,
-        );
+      if (zone?.fogTint) this.fogTarget.copy(hazeColor(zone.fogTint));
+      lighting.uFogColor.value.lerp(this.fogTarget, 1 - Math.exp(-dt / 0.9));
     }
     // The loading warm-up frame draws every prop, so each one's post-pass
     // program compiles behind the loading screen instead of on first sight.
-    if (this.level.layoutVersion && this.warmed)
+    if (this.level.layoutVersion && this.warmed) {
       this.props.cull(camera, this.preset);
+      this.arch!.cull(camera, this.preset);
+    }
     this.warmed = true;
+    this.arch?.material.setDetail(this.preset !== 'LOW');
+    this.arch?.material.setWet(this.puddles);
     for (const mesh of this.details)
       mesh.visible =
         !mesh.boundingSphere ||
         camera.position.distanceTo(mesh.boundingSphere.center) <
           (this.preset === 'LOW' ? 55 : 90) + mesh.boundingSphere.radius;
-    for (const m of [
-      ...this.materials.materials.values(),
-      ...this.props.forgeMaterials,
-    ]) {
-      m.envMapIntensity = this.puddles ? 1 : 0.05;
-      if (m.userData.heightDensity)
-        m.userData.heightDensity.value =
-          this.level.atmosphere.heightFog *
-          (this.fog / this.level.atmosphere.fog);
+    applyWeather(this.level, this.rain, this.fog);
+    if (
+      Math.abs(this.rain - this.relitRain) > 0.08 &&
+      now - this.relitAt > 400 &&
+      !this.override
+    ) {
+      this.relitRain = this.rain;
+      this.relitAt = now;
+      this.scene.environment = this.sky.relight(
+        this.renderer,
+        PRESETS[this.preset].environment,
+      );
     }
-    (this.scene.fog as T.FogExp2).density = this.fog;
+    const fog = this.scene.fog as T.FogExp2;
+    fog.color.copy(lighting.uFogColor.value);
+    fog.density = lighting.uFog.value.x * 1.25;
     this.spawnGroup.visible = this.spawns;
     this.reflection.visible =
       this.preset === 'HIGH' &&
       this.puddles &&
       this.hasStreet &&
-      camera.position.z > 0;
+      camera.position.y > 0.05 &&
+      camera.position.y < 9;
+    this.reflection.position.x = camera.position.x;
+    this.reflection.position.z = camera.position.z;
+    lighting.uReflect.value = this.puddles ? this.reflectionScale : 0.05;
     this.weather.update(time, camera, this.rain, this.smoke);
-    this.lamps.forEach(
-      (l, i) =>
-        (l.material.opacity = 0.85 + 0.15 * Math.sin(time * 0.7 + i * 4)),
-    );
+    this.lamps.update(now, dt, camera, this.post.target.height);
     this.renderer.info.reset();
     this.gpu.begin();
     this.post.render(
       this.renderer,
       this.scene,
       camera,
-      time,
-      PRESETS[this.preset].ao,
-      this.preset === 'HIGH',
+      dt,
+      this.level.interiors.some((b) => inside(camera.position, b)),
     );
     this.gpu.end();
     this.gpuMs = this.gpu.ms;
@@ -977,17 +1096,7 @@ export class WorldView {
           this.preset !== 'LOW' &&
           this.autoQuality.sample(now, avg, moveMode)
         ) {
-          // Retain existing textures/targets; counts and shader uniforms need no rebuild.
-          this.preset = this.preset === 'HIGH' ? 'MEDIUM' : 'LOW';
-          this.autoChanges++;
-          this.weather.rain.count = Math.min(
-            this.weather.rain.count,
-            PRESETS[this.preset].rain,
-          );
-          this.weather.smoke.count = Math.min(
-            this.weather.smoke.count,
-            PRESETS[this.preset].smoke,
-          );
+          this.changePreset(this.preset === 'HIGH' ? 'MEDIUM' : 'LOW');
         }
       }
       if (this.mode === 'perf' && !this.perfReport) {
@@ -1028,90 +1137,48 @@ export class WorldView {
     this.preset = preset;
     this.autoChanges++;
     const p = PRESETS[preset];
-    if (p.texture !== this.materials.size) {
-      const old = this.materials,
-        next = new WorldMaterials(
-          p.texture,
-          this.level.seed,
-          this.level.atmosphere.heightFog,
-          this.level.atmosphere.horizon,
-        ),
-        replacements = new Map<T.Material, T.Material>();
-      // Zone materials carry imported CC0 maps that do not depend on the preset.
-      for (const [key, material] of [...old.materials])
-        if (material.userData.realMaps) {
-          old.materials.delete(key);
-          next.materials.set(key, material);
-        }
-      for (const material of old.materials.values()) {
-        const replacement = next.get(
-          material.userData.worldSurface,
-          material.userData.worldColor,
-        );
-        for (const channel of [
-          'map',
-          'normalMap',
-          'roughnessMap',
-          'aoMap',
-        ] as const)
-          if (
-            material[channel] &&
-            this.assets.textures.includes(material[channel]!)
-          )
-            replacement[channel] = material[channel];
-        if (replacement.normalMap) replacement.bumpMap = null;
-        replacements.set(material, replacement);
-      }
-      this.root.traverse((o) => {
-        if (o instanceof T.Mesh)
-          o.material = Array.isArray(o.material)
-            ? o.material.map((m) => replacements.get(m) ?? m)
-            : (replacements.get(o.material) ?? o.material);
-      });
-      // Halos are not procedural surface maps and stay alive until world disposal.
-      const haloMaps = new Set(this.lamps.map((l) => l.material.map));
-      const retained = old.textures.filter(
-        (t) => haloMaps.has(t) || t.userData.persistentWorld,
-      );
-      old.textures = old.textures.filter(
-        (t) => !haloMaps.has(t) && !t.userData.persistentWorld,
-      );
-      next.textures.push(...retained);
-      old.dispose();
-      this.materials = next;
-      this.props.retexture(next);
-    }
-    this.root.remove(this.weather.group);
-    this.weather.dispose();
-    this.weather = new WorldWeather(this.level, p.rain, p.smoke);
-    this.root.add(this.weather.group);
+    // Materials branch on this uniform; only HIGH's larger environment has
+    // programs of its own.
+    lighting.uQuality.value = QUALITY[preset];
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5) * p.scale);
     this.renderer.setSize(innerWidth, innerHeight);
     this.resize();
+    this.scene.environment = this.sky.relight(
+      this.renderer,
+      p.environment,
+      this.override,
+    );
+    this.bake.sun(this.renderer, this.root, this.casters, p.shadow);
+    this.root.remove(this.weather.group);
+    this.weather.dispose();
+    this.weather = this.createWeather();
+    if (this.ready)
+      this.zoneLoad = this.zoneLoad.then(() =>
+        this.disposed ? undefined : this.applyZoneMaterials(),
+      );
   }
-  /** Decoded texture memory per zone: zone materials plus that zone's props.
-   * A texture shared by two zones counts in both. */
+  /** Decoded texture memory per zone: the shared architecture array plus that
+   * zone's imported props. A texture shared by two zones counts in both. */
   private zoneTextureMiB() {
     const zones = new Map<string, Set<T.Texture>>();
-    const add = (zone: string, m: T.Material | T.Material[]) => {
-      const set = zones.get(zone) ?? zones.set(zone, new Set()).get(zone)!;
-      for (const material of [m].flat())
+    for (const mesh of this.props.meshes) {
+      const zone = mesh.userData.zone as string,
+        set = zones.get(zone) ?? zones.set(zone, new Set()).get(zone)!;
+      for (const material of [mesh.material].flat())
         for (const value of Object.values(material))
           if (value instanceof T.Texture) set.add(value);
-    };
-    for (const m of this.materials.materials.values())
-      if (m.userData.zone) add(m.userData.zone, m);
-    for (const mesh of this.props.meshes)
-      add(mesh.userData.zone, mesh.material);
+    }
+    const shared = this.arch?.material.textureMiB ?? 0;
     return Object.fromEntries(
       [...zones].map(([zone, set]) => [
         zone,
         Math.round(
-          ([...set].reduce((sum, t) => {
-            const img = t.image as { width?: number; height?: number } | null;
-            return sum + (img?.width ?? 0) * (img?.height ?? 0) * 4 * 1.33;
-          }, 0) /
-            1048576) *
+          (shared +
+            [...set].reduce((sum, t) => {
+              const img = t.image as { width?: number; height?: number } | null;
+              return sum + (img?.width ?? 0) * (img?.height ?? 0) * 4 * 1.33;
+            }, 0) /
+              1048576) *
             10,
         ) / 10,
       ]),
@@ -1120,8 +1187,13 @@ export class WorldView {
   stats() {
     return {
       props: this.props.stats(),
+      architecture: this.arch?.stats(),
       zoneTextureMiB: this.zoneTextureMiB(),
       preset: this.preset,
+      internalResolution: this.post.resolution,
+      programs: this.renderer.info.programs?.length ?? 0,
+      activeLamps: this.lamps.active,
+      bakeMs: this.bake.bakeMs,
       drawCalls: this.drawCalls,
       triangles: this.triangles,
       textureMiB:
@@ -1159,57 +1231,23 @@ export class WorldView {
     this.weather.dispose();
     this.post.dispose();
     this.reflection.dispose();
-    this.environment?.dispose();
+    this.sky.dispose();
+    this.bake.dispose();
+    this.windows.dispose();
+    this.lamps.dispose();
+    this.noise.dispose();
+    lighting.uNoise.value = null;
     this.props.dispose();
-    this.proxyMaterial.dispose();
+    this.arch?.dispose();
     this.materials.dispose();
+    // Geometry disposal does not free per-instance matrices.
+    this.root.traverse((o) => {
+      if (o instanceof T.InstancedMesh) o.dispose();
+    });
     this.geometries.forEach((g) => g.dispose());
     this.extraMaterials.forEach((m) => m.dispose());
     this.root.clear();
     this.renderer.renderLists.dispose();
   }
 }
-/** Split a box along every zone boundary that crosses it; each piece takes the
- * zone holding its centre (the box's own zone outside all zone bounds). */
-function zonePieces(
-  s: { position: Vec3; size: Vec3; zone: string },
-  zones: Level['zones'],
-) {
-  const cuts = (axis: 'x' | 'z') => {
-    const lo = s.position[axis] - s.size[axis] / 2,
-      hi = s.position[axis] + s.size[axis] / 2;
-    return [
-      ...new Set([
-        lo,
-        hi,
-        ...zones
-          .flatMap((z) =>
-            z.bounds ? [z.bounds.min[axis], z.bounds.max[axis]] : [],
-          )
-          .filter((v) => v > lo && v < hi),
-      ]),
-    ].sort((a, b) => a - b);
-  };
-  const xs = cuts('x'),
-    zs = cuts('z'),
-    pieces: { zone: string; position: Vec3; size: Vec3 }[] = [];
-  for (let i = 1; i < xs.length; i++)
-    for (let j = 1; j < zs.length; j++) {
-      const x = (xs[i - 1]! + xs[i]!) / 2,
-        z = (zs[j - 1]! + zs[j]!) / 2;
-      pieces.push({
-        zone:
-          zones.find(
-            (zn) =>
-              zn.bounds &&
-              x >= zn.bounds.min.x &&
-              x <= zn.bounds.max.x &&
-              z >= zn.bounds.min.z &&
-              z <= zn.bounds.max.z,
-          )?.id ?? s.zone,
-        position: { x, y: s.position.y, z },
-        size: { x: xs[i]! - xs[i - 1]!, y: s.size.y, z: zs[j]! - zs[j - 1]! },
-      });
-    }
-  return pieces;
-}
+const v3 = (x: number, y: number, z: number): Vec3 => ({ x, y, z });

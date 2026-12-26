@@ -3,57 +3,57 @@
   "qualitySamples": [
     {
       "preset": "HIGH",
-      "textureMiB": 33.9,
-      "textures": 54,
-      "heap": 34164144
+      "textureMiB": 0,
+      "textures": 204,
+      "heap": 52933916
     },
     {
       "preset": "LOW",
-      "textureMiB": 10,
-      "textures": 54,
-      "heap": 34175196
+      "textureMiB": 0,
+      "textures": 200,
+      "heap": 52953032
     },
     {
       "preset": "MEDIUM",
-      "textureMiB": 33.9,
-      "textures": 54,
-      "heap": 34245296
+      "textureMiB": 0,
+      "textures": 204,
+      "heap": 52744368
     },
     {
       "preset": "HIGH",
-      "textureMiB": 33.9,
-      "textures": 54,
-      "heap": 34224472
+      "textureMiB": 0,
+      "textures": 204,
+      "heap": 52709784
     },
     {
       "preset": "LOW",
-      "textureMiB": 10,
-      "textures": 54,
-      "heap": 34314596
+      "textureMiB": 0,
+      "textures": 200,
+      "heap": 52778048
     },
     {
       "preset": "MEDIUM",
-      "textureMiB": 33.9,
-      "textures": 54,
-      "heap": 34295380
+      "textureMiB": 0,
+      "textures": 204,
+      "heap": 53137976
     },
     {
       "preset": "HIGH",
-      "textureMiB": 33.9,
-      "textures": 54,
-      "heap": 34341560
+      "textureMiB": 0,
+      "textures": 204,
+      "heap": 52726776
     },
     {
       "preset": "LOW",
-      "textureMiB": 10,
-      "textures": 54,
-      "heap": 34235788
+      "textureMiB": 0,
+      "textures": 200,
+      "heap": 53698348
     },
     {
       "preset": "MEDIUM",
-      "textureMiB": 33.9,
-      "textures": 54,
-      "heap": 34260744
+      "textureMiB": 0,
+      "textures": 204,
+      "heap": 53222676
     }
   ]
 }

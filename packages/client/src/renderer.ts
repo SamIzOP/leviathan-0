@@ -70,7 +70,11 @@ export class Renderer {
         .then(async () => {
           if (version !== this.loadVersion) return;
           world.ready = false;
-          await this.renderer.compileAsync(this.scene, this.camera);
+          // Compile the variants the HDR target needs, not the canvas ones.
+          this.renderer.setRenderTarget(world.post.target);
+          const compiled = this.renderer.compileAsync(this.scene, this.camera);
+          this.renderer.setRenderTarget(null);
+          await compiled;
           if (version !== this.loadVersion) return;
           // Warm the merged post pass while the loading screen still covers the scene.
           world.render(this.camera);
@@ -278,7 +282,8 @@ export class Renderer {
     }
     if (this.world?.ready) {
       this.world.render(this.camera, now, local?.move?.mode);
-      this.overlay?.(this.renderer, now);
+      // Review cameras (worldDebug.view) frame the world without the viewmodel.
+      if (this.world.mode !== 'review') this.overlay?.(this.renderer, now);
     }
   }
 }

@@ -850,6 +850,7 @@ Object.defineProperty(window, 'leviathan', {
       initialized: worldAudio?.initialized,
       interior: worldAudio?.interior,
       nodes: worldAudio?.nodes.length,
+      zone: worldAudio?.ambience?.zone,
       filterHz: worldAudio?.filter?.frequency.value,
     },
     movement: {
@@ -892,7 +893,7 @@ Object.defineProperty(window, 'leviathan', {
             target: { x: number; y: number; z: number },
           ) => {
             if (!renderer.world) return;
-            renderer.world.mode = 'free';
+            renderer.world.mode = 'review';
             renderer.camera.position.set(position.x, position.y, position.z);
             renderer.camera.lookAt(target.x, target.y, target.z);
           },

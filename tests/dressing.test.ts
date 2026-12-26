@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { getLevel } from '../packages/shared/src/level';
 import { boundsAudit } from '../packages/shared/src/collision-audit';
+import { FINISHES } from '../packages/shared/src/arch/finishes';
 import { ZONE_MATERIALS } from '../packages/client/src/world-materials';
 import { existsSync, readFileSync } from 'node:fs';
 const level = getLevel();
@@ -194,7 +195,9 @@ describe('Asset dressing pass', () => {
       const { x, y, z } = s.size;
       if (Math.max(x * y, x * z, y * z) < 50) continue;
       faces++;
-      const key = ZONE_MATERIALS[s.zone]?.[s.surface];
+      const key = s.finish
+        ? FINISHES[s.finish as keyof typeof FINISHES].key
+        : ZONE_MATERIALS[s.zone]?.[s.surface];
       expect(key, `${s.id} (${s.zone} ${s.surface})`).toBeDefined();
       expect(manifest.materials[key!], key).toBeDefined();
     }

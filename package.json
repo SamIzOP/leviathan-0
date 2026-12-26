@@ -21,6 +21,7 @@
     "level:check": "tsx scripts/level-check.ts",
     "level:map": "tsx scripts/level-map.ts",
     "level:collision-audit": "tsx scripts/collision-audit.ts",
+    "level:structural-audit": "tsx scripts/structural-audit.ts",
     "level:layout-check": "tsx scripts/layout-check.ts",
     "assets:check": "tsx scripts/assets-check.ts",
     "assets:fetch": "tsx tools/assets/fetch.ts tools/assets/lists/foundry-row.json",

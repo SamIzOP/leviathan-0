@@ -7,6 +7,8 @@ The active world is a sealed 420 × 340 m, seven-zone compound. [Layout and map]
 - `npm run level:map` writes the current SVG map and a data snapshot under `docs/layout/`.
 - `npm run level:layout-check` checks reserved lanes and runs the actual sprint bot along the 2,251 m route.
 - `npm run level:collision-audit` runs coverage, straight-line bot and real client mesh-ray checks. It expects the development game at `http://localhost:5175`; set `TEST_URL` when using another port and `CHROMIUM_PATH` for a nondefault Chromium installation.
+- `npm run level:structural-audit` checks supports, stairs, bridges, pipes and overlaps, and writes [structural-audit.json](docs/environment/structural-audit.json). The environment is described in [docs/environment/](docs/environment/ARCHITECTURE.md).
+- `npx tsx scripts/environment-capture.ts after` takes the 78 review pictures; `scripts/contact-sheet.ts` pairs them.
 - `npx tsx scripts/progression-bots.ts` tests district seams with the full movement set.
 - `npx tsx scripts/view-variety.ts` tests the fixed zone views and distant landmark visibility.
 - `npm run forge:export` and `npm run assets:check` exercise the procedural export and optional asset fallback workflow.
@@ -123,7 +125,7 @@ Open [Factory 1 solo](http://localhost:5173/?solo=1). A fresh session starts in 
 
 F4 → WORLD / LOOK → **COMPOSITION CAMERA** shows the signature street view. **PLAYER CAMERA** returns to play. **FREE-FLY CAMERA** uses WASD, mouse/drag look, Space up and Ctrl down; its speed slider changes camera speed while the operator stays still. Existing debug wireframes and the new spawn markers expose collision and facing data.
 
-WORLD / LOOK also controls fog, rain, smoke, reflections, exposure, tint, and each post effect. Its live readout includes draw calls, triangles, surface-texture memory estimate, GPU time when available, frame time, particles and active preset. LOW omits AO; HIGH adds half-resolution road reflection and subtle edge droplets. AUTO benchmarks load, starts at MEDIUM and steps down under sustained load. It never automatically steps up. Operator Settings → Graphics saves quality, grain and bloom.
+WORLD / LOOK also controls fog, rain, smoke, reflections, exposure, tint, and each post effect. Its live readout includes draw calls, triangles, surface-texture memory estimate, GPU time when available, frame time, particles and active preset. LOW omits screen-space AO, light shafts and bloom; HIGH adds MSAA, more light and window detail, and a half-resolution puddle mirror. **GRAPHICS INSPECTION** below it has lighting controls and ten diagnostic views (see [docs/graphics/RENDERING.md](docs/graphics/RENDERING.md)). AUTO benchmarks load, starts at MEDIUM and steps down under sustained load. It never automatically steps up. Operator Settings → Graphics saves quality, grain and bloom.
 
 [Performance path](http://localhost:5173/?solo=1&perf=1) flies all five zones for 60 seconds, logs its result and saves `docs/perf/<preset>.json` through a development-only endpoint. `?camera=composition` selects the signature view. These URL tools require the server's DEV_TOOLS flag.
 
@@ -137,7 +139,7 @@ For full mouse look, open the game in Chrome or Edge. When embedded browsers den
 
 The enlarged factory is visibly sealed and all spawns/recovery points are at its entrance. Stairs and low obstacles up to 0.5 m are walked automatically, with camera smoothing; higher ledges still require the existing jump. F4 retains composition/free camera and world controls.
 
-Export editable models with npm run forge:export. Outputs: packages/client/public/assets/models/generated/*.glb plus manifest.json (63 assets × 3 variants). See ASSETS.md for override behavior and export contents. Verification commands include npm test, npm run level:check, npm run assets:check, npm run lint and npm run build. scripts/boundary-test.ts checks confinement; scripts/revision-features.ts checks actual stair walking and pointer-lock timeout; scripts/gallery-test.ts checks gallery rendering; scripts/revision-browser.ts captures views, benchmarks and replay cycles. Evidence is in docs/screens/revision and docs/perf.
+Export editable models with npm run forge:export. Outputs: packages/client/public/assets/models/generated/*.glb plus manifest.json (every family × 3 variants). See ASSETS.md for override behavior and export contents. Verification commands include npm test, npm run level:check, npm run assets:check, npm run lint and npm run build. scripts/boundary-test.ts checks confinement; scripts/revision-features.ts checks actual stair walking and pointer-lock timeout; scripts/gallery-test.ts checks gallery rendering; scripts/revision-browser.ts captures views, benchmarks and replay cycles. Evidence is in docs/screens/revision and docs/perf.
 
 ## Movement
 

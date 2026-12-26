@@ -5,6 +5,8 @@ procedural forge, in all five play areas. Nothing was committed or pushed. Items
 person's judgement or other hardware are marked **NEEDS HUMAN REVIEW**. Every number here
 was measured, and each one says where it came from.
 
+> **24 December 2026:** the environment architecture pass changed the prop counts, landmark heights and the rendering path described here (props now merge into one material and share the architecture's texture array). Current numbers are in [the environment report](../environment/REPORT.md). The asset pipeline and its rules are unchanged.
+
 ## 1. Network test and route
 
 - **Result:** the network works, so this pass took the **download route**. Every asset is a CC0 download.

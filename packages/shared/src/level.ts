@@ -19,6 +19,26 @@ export const surfaceSchema = z.enum([
   'glass',
 ]);
 export type Surface = z.infer<typeof surfaceSchema>;
+/** Render-only architecture fixed to a solid (arch/builder.ts). `turn` is the
+ * quarter-turn facing applied after the local `rotation`. */
+export interface Skin {
+  owner: string;
+  zone: string;
+  shape: string;
+  position: Vec3;
+  size: Vec3;
+  rotation?: Vec3;
+  turn: number;
+  finish: string;
+  /** Brightness multiplier, 1 = the finish colour. */
+  tone: number;
+  /** 0 always drawn, 1 mid distance, 2 close only. */
+  tier: 0 | 1 | 2;
+  /** Atlas tile for the `window` and `decal` finishes. */
+  tile?: string;
+  /** Faded painted lettering or a plate sign. */
+  text?: string;
+}
 const colliderSchema = box.extend({
   id: z.string(),
   surface: surfaceSchema,
@@ -76,9 +96,16 @@ export const levelSchema = z.object({
         fallback: z.string().optional(),
         yaw: z.number().optional(),
         tint: z.number().optional(),
+        /** Named surface finish (arch/finishes.ts); overrides surface and colour. */
+        finish: z.string().optional(),
+        tone: z.number().optional(),
+        /** Building, landmark or wall this mass belongs to. */
+        owner: z.string().optional(),
       }),
     )
     .optional(),
+  /** Generated in code, never loaded from outside, so items are not re-parsed. */
+  skins: z.custom<Skin[]>((value) => Array.isArray(value)).optional(),
   criticalPath: z.array(vec).optional(),
   landmarks: z
     .array(
@@ -87,6 +114,16 @@ export const levelSchema = z.object({
         zone: z.string(),
         position: vec,
         height: z.number(),
+        /** Manifest key whose GLB, when present, is drawn instead, and the
+         * footprint it is fitted to. */
+        model: z
+          .object({
+            prop: z.string(),
+            x: z.number(),
+            w: z.number(),
+            d: z.number(),
+          })
+          .optional(),
       }),
     )
     .optional(),
@@ -129,6 +166,51 @@ export const levelSchema = z.object({
         entryGate: z.string(),
         waveSize: z.number(),
         intensity: z.number(),
+      }),
+    )
+    .optional(),
+  /** What the constraint solver chose, and how hard it had to work. */
+  /** Authored scenes and what each one tells (arch/stories.ts). */
+  stories: z
+    .array(
+      z.object({
+        id: z.string(),
+        zone: z.string(),
+        position: vec,
+        size: vec,
+        tells: z.string(),
+      }),
+    )
+    .optional(),
+  /** Works services between plants, as routed (arch/networks.ts). */
+  networks: z
+    .array(
+      z.object({
+        id: z.string(),
+        service: z.string(),
+        from: z.string(),
+        to: z.string(),
+        length: z.number(),
+        /** Longest stretch between two supports. */
+        maxSpan: z.number(),
+        points: z.array(vec),
+        supports: z.array(vec),
+      }),
+    )
+    .optional(),
+  generated: z
+    .array(
+      z.object({
+        id: z.string(),
+        seed: z.number(),
+        attempts: z.number(),
+        collapses: z.number(),
+        propagations: z.number(),
+        contradictions: z.number(),
+        backtracks: z.number(),
+        fallback: z.boolean(),
+        cells: z.array(z.array(z.string())),
+        hash: z.string(),
       }),
     )
     .optional(),
@@ -203,6 +285,9 @@ export const levelSchema = z.object({
       roof: z.enum(['flat', 'pitched', 'sawtooth', 'stepped', 'collapsed']),
       archetype: z.number(),
       damage: z.number(),
+      name: z.string().optional(),
+      zone: z.string().optional(),
+      hero: z.boolean().optional(),
     }),
   ),
   spawns: z.array(

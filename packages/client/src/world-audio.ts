@@ -6,6 +6,7 @@ import {
   type Vec3,
 } from '@leviathan/shared';
 import type { AudioManager } from './audio';
+import { Ambience } from './ambience';
 import { assetExists } from './world-assets';
 export class WorldAudio {
   loading: Promise<void>;
@@ -13,6 +14,7 @@ export class WorldAudio {
   sources: (AudioBufferSourceNode | OscillatorNode)[] = [];
   filter?: BiquadFilterNode;
   roof?: GainNode;
+  ambience?: Ambience;
   initialized = false;
   disposed = false;
   interior = false;
@@ -138,6 +140,7 @@ export class WorldAudio {
         this.nodes.push(lfo, amount);
       }
     }
+    this.ambience = new Ambience(c, this.audio.gains.sfx!, this.level);
     this.nextDistant =
       c.currentTime + this.level.audio.distantInterval[0] + this.rng() * 30;
   }
@@ -156,6 +159,7 @@ export class WorldAudio {
       c.currentTime,
       0.4,
     );
+    this.ambience?.update(position, this.interior);
     if (c.currentTime > this.nextDistant) {
       this.pulse('boom', 0.025, 2.7, 65);
       this.nextDistant =
@@ -222,6 +226,8 @@ export class WorldAudio {
     this.nodes.forEach((n) => n.disconnect());
     this.sources = [];
     this.nodes = [];
+    this.ambience?.dispose();
+    this.ambience = undefined;
     this.buffers.clear();
   }
 }

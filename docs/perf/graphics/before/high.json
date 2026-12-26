@@ -1,0 +1,32 @@
+{
+  "preset": "HIGH",
+  "date": "2026-12-26T16:25:08.383Z",
+  "browser": "Chromium 143.0.7499.4 headless, uncapped",
+  "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+  "seconds": 60.005799999952316,
+  "frames": 4472,
+  "averageFps": 74.5,
+  "low1PctFps": 20.8,
+  "medianMs": 12.9,
+  "p95Ms": 22.2,
+  "p99Ms": 36,
+  "worstMs": 71.5,
+  "cpuMedianMs": 11.9,
+  "cpuP95Ms": 21.2,
+  "gpuMedianMs": 11.67,
+  "gpuP95Ms": 19.84,
+  "drawCallsMedian": 397,
+  "drawCallsMax": 1114,
+  "trianglesMax": 1031910,
+  "textureMiB": 562.2,
+  "bufferMiB": 88,
+  "jsHeapMiB": 259,
+  "shaderPrograms": 46,
+  "canvas": "1920x1080",
+  "internalResolution": "1920x1080",
+  "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x000046A3) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "warning: RGBELoader has been deprecated. Please use HDRLoader instead."
+  ]
+}

@@ -1,5 +1,51 @@
 # Architecture
 
+## Environment (Prompt 6) — 2026-12-27
+
+The level is built by `packages/shared/src/arch`, on both server and client, from seed 71017. New in this stage: `wfc/` (bounded constraint solver, facades, skyline), `arch/blocks.ts`, `fitout.ts`, `pit.ts`, `traversal.ts`, `stories.ts`, `networks.ts`, `audit-structure.ts`, and `packages/client/src/ambience.ts`. The level schema gained optional `generated`, `networks` and `stories`; nothing sent over the network changed.
+
+Collider coordinates are rounded to 2⁻³⁴ m at the end of the build, so every browser and the server agree to the bit. Build order, rules and credit: [docs/environment/ARCHITECTURE.md](docs/environment/ARCHITECTURE.md). Generation: [GENERATION.md](docs/environment/GENERATION.md).
+
+## Rendering (Prompt 5) — 2026-12-26
+
+The world renderer was rebuilt on the client only; `packages/shared` and `packages/server` did not change. `WorldView` still owns each level's scene resources and now composes `WorldSky`, `WorldBake`, `WorldWindows`, `WorldLamps`, `WorldWeather`, `WorldMaterials` and `WorldPost`. All world materials share one uniform object (`world-lighting.ts`) and one shader extension (`surface-shader.ts`), so districts and most preset changes are uniform changes, not new programs.
+
+Load order: build geometry → assets → props → district textures → ground decals → bake sun shadows and sky visibility → upload → compile → first frame. The bake assumes static geometry; anything that moves neither casts into nor changes it.
+
+Exposure, tone mapping and sRGB encoding happen only in `world-post.ts`. Details and the preset table: [docs/graphics/RENDERING.md](docs/graphics/RENDERING.md). Descriptions of the older look further down (merged lens pass, "no hard shadow maps", grime, planar road reflector) are historical.
+
+## Environment architecture — 2026-12-24
+
+This section supersedes the rendering paragraph of the 2026-10-23 redesign for `foundry-row`. Movement Lab keeps the older instanced path.
+
+**Authoring (`packages/shared/src/arch/`).** Each district has its own builder in `zones/`. A builder uses `Arch` (`builder.ts`) to place two kinds of piece:
+
+- `mass` is solid. It creates one rendered shape in `level.solids` and its colliders together, so the two cannot drift apart. Shapes include gables, sheds, vaults, tapers and cylinders (`solid-shapes.ts`).
+- `trim`, `bar`, `pipe`, facade openings and stains are render-only. They go to `level.skins` and must hug a solid or sit above head height.
+
+`registry.ts` registers a building with a named archetype and a landmark with its sight lines. `finishes.ts` holds the material, colour and weathering values. The build order is in `buildFoundry()`: routes, rooms and walls first, then machinery, architecture, scattered cover, dressing and cameras. Later steps read what earlier ones reserved.
+
+**Interiors (`arch/interiors.ts`).** Every enterable room gets render-only fittings derived from what is already there: the windows its facade shows outside, mirrored on the inner wall, plus piers, a roof frame in the district's style, a lamp and the room's name. Windows behind doors or shelving are left out.
+
+**Slopes.** A sloped solid collides as inscribed horizontal steps. Steep, tall shapes such as chimneys use steps of at least 2.5 m, because twenty thin ones would form a ladder.
+
+**Audits (`arch/audit.ts`, `collision-audit.ts`).** They run in tests and in `npx tsx scripts/arch-check.ts [district]`:
+
+| Audit                       | Rejects                                                                                                                       |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `supportAudit`              | anything not connected, contact by contact, to the ground                                                                     |
+| `buriedAudit`               | windows, signs and stains drawn behind the wall, plinth or pier they belong on                                                |
+| `spanAudit`                 | decks with no support within 10 m                                                                                             |
+| `clearanceAudit`            | render-only pieces a player could walk through                                                                                |
+| `climbAudit`                | any climb onto the walls that keep the districts in order, using the real slide-jump, double-jump, mantle and wall-run values |
+| `slopeAudit`                | collision steps deeper than 0.35 m where a player can touch them                                                              |
+| `landmarkView`              | landmarks whose stored viewpoints have lost their line of sight; `landmark-solve` measures what is readable on screen         |
+| `signatures` / `difference` | buildings that differ in name but not in shape, even when turned or mirrored                                                  |
+
+**Rendering (client).** `ArchLayer` merges architecture per 60 m cell and per detail tier. `PropLayer` merges procedural props per 48 m cell. Both use one texture-array material (`ArchMaterial`), so a cell costs one draw call however many finishes and models it mixes. Rust, water streaks, damp footings, soot and edge wear are computed in that material's shader from position, finish and per-piece weathering. It reads the sky light once per vertex instead of twice per pixel, which cut its frame time by about 40% on a software renderer with no visible change. Detail tiers and prop models drop out or simplify by distance and preset; landmarks are never culled. Imported GLBs stay instanced and still override their procedural model. A landmark names its manifest key and footprint (`model`): when that GLB exists, `World` fits it to that box and the landmark's height, and `ArchLayer` skips the built version, stays and yard included. Collision does not change.
+
+**Tools.** `scripts/arch-shot.ts` renders any camera, district or forge model to a contact sheet without a dev server. `scripts/environment-perf.ts` measures every review view and the whole route. `scripts/landmark-solve.ts` renders each landmark with and without it from ground positions 150–250 m away, counts the pixels that change, and stores four positions where it is readable (`--check` re-measures the stored ones). `scripts/environment-report.ts` writes [the catalogue](docs/environment/CATALOGUE.md).
+
 ## Shared world redesign — 2026-10-23
 
 `foundry-redesign.ts`, `level-kit.ts` and `foundry-dressing.ts` replace the active layout builder. The former layout file is retained as historical source. Schema additions are optional so Movement Lab still works: solid visuals and collider references, route reservations, room openings, landmarks, zone bounds/materials/fog/density, enemy and pickup/objective markers, cover classes, encounters and critical-path waypoints.

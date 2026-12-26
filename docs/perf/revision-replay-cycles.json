@@ -4,79 +4,79 @@
   "samples": [
     {
       "cycle": 0,
-      "geometries": 407,
-      "textures": 53,
-      "heap": 30518912,
+      "geometries": 590,
+      "textures": 204,
+      "heap": 48784808,
       "level": "foundry-row"
     },
     {
       "cycle": 1,
-      "geometries": 407,
-      "textures": 53,
-      "heap": 31675344,
+      "geometries": 590,
+      "textures": 204,
+      "heap": 50138324,
       "level": "foundry-row-overcast"
     },
     {
       "cycle": 2,
-      "geometries": 407,
-      "textures": 53,
-      "heap": 32031952,
+      "geometries": 590,
+      "textures": 204,
+      "heap": 50418068,
       "level": "foundry-row-overcast"
     },
     {
       "cycle": 3,
-      "geometries": 407,
-      "textures": 53,
-      "heap": 32250040,
+      "geometries": 590,
+      "textures": 204,
+      "heap": 50474208,
       "level": "foundry-row"
     },
     {
       "cycle": 4,
-      "geometries": 407,
-      "textures": 53,
-      "heap": 32384168,
+      "geometries": 590,
+      "textures": 204,
+      "heap": 50618912,
       "level": "foundry-row"
     },
     {
       "cycle": 5,
-      "geometries": 407,
-      "textures": 53,
-      "heap": 32538764,
+      "geometries": 590,
+      "textures": 204,
+      "heap": 50841440,
       "level": "foundry-row"
     },
     {
       "cycle": 6,
-      "geometries": 407,
-      "textures": 53,
-      "heap": 32551356,
+      "geometries": 590,
+      "textures": 204,
+      "heap": 50868320,
       "level": "foundry-row"
     },
     {
       "cycle": 7,
-      "geometries": 407,
-      "textures": 53,
-      "heap": 32605196,
+      "geometries": 590,
+      "textures": 204,
+      "heap": 51090676,
       "level": "foundry-row"
     },
     {
       "cycle": 8,
-      "geometries": 407,
-      "textures": 53,
-      "heap": 32701924,
+      "geometries": 590,
+      "textures": 204,
+      "heap": 51339392,
       "level": "foundry-row"
     },
     {
       "cycle": 9,
-      "geometries": 407,
-      "textures": 53,
-      "heap": 32839548,
+      "geometries": 590,
+      "textures": 204,
+      "heap": 51418820,
       "level": "foundry-row"
     },
     {
       "cycle": 10,
-      "geometries": 407,
-      "textures": 53,
-      "heap": 32919376,
+      "geometries": 590,
+      "textures": 204,
+      "heap": 51545220,
       "level": "foundry-row"
     }
   ],

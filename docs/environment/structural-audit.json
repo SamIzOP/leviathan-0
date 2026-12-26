@@ -1,0 +1,314 @@
+{
+  "level": "foundry-row",
+  "seed": 71017,
+  "checked": {
+    "pieces": 71995,
+    "solids": 7633,
+    "colliders": 24320,
+    "buildings": 65,
+    "stairFlights": 29,
+    "bridges": 12,
+    "networks": [
+      {
+        "id": "network/water/vale-pump-house-vale-filter-house",
+        "length": 76,
+        "longestSpan": 16.5,
+        "supports": 7,
+        "legs": 4
+      },
+      {
+        "id": "network/water/vale-pump-house-ravel-boiler-house",
+        "length": 301,
+        "longestSpan": 21,
+        "supports": 26,
+        "legs": 10
+      },
+      {
+        "id": "network/steam/ravel-boiler-house-vesper-blowing-house",
+        "length": 165,
+        "longestSpan": 30,
+        "supports": 9,
+        "legs": 9
+      },
+      {
+        "id": "network/steam/vesper-blowing-house-machine-shop",
+        "length": 39,
+        "longestSpan": 16.5,
+        "supports": 1,
+        "legs": 3
+      },
+      {
+        "id": "network/steam/machine-shop-erecting-hall",
+        "length": 24,
+        "longestSpan": 4.5,
+        "supports": 1,
+        "legs": 2
+      },
+      {
+        "id": "network/condensate/machine-shop-vale-cooling-east",
+        "length": 128,
+        "longestSpan": 30,
+        "supports": 6,
+        "legs": 6
+      },
+      {
+        "id": "network/fuel/gas-producers-vale-booster-house",
+        "length": 192,
+        "longestSpan": 33,
+        "supports": 12,
+        "legs": 10
+      },
+      {
+        "id": "network/fuel/gas-producers-vesper-cast-house",
+        "length": 82,
+        "longestSpan": 48,
+        "supports": 4,
+        "legs": 6
+      },
+      {
+        "id": "network/air/compressor-house-pattern-store",
+        "length": 23,
+        "longestSpan": 10.5,
+        "supports": 2,
+        "legs": 1
+      },
+      {
+        "id": "network/air/compressor-house-branch-offices",
+        "length": 130,
+        "longestSpan": 24,
+        "supports": 10,
+        "legs": 7
+      },
+      {
+        "id": "network/drainage/slag-ash-breaker-vale-digesters",
+        "length": 75,
+        "longestSpan": 33,
+        "supports": 4,
+        "legs": 3
+      },
+      {
+        "id": "network/control/vesper-control-vesper-stoves",
+        "length": 102,
+        "longestSpan": 18,
+        "supports": 8,
+        "legs": 1
+      },
+      {
+        "id": "network/power/rectifier-station-pattern-store",
+        "length": 103,
+        "longestSpan": 10.5,
+        "supports": 11,
+        "legs": 3
+      },
+      {
+        "id": "network/power/pattern-store-compressor-house",
+        "length": 23,
+        "longestSpan": 16.5,
+        "supports": 0,
+        "legs": 1
+      },
+      {
+        "id": "network/power/compressor-house-branch-offices",
+        "length": 124,
+        "longestSpan": 51,
+        "supports": 7,
+        "legs": 3
+      },
+      {
+        "id": "network/power/branch-offices-signal-control",
+        "length": 159,
+        "longestSpan": 27,
+        "supports": 15,
+        "legs": 8
+      },
+      {
+        "id": "network/power/signal-control-communal-workshop",
+        "length": 67,
+        "longestSpan": 10.5,
+        "supports": 7,
+        "legs": 6
+      },
+      {
+        "id": "network/power/rectifier-station-gas-producers",
+        "length": 163,
+        "longestSpan": 24,
+        "supports": 9,
+        "legs": 4
+      },
+      {
+        "id": "network/power/gas-producers-vesper-blowing-house",
+        "length": 32,
+        "longestSpan": 9,
+        "supports": 1,
+        "legs": 3
+      },
+      {
+        "id": "network/power/vesper-blowing-house-vesper-control",
+        "length": 78,
+        "longestSpan": 18,
+        "supports": 6,
+        "legs": 6
+      },
+      {
+        "id": "network/power/vesper-control-slag-sinter-shed",
+        "length": 95,
+        "longestSpan": 36,
+        "supports": 5,
+        "legs": 4
+      },
+      {
+        "id": "network/power/slag-sinter-shed-ravel-gatehouse",
+        "length": 67,
+        "longestSpan": 19.5,
+        "supports": 5,
+        "legs": 4
+      },
+      {
+        "id": "network/tramway/kainos-goods-shed-slag-junction-house",
+        "length": 483,
+        "longestSpan": 0,
+        "supports": 0,
+        "legs": 8
+      },
+      {
+        "id": "network/tramway/slag-sinter-shed-machine-shop",
+        "length": 90,
+        "longestSpan": 0,
+        "supports": 0,
+        "legs": 3
+      },
+      {
+        "id": "network/tramway/machine-shop-vesper-cast-house",
+        "length": 407,
+        "longestSpan": 0,
+        "supports": 0,
+        "legs": 8
+      }
+    ]
+  },
+  "failures": {
+    "unsupportedObjects": [],
+    "disconnectedRoofs": [],
+    "floatingBuildings": [],
+    "unsupportedPlatforms": [],
+    "machineryIntersectingBuildings": [],
+    "pipesEndingUnexpectedly": [],
+    "stairsWithoutLandings": [],
+    "bridgesWithoutSupportedEnds": []
+  },
+  "totalFailures": 0,
+  "districts": {
+    "entrance": {
+      "density": {
+        "walkable": 6678,
+        "substantial": 118,
+        "secondary": 162,
+        "decor": 403,
+        "stories": 5,
+        "per100": 4.1928721174004195
+      },
+      "longestView": {
+        "length": 108,
+        "from": [-58, 8],
+        "to": [18, 84]
+      },
+      "viewsOver110mPercent": 0
+    },
+    "tenements": {
+      "density": {
+        "walkable": 16324,
+        "substantial": 143,
+        "secondary": 215,
+        "decor": 903,
+        "stories": 5,
+        "per100": 2.193089928938986
+      },
+      "longestView": {
+        "length": 149,
+        "from": [-178, 82],
+        "to": [-197, -66]
+      },
+      "viewsOver110mPercent": 0.67
+    },
+    "rail": {
+      "density": {
+        "walkable": 16418,
+        "substantial": 164,
+        "secondary": 182,
+        "decor": 1164,
+        "stories": 5,
+        "per100": 2.1074430503106347
+      },
+      "longestView": {
+        "length": 138,
+        "from": [-202, -230],
+        "to": [-65, -212]
+      },
+      "viewsOver110mPercent": 0.43
+    },
+    "pumps": {
+      "density": {
+        "walkable": 9965,
+        "substantial": 167,
+        "secondary": 123,
+        "decor": 985,
+        "stories": 5,
+        "per100": 2.91018564977421
+      },
+      "longestView": {
+        "length": 114,
+        "from": [-34, -116],
+        "to": [-49, -229]
+      },
+      "viewsOver110mPercent": 0.03
+    },
+    "slag": {
+      "density": {
+        "walkable": 8273,
+        "substantial": 127,
+        "secondary": 88,
+        "decor": 872,
+        "stories": 5,
+        "per100": 2.5988154236673515
+      },
+      "longestView": {
+        "length": 113,
+        "from": [-52, -96],
+        "to": [60, -81]
+      },
+      "viewsOver110mPercent": 0.02
+    },
+    "hall": {
+      "density": {
+        "walkable": 17028,
+        "substantial": 243,
+        "secondary": 197,
+        "decor": 1321,
+        "stories": 5,
+        "per100": 2.5839793281653747
+      },
+      "longestView": {
+        "length": 173,
+        "from": [188, -74],
+        "to": [188, -247]
+      },
+      "viewsOver110mPercent": 0.84
+    },
+    "core": {
+      "density": {
+        "walkable": 14283,
+        "substantial": 177,
+        "secondary": 124,
+        "decor": 1070,
+        "stories": 5,
+        "per100": 2.1074004060771547
+      },
+      "longestView": {
+        "length": 148,
+        "from": [86, -62],
+        "to": [86, 86]
+      },
+      "viewsOver110mPercent": 0.62
+    }
+  }
+}

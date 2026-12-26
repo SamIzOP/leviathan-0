@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Level } from '@leviathan/shared';
-import { grime } from './world-materials';
+import { surface } from './surface-shader';
 import { extrudePath } from './forge';
 /** One sign atlas and one merged cable mesh keep street identity inexpensive. */
 export function streetDetails(level: Level) {
@@ -47,7 +47,7 @@ export function streetDetails(level: Level) {
     roughness: 0.95,
     metalness: 0,
   });
-  grime(material, level.atmosphere.heightFog, level.atmosphere.horizon, false);
+  surface(material, { kind: 'prop', projected: false });
   const signs: T.BufferGeometry[] = [];
   level.buildings.forEach((b, i) => {
     const geometry = new T.PlaneGeometry(Math.min(5, b.width * 0.7), 1.1);

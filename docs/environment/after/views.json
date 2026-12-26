@@ -1,0 +1,396 @@
+{
+  "preset": "MEDIUM",
+  "errors": [],
+  "views": [
+    {
+      "name": "1-entrance-dispatch",
+      "drawCalls": 285,
+      "triangles": 956164
+    },
+    {
+      "name": "1-entrance-high",
+      "drawCalls": 299,
+      "triangles": 952232
+    },
+    {
+      "name": "1-entrance-landmark",
+      "drawCalls": 257,
+      "triangles": 889714
+    },
+    {
+      "name": "1-entrance-p1",
+      "drawCalls": 308,
+      "triangles": 1043293
+    },
+    {
+      "name": "1-entrance-p2",
+      "drawCalls": 256,
+      "triangles": 828455
+    },
+    {
+      "name": "1-entrance-p3",
+      "drawCalls": 206,
+      "triangles": 697113
+    },
+    {
+      "name": "1-entrance-stairs",
+      "drawCalls": 190,
+      "triangles": 624516
+    },
+    {
+      "name": "1-entrance-story-queue",
+      "drawCalls": 270,
+      "triangles": 937598
+    },
+    {
+      "name": "1-entrance-story-ram",
+      "drawCalls": 250,
+      "triangles": 845015
+    },
+    {
+      "name": "1-entrance-workshop",
+      "drawCalls": 316,
+      "triangles": 1087879
+    },
+    {
+      "name": "2-tenements-canteen",
+      "drawCalls": 227,
+      "triangles": 647355
+    },
+    {
+      "name": "2-tenements-high",
+      "drawCalls": 237,
+      "triangles": 689584
+    },
+    {
+      "name": "2-tenements-landmark",
+      "drawCalls": 206,
+      "triangles": 529864
+    },
+    {
+      "name": "2-tenements-lodging",
+      "drawCalls": 257,
+      "triangles": 813476
+    },
+    {
+      "name": "2-tenements-p1",
+      "drawCalls": 218,
+      "triangles": 645460
+    },
+    {
+      "name": "2-tenements-p2",
+      "drawCalls": 193,
+      "triangles": 480279
+    },
+    {
+      "name": "2-tenements-p3",
+      "drawCalls": 267,
+      "triangles": 781063
+    },
+    {
+      "name": "2-tenements-roof",
+      "drawCalls": 295,
+      "triangles": 956887
+    },
+    {
+      "name": "2-tenements-story-table",
+      "drawCalls": 179,
+      "triangles": 514233
+    },
+    {
+      "name": "2-tenements-story-washing",
+      "drawCalls": 211,
+      "triangles": 555359
+    },
+    {
+      "name": "2-tenements-wallrun",
+      "drawCalls": 293,
+      "triangles": 893469
+    },
+    {
+      "name": "3-rail-depot",
+      "drawCalls": 85,
+      "triangles": 170468
+    },
+    {
+      "name": "3-rail-embankment",
+      "drawCalls": 143,
+      "triangles": 364372
+    },
+    {
+      "name": "3-rail-flooded",
+      "drawCalls": 228,
+      "triangles": 574378
+    },
+    {
+      "name": "3-rail-high",
+      "drawCalls": 197,
+      "triangles": 592633
+    },
+    {
+      "name": "3-rail-landmark",
+      "drawCalls": 261,
+      "triangles": 736115
+    },
+    {
+      "name": "3-rail-p1",
+      "drawCalls": 266,
+      "triangles": 752527
+    },
+    {
+      "name": "3-rail-p2",
+      "drawCalls": 165,
+      "triangles": 416744
+    },
+    {
+      "name": "3-rail-p3",
+      "drawCalls": 227,
+      "triangles": 645524
+    },
+    {
+      "name": "3-rail-signal",
+      "drawCalls": 257,
+      "triangles": 768036
+    },
+    {
+      "name": "3-rail-story-forklift",
+      "drawCalls": 95,
+      "triangles": 182258
+    },
+    {
+      "name": "3-rail-wallrun",
+      "drawCalls": 177,
+      "triangles": 459670
+    },
+    {
+      "name": "4-pumps-compressors",
+      "drawCalls": 77,
+      "triangles": 243008
+    },
+    {
+      "name": "4-pumps-ducts",
+      "drawCalls": 189,
+      "triangles": 597505
+    },
+    {
+      "name": "4-pumps-high",
+      "drawCalls": 221,
+      "triangles": 772230
+    },
+    {
+      "name": "4-pumps-inside-duct",
+      "drawCalls": 281,
+      "triangles": 870557
+    },
+    {
+      "name": "4-pumps-landmark",
+      "drawCalls": 230,
+      "triangles": 810823
+    },
+    {
+      "name": "4-pumps-p1",
+      "drawCalls": 294,
+      "triangles": 949864
+    },
+    {
+      "name": "4-pumps-p2",
+      "drawCalls": 225,
+      "triangles": 726929
+    },
+    {
+      "name": "4-pumps-p3",
+      "drawCalls": 210,
+      "triangles": 734478
+    },
+    {
+      "name": "4-pumps-pipes",
+      "drawCalls": 200,
+      "triangles": 632369
+    },
+    {
+      "name": "4-pumps-pump-house",
+      "drawCalls": 160,
+      "triangles": 570406
+    },
+    {
+      "name": "4-pumps-story-drowned",
+      "drawCalls": 125,
+      "triangles": 384100
+    },
+    {
+      "name": "5-slag-ash-control",
+      "drawCalls": 253,
+      "triangles": 864771
+    },
+    {
+      "name": "5-slag-flooded",
+      "drawCalls": 240,
+      "triangles": 800599
+    },
+    {
+      "name": "5-slag-high",
+      "drawCalls": 256,
+      "triangles": 864056
+    },
+    {
+      "name": "5-slag-hoppers",
+      "drawCalls": 239,
+      "triangles": 801761
+    },
+    {
+      "name": "5-slag-landmark",
+      "drawCalls": 227,
+      "triangles": 790122
+    },
+    {
+      "name": "5-slag-p1",
+      "drawCalls": 259,
+      "triangles": 889471
+    },
+    {
+      "name": "5-slag-p2",
+      "drawCalls": 234,
+      "triangles": 827258
+    },
+    {
+      "name": "5-slag-p3",
+      "drawCalls": 252,
+      "triangles": 911360
+    },
+    {
+      "name": "5-slag-pipes",
+      "drawCalls": 247,
+      "triangles": 915055
+    },
+    {
+      "name": "5-slag-story-convoy",
+      "drawCalls": 194,
+      "triangles": 658876
+    },
+    {
+      "name": "5-slag-supports",
+      "drawCalls": 214,
+      "triangles": 726902
+    },
+    {
+      "name": "6-hall-gallery",
+      "drawCalls": 188,
+      "triangles": 603188
+    },
+    {
+      "name": "6-hall-high",
+      "drawCalls": 198,
+      "triangles": 581480
+    },
+    {
+      "name": "6-hall-landmark",
+      "drawCalls": 124,
+      "triangles": 319529
+    },
+    {
+      "name": "6-hall-p1",
+      "drawCalls": 192,
+      "triangles": 637066
+    },
+    {
+      "name": "6-hall-p2",
+      "drawCalls": 202,
+      "triangles": 541856
+    },
+    {
+      "name": "6-hall-p3",
+      "drawCalls": 244,
+      "triangles": 761902
+    },
+    {
+      "name": "6-hall-pattern-store",
+      "drawCalls": 169,
+      "triangles": 568782
+    },
+    {
+      "name": "6-hall-pit-floor",
+      "drawCalls": 164,
+      "triangles": 519605
+    },
+    {
+      "name": "6-hall-pit-rim",
+      "drawCalls": 204,
+      "triangles": 644611
+    },
+    {
+      "name": "6-hall-story-jig",
+      "drawCalls": 203,
+      "triangles": 598729
+    },
+    {
+      "name": "6-hall-wallrun",
+      "drawCalls": 116,
+      "triangles": 258672
+    },
+    {
+      "name": "7-core-blast-line",
+      "drawCalls": 212,
+      "triangles": 703285
+    },
+    {
+      "name": "7-core-cast-house",
+      "drawCalls": 151,
+      "triangles": 414509
+    },
+    {
+      "name": "7-core-control",
+      "drawCalls": 237,
+      "triangles": 723333
+    },
+    {
+      "name": "7-core-furnace-foot",
+      "drawCalls": 198,
+      "triangles": 559397
+    },
+    {
+      "name": "7-core-high",
+      "drawCalls": 233,
+      "triangles": 539817
+    },
+    {
+      "name": "7-core-landmark",
+      "drawCalls": 174,
+      "triangles": 544421
+    },
+    {
+      "name": "7-core-p1",
+      "drawCalls": 248,
+      "triangles": 705901
+    },
+    {
+      "name": "7-core-p2",
+      "drawCalls": 232,
+      "triangles": 654651
+    },
+    {
+      "name": "7-core-p3",
+      "drawCalls": 164,
+      "triangles": 451701
+    },
+    {
+      "name": "7-core-pipes",
+      "drawCalls": 154,
+      "triangles": 367139
+    },
+    {
+      "name": "7-core-story-three",
+      "drawCalls": 245,
+      "triangles": 717458
+    },
+    {
+      "name": "8-skyline-north",
+      "drawCalls": 165,
+      "triangles": 515533
+    },
+    {
+      "name": "8-skyline-west",
+      "drawCalls": 163,
+      "triangles": 451472
+    }
+  ]
+}

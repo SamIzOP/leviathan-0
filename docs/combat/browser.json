@@ -2,7 +2,6 @@
   "movementStates": {
     "shotsByMode": {
       "SPRINT": 2,
-      "GROUND": 2,
       "SLIDE": 2,
       "AIR": 7,
       "WALLRUN": 8,
@@ -26,7 +25,7 @@
       ],
       [
         "s.position.z < -28.4 -> 35",
-        "m.mode === 'MANTLE' -> 7",
+        "m.mode === 'MANTLE' -> 6",
         "m.mode !== 'MANTLE' -> 27"
       ]
     ]
@@ -61,9 +60,9 @@
   },
   "rewinds": {
     "n": 40,
-    "requestedMean": 270.296231670721,
-    "requestedMax": 288.7444661457266,
-    "appliedMean": 270.296231670721
+    "requestedMean": 268.46448585626905,
+    "requestedMax": 279.0230699765137,
+    "appliedMean": 268.46448585626905
   },
   "lagCompensation": {
     "latencyMs": 100,
@@ -77,8 +76,8 @@
     "off": {
       "label": "lag compensation OFF",
       "fired": 40,
-      "hits": 12,
-      "rate": 30
+      "hits": 14,
+      "rate": 35
     }
   },
   "devTools": {

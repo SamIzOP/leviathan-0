@@ -11,44 +11,44 @@
     "stalls": []
   },
   "rooms": 11,
-  "archetypes": 28,
+  "archetypes": 64,
   "cover": 168,
   "markers": 110,
   "dressing": [
     {
       "id": "entrance",
-      "solid": 528,
-      "decor": 1045
+      "solid": 807,
+      "decor": 348
     },
     {
       "id": "tenements",
-      "solid": 634,
-      "decor": 3271
+      "solid": 1392,
+      "decor": 791
     },
     {
       "id": "rail",
-      "solid": 532,
-      "decor": 3216
+      "solid": 1079,
+      "decor": 1105
     },
     {
       "id": "pumps",
-      "solid": 389,
-      "decor": 2274
+      "solid": 1500,
+      "decor": 846
     },
     {
       "id": "slag",
-      "solid": 285,
-      "decor": 1411
+      "solid": 714,
+      "decor": 784
     },
     {
       "id": "hall",
-      "solid": 687,
-      "decor": 6792
+      "solid": 1349,
+      "decor": 1218
     },
     {
       "id": "core",
-      "solid": 325,
-      "decor": 1889
+      "solid": 788,
+      "decor": 928
     }
   ]
 }

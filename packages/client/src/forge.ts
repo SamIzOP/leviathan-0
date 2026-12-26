@@ -7,6 +7,8 @@ import {
   type Recipe,
   type Part,
 } from '../../shared/src/forge-data';
+import { isLayered } from '../../shared/src/solid-shapes';
+import { templateGeometry } from './arch-geometry';
 export const RECIPES: Record<
   Recipe,
   {
@@ -29,6 +31,11 @@ export const RECIPES: Record<
 };
 /** Unit primitives all have automatic UVs, ready for the existing PBR maps. */
 export function primitive(shape: Primitive, lod = 0): T.BufferGeometry {
+  if (
+    ['cylinderX', 'elbow', 'dome', 'cone', 'ball', 'ring'].includes(shape) ||
+    isLayered(shape)
+  )
+    return templateGeometry(shape);
   if (shape === 'cylinderZ')
     return new T.CylinderGeometry(0.5, 0.5, 1, lod ? 6 : 12).rotateX(
       Math.PI / 2,

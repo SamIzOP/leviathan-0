@@ -2,25 +2,95 @@
   "pass": true,
   "colliderWireframesDefaultOff": true,
   "world": {
+    "props": {
+      "zones": {
+        "entrance": {
+          "props": 323,
+          "types": 85,
+          "drawCalls": 92,
+          "triangles": 409286
+        },
+        "tenements": {
+          "props": 446,
+          "types": 62,
+          "drawCalls": 94,
+          "triangles": 409568
+        },
+        "rail": {
+          "props": 532,
+          "types": 58,
+          "drawCalls": 90,
+          "triangles": 428370
+        },
+        "pumps": {
+          "props": 480,
+          "types": 64,
+          "drawCalls": 80,
+          "triangles": 441432
+        },
+        "core": {
+          "props": 483,
+          "types": 62,
+          "drawCalls": 71,
+          "triangles": 386042
+        },
+        "slag": {
+          "props": 402,
+          "types": 62,
+          "drawCalls": 61,
+          "triangles": 350164
+        },
+        "hall": {
+          "props": 679,
+          "types": 68,
+          "drawCalls": 77,
+          "triangles": 461461
+        }
+      },
+      "prototypes": 255,
+      "meshes": 703,
+      "textureMiB": 364.4,
+      "assets": 54
+    },
+    "architecture": {
+      "meshes": 261,
+      "triangles": [194162, 302466, 254340],
+      "textureMiB": 84.8,
+      "imported": 11
+    },
+    "zoneTextureMiB": {
+      "entrance": 333.5,
+      "tenements": 275,
+      "rail": 208.5,
+      "pumps": 260.4,
+      "slag": 189.9,
+      "hall": 244.4,
+      "core": 185.9
+    },
     "preset": "MEDIUM",
-    "drawCalls": 439,
-    "triangles": 517408,
-    "textureMiB": 46.6,
-    "gpuMs": 6.344375,
-    "frameMs": 28.259090909090915,
+    "internalResolution": "1920x1080",
+    "programs": 28,
+    "activeLamps": 4,
+    "bakeMs": 246,
+    "drawCalls": 308,
+    "triangles": 1036354,
+    "textureMiB": 0,
+    "gpuMs": 12.265625,
+    "frameMs": 23.921874999254953,
     "particles": 826,
-    "geometries": 407,
-    "textures": 53,
+    "geometries": 590,
+    "textures": 204,
     "mode": "composition",
     "ready": true,
-    "loadedAt": 766.5,
+    "loadedAt": 2854.4000000953674,
     "level": "foundry-row",
     "assets": {
-      "prop.debris": "procedural",
-      "prop.valve": "procedural",
-      "prop.hopper": "procedural",
-      "prop.gantry-crane": "procedural",
+      "prop.signal-tower": "procedural",
+      "prop.gas-holder": "procedural",
+      "prop.ore-bridge": "procedural",
+      "prop.furnace": "procedural",
       "prop.water-tower": "procedural",
+      "prop.gantry-crane": "procedural",
       "prop.smokestack": "procedural"
     }
   },

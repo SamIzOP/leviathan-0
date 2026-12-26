@@ -1,18 +1,18 @@
 {
   "cooling-tower/1": {
     "path": "/assets/models/generated/cooling-tower-1.glb",
-    "bytes": 125628,
-    "triangles": 1220
+    "bytes": 327164,
+    "triangles": 3352
   },
   "cooling-tower/2": {
     "path": "/assets/models/generated/cooling-tower-2.glb",
-    "bytes": 126072,
-    "triangles": 1220
+    "bytes": 385816,
+    "triangles": 3952
   },
   "cooling-tower/3": {
     "path": "/assets/models/generated/cooling-tower-3.glb",
-    "bytes": 126412,
-    "triangles": 1220
+    "bytes": 393040,
+    "triangles": 4000
   },
   "gas-holder/1": {
     "path": "/assets/models/generated/gas-holder-1.glb",
@@ -121,18 +121,18 @@
   },
   "curved-pipe/1": {
     "path": "/assets/models/generated/curved-pipe-1.glb",
-    "bytes": 28176,
-    "triangles": 268
+    "bytes": 110328,
+    "triangles": 1080
   },
   "curved-pipe/2": {
     "path": "/assets/models/generated/curved-pipe-2.glb",
-    "bytes": 28176,
-    "triangles": 268
+    "bytes": 115576,
+    "triangles": 1160
   },
   "curved-pipe/3": {
     "path": "/assets/models/generated/curved-pipe-3.glb",
-    "bytes": 29052,
-    "triangles": 268
+    "bytes": 97648,
+    "triangles": 960
   },
   "arched-tunnel/1": {
     "path": "/assets/models/generated/arched-tunnel-1.glb",
@@ -151,48 +151,48 @@
   },
   "freight-car/1": {
     "path": "/assets/models/generated/freight-car-1.glb",
-    "bytes": 55392,
-    "triangles": 516
+    "bytes": 549076,
+    "triangles": 5484
   },
   "freight-car/2": {
     "path": "/assets/models/generated/freight-car-2.glb",
-    "bytes": 55392,
-    "triangles": 516
+    "bytes": 514180,
+    "triangles": 5172
   },
   "freight-car/3": {
     "path": "/assets/models/generated/freight-car-3.glb",
-    "bytes": 55432,
-    "triangles": 516
+    "bytes": 514724,
+    "triangles": 5122
   },
   "collapsed-overpass/1": {
     "path": "/assets/models/generated/collapsed-overpass-1.glb",
-    "bytes": 69648,
-    "triangles": 624
+    "bytes": 510068,
+    "triangles": 5142
   },
   "collapsed-overpass/2": {
     "path": "/assets/models/generated/collapsed-overpass-2.glb",
-    "bytes": 69648,
-    "triangles": 624
+    "bytes": 518592,
+    "triangles": 5228
   },
   "collapsed-overpass/3": {
     "path": "/assets/models/generated/collapsed-overpass-3.glb",
-    "bytes": 70620,
-    "triangles": 624
+    "bytes": 512388,
+    "triangles": 5174
   },
   "silo/1": {
     "path": "/assets/models/generated/silo-1.glb",
-    "bytes": 87716,
-    "triangles": 840
+    "bytes": 316864,
+    "triangles": 3234
   },
   "silo/2": {
     "path": "/assets/models/generated/silo-2.glb",
-    "bytes": 87680,
-    "triangles": 840
+    "bytes": 336344,
+    "triangles": 3424
   },
   "silo/3": {
     "path": "/assets/models/generated/silo-3.glb",
-    "bytes": 87788,
-    "triangles": 840
+    "bytes": 285568,
+    "triangles": 2890
   },
   "ladle/1": {
     "path": "/assets/models/generated/ladle-1.glb",
@@ -241,18 +241,18 @@
   },
   "forklift/1": {
     "path": "/assets/models/generated/forklift-1.glb",
-    "bytes": 24048,
-    "triangles": 216
+    "bytes": 169964,
+    "triangles": 1666
   },
   "forklift/2": {
     "path": "/assets/models/generated/forklift-2.glb",
-    "bytes": 24044,
-    "triangles": 216
+    "bytes": 170816,
+    "triangles": 1674
   },
   "forklift/3": {
     "path": "/assets/models/generated/forklift-3.glb",
-    "bytes": 24048,
-    "triangles": 216
+    "bytes": 160500,
+    "triangles": 1538
   },
   "cart/1": {
     "path": "/assets/models/generated/cart-1.glb",
@@ -271,18 +271,18 @@
   },
   "scaffold/1": {
     "path": "/assets/models/generated/scaffold-1.glb",
-    "bytes": 30980,
-    "triangles": 276
+    "bytes": 456568,
+    "triangles": 4452
   },
   "scaffold/2": {
     "path": "/assets/models/generated/scaffold-2.glb",
-    "bytes": 30980,
-    "triangles": 276
+    "bytes": 394164,
+    "triangles": 3840
   },
   "scaffold/3": {
     "path": "/assets/models/generated/scaffold-3.glb",
-    "bytes": 31948,
-    "triangles": 276
+    "bytes": 419320,
+    "triangles": 4056
   },
   "tarpaulin/1": {
     "path": "/assets/models/generated/tarpaulin-1.glb",
@@ -376,18 +376,528 @@
   },
   "rubble/1": {
     "path": "/assets/models/generated/rubble-1.glb",
-    "bytes": 17128,
-    "triangles": 144
+    "bytes": 120692,
+    "triangles": 1176
   },
   "rubble/2": {
     "path": "/assets/models/generated/rubble-2.glb",
-    "bytes": 17128,
-    "triangles": 144
+    "bytes": 139804,
+    "triangles": 1374
   },
   "rubble/3": {
     "path": "/assets/models/generated/rubble-3.glb",
-    "bytes": 17128,
-    "triangles": 144
+    "bytes": 125552,
+    "triangles": 1212
+  },
+  "storage-tank/1": {
+    "path": "/assets/models/generated/storage-tank-1.glb",
+    "bytes": 372668,
+    "triangles": 3798
+  },
+  "storage-tank/2": {
+    "path": "/assets/models/generated/storage-tank-2.glb",
+    "bytes": 456408,
+    "triangles": 4670
+  },
+  "storage-tank/3": {
+    "path": "/assets/models/generated/storage-tank-3.glb",
+    "bytes": 369880,
+    "triangles": 3768
+  },
+  "pressure-vessel/1": {
+    "path": "/assets/models/generated/pressure-vessel-1.glb",
+    "bytes": 372820,
+    "triangles": 3788
+  },
+  "pressure-vessel/2": {
+    "path": "/assets/models/generated/pressure-vessel-2.glb",
+    "bytes": 324852,
+    "triangles": 3300
+  },
+  "pressure-vessel/3": {
+    "path": "/assets/models/generated/pressure-vessel-3.glb",
+    "bytes": 385544,
+    "triangles": 3920
+  },
+  "lancashire-boiler/1": {
+    "path": "/assets/models/generated/lancashire-boiler-1.glb",
+    "bytes": 447000,
+    "triangles": 4540
+  },
+  "lancashire-boiler/2": {
+    "path": "/assets/models/generated/lancashire-boiler-2.glb",
+    "bytes": 421584,
+    "triangles": 4276
+  },
+  "lancashire-boiler/3": {
+    "path": "/assets/models/generated/lancashire-boiler-3.glb",
+    "bytes": 382180,
+    "triangles": 3860
+  },
+  "vertical-boiler/1": {
+    "path": "/assets/models/generated/vertical-boiler-1.glb",
+    "bytes": 340852,
+    "triangles": 3454
+  },
+  "vertical-boiler/2": {
+    "path": "/assets/models/generated/vertical-boiler-2.glb",
+    "bytes": 331392,
+    "triangles": 3356
+  },
+  "vertical-boiler/3": {
+    "path": "/assets/models/generated/vertical-boiler-3.glb",
+    "bytes": 317728,
+    "triangles": 3204
+  },
+  "cooling-cell/1": {
+    "path": "/assets/models/generated/cooling-cell-1.glb",
+    "bytes": 294336,
+    "triangles": 2976
+  },
+  "cooling-cell/2": {
+    "path": "/assets/models/generated/cooling-cell-2.glb",
+    "bytes": 290892,
+    "triangles": 2940
+  },
+  "cooling-cell/3": {
+    "path": "/assets/models/generated/cooling-cell-3.glb",
+    "bytes": 283740,
+    "triangles": 2856
+  },
+  "condenser/1": {
+    "path": "/assets/models/generated/condenser-1.glb",
+    "bytes": 338556,
+    "triangles": 3424
+  },
+  "condenser/2": {
+    "path": "/assets/models/generated/condenser-2.glb",
+    "bytes": 352064,
+    "triangles": 3568
+  },
+  "condenser/3": {
+    "path": "/assets/models/generated/condenser-3.glb",
+    "bytes": 366540,
+    "triangles": 3712
+  },
+  "pipe-rack/1": {
+    "path": "/assets/models/generated/pipe-rack-1.glb",
+    "bytes": 376992,
+    "triangles": 3792
+  },
+  "pipe-rack/2": {
+    "path": "/assets/models/generated/pipe-rack-2.glb",
+    "bytes": 356084,
+    "triangles": 3584
+  },
+  "pipe-rack/3": {
+    "path": "/assets/models/generated/pipe-rack-3.glb",
+    "bytes": 299880,
+    "triangles": 2996
+  },
+  "pipe-loop/1": {
+    "path": "/assets/models/generated/pipe-loop-1.glb",
+    "bytes": 256124,
+    "triangles": 2592
+  },
+  "pipe-loop/2": {
+    "path": "/assets/models/generated/pipe-loop-2.glb",
+    "bytes": 317896,
+    "triangles": 3228
+  },
+  "pipe-loop/3": {
+    "path": "/assets/models/generated/pipe-loop-3.glb",
+    "bytes": 203692,
+    "triangles": 2040
+  },
+  "flanged-pipe/1": {
+    "path": "/assets/models/generated/flanged-pipe-1.glb",
+    "bytes": 103396,
+    "triangles": 1008
+  },
+  "flanged-pipe/2": {
+    "path": "/assets/models/generated/flanged-pipe-2.glb",
+    "bytes": 119136,
+    "triangles": 1184
+  },
+  "flanged-pipe/3": {
+    "path": "/assets/models/generated/flanged-pipe-3.glb",
+    "bytes": 90100,
+    "triangles": 868
+  },
+  "valve-station/1": {
+    "path": "/assets/models/generated/valve-station-1.glb",
+    "bytes": 339176,
+    "triangles": 3432
+  },
+  "valve-station/2": {
+    "path": "/assets/models/generated/valve-station-2.glb",
+    "bytes": 344644,
+    "triangles": 3492
+  },
+  "valve-station/3": {
+    "path": "/assets/models/generated/valve-station-3.glb",
+    "bytes": 286576,
+    "triangles": 2892
+  },
+  "gauge-board/1": {
+    "path": "/assets/models/generated/gauge-board-1.glb",
+    "bytes": 159876,
+    "triangles": 1584
+  },
+  "gauge-board/2": {
+    "path": "/assets/models/generated/gauge-board-2.glb",
+    "bytes": 149748,
+    "triangles": 1488
+  },
+  "gauge-board/3": {
+    "path": "/assets/models/generated/gauge-board-3.glb",
+    "bytes": 152568,
+    "triangles": 1500
+  },
+  "pump-set/1": {
+    "path": "/assets/models/generated/pump-set-1.glb",
+    "bytes": 223948,
+    "triangles": 2242
+  },
+  "pump-set/2": {
+    "path": "/assets/models/generated/pump-set-2.glb",
+    "bytes": 225164,
+    "triangles": 2266
+  },
+  "pump-set/3": {
+    "path": "/assets/models/generated/pump-set-3.glb",
+    "bytes": 167428,
+    "triangles": 1660
+  },
+  "heat-exchanger/1": {
+    "path": "/assets/models/generated/heat-exchanger-1.glb",
+    "bytes": 348572,
+    "triangles": 3528
+  },
+  "heat-exchanger/2": {
+    "path": "/assets/models/generated/heat-exchanger-2.glb",
+    "bytes": 246004,
+    "triangles": 2484
+  },
+  "heat-exchanger/3": {
+    "path": "/assets/models/generated/heat-exchanger-3.glb",
+    "bytes": 342852,
+    "triangles": 3460
+  },
+  "compressor/1": {
+    "path": "/assets/models/generated/compressor-1.glb",
+    "bytes": 350100,
+    "triangles": 3548
+  },
+  "compressor/2": {
+    "path": "/assets/models/generated/compressor-2.glb",
+    "bytes": 334208,
+    "triangles": 3392
+  },
+  "compressor/3": {
+    "path": "/assets/models/generated/compressor-3.glb",
+    "bytes": 258136,
+    "triangles": 2600
+  },
+  "dust-cyclone/1": {
+    "path": "/assets/models/generated/dust-cyclone-1.glb",
+    "bytes": 204744,
+    "triangles": 2044
+  },
+  "dust-cyclone/2": {
+    "path": "/assets/models/generated/dust-cyclone-2.glb",
+    "bytes": 232228,
+    "triangles": 2324
+  },
+  "dust-cyclone/3": {
+    "path": "/assets/models/generated/dust-cyclone-3.glb",
+    "bytes": 203272,
+    "triangles": 2020
+  },
+  "transformer-bank/1": {
+    "path": "/assets/models/generated/transformer-bank-1.glb",
+    "bytes": 341608,
+    "triangles": 3442
+  },
+  "transformer-bank/2": {
+    "path": "/assets/models/generated/transformer-bank-2.glb",
+    "bytes": 362248,
+    "triangles": 3634
+  },
+  "transformer-bank/3": {
+    "path": "/assets/models/generated/transformer-bank-3.glb",
+    "bytes": 338600,
+    "triangles": 3412
+  },
+  "derrick-crane/1": {
+    "path": "/assets/models/generated/derrick-crane-1.glb",
+    "bytes": 493372,
+    "triangles": 4908
+  },
+  "derrick-crane/2": {
+    "path": "/assets/models/generated/derrick-crane-2.glb",
+    "bytes": 489512,
+    "triangles": 4860
+  },
+  "derrick-crane/3": {
+    "path": "/assets/models/generated/derrick-crane-3.glb",
+    "bytes": 430588,
+    "triangles": 4284
+  },
+  "inclined-conveyor/1": {
+    "path": "/assets/models/generated/inclined-conveyor-1.glb",
+    "bytes": 369284,
+    "triangles": 3708
+  },
+  "inclined-conveyor/2": {
+    "path": "/assets/models/generated/inclined-conveyor-2.glb",
+    "bytes": 331096,
+    "triangles": 3306
+  },
+  "inclined-conveyor/3": {
+    "path": "/assets/models/generated/inclined-conveyor-3.glb",
+    "bytes": 369840,
+    "triangles": 3708
+  },
+  "footbridge/1": {
+    "path": "/assets/models/generated/footbridge-1.glb",
+    "bytes": 261108,
+    "triangles": 2556
+  },
+  "footbridge/2": {
+    "path": "/assets/models/generated/footbridge-2.glb",
+    "bytes": 286520,
+    "triangles": 2808
+  },
+  "footbridge/3": {
+    "path": "/assets/models/generated/footbridge-3.glb",
+    "bytes": 280400,
+    "triangles": 2724
+  },
+  "scaffold-tower/1": {
+    "path": "/assets/models/generated/scaffold-tower-1.glb",
+    "bytes": 199492,
+    "triangles": 1932
+  },
+  "scaffold-tower/2": {
+    "path": "/assets/models/generated/scaffold-tower-2.glb",
+    "bytes": 182008,
+    "triangles": 1764
+  },
+  "scaffold-tower/3": {
+    "path": "/assets/models/generated/scaffold-tower-3.glb",
+    "bytes": 192176,
+    "triangles": 1848
+  },
+  "hopper-wagon/1": {
+    "path": "/assets/models/generated/hopper-wagon-1.glb",
+    "bytes": 448904,
+    "triangles": 4472
+  },
+  "hopper-wagon/2": {
+    "path": "/assets/models/generated/hopper-wagon-2.glb",
+    "bytes": 395632,
+    "triangles": 3980
+  },
+  "hopper-wagon/3": {
+    "path": "/assets/models/generated/hopper-wagon-3.glb",
+    "bytes": 450628,
+    "triangles": 4510
+  },
+  "flat-wagon/1": {
+    "path": "/assets/models/generated/flat-wagon-1.glb",
+    "bytes": 420924,
+    "triangles": 4192
+  },
+  "flat-wagon/2": {
+    "path": "/assets/models/generated/flat-wagon-2.glb",
+    "bytes": 396072,
+    "triangles": 3942
+  },
+  "flat-wagon/3": {
+    "path": "/assets/models/generated/flat-wagon-3.glb",
+    "bytes": 407576,
+    "triangles": 4060
+  },
+  "tank-wagon/1": {
+    "path": "/assets/models/generated/tank-wagon-1.glb",
+    "bytes": 501968,
+    "triangles": 5100
+  },
+  "tank-wagon/2": {
+    "path": "/assets/models/generated/tank-wagon-2.glb",
+    "bytes": 493864,
+    "triangles": 5018
+  },
+  "tank-wagon/3": {
+    "path": "/assets/models/generated/tank-wagon-3.glb",
+    "bytes": 515552,
+    "triangles": 5224
+  },
+  "burnt-truck/1": {
+    "path": "/assets/models/generated/burnt-truck-1.glb",
+    "bytes": 372092,
+    "triangles": 3720
+  },
+  "burnt-truck/2": {
+    "path": "/assets/models/generated/burnt-truck-2.glb",
+    "bytes": 359100,
+    "triangles": 3568
+  },
+  "burnt-truck/3": {
+    "path": "/assets/models/generated/burnt-truck-3.glb",
+    "bytes": 347700,
+    "triangles": 3446
+  },
+  "excavator-wreck/1": {
+    "path": "/assets/models/generated/excavator-wreck-1.glb",
+    "bytes": 246456,
+    "triangles": 2416
+  },
+  "excavator-wreck/2": {
+    "path": "/assets/models/generated/excavator-wreck-2.glb",
+    "bytes": 243724,
+    "triangles": 2408
+  },
+  "excavator-wreck/3": {
+    "path": "/assets/models/generated/excavator-wreck-3.glb",
+    "bytes": 223480,
+    "triangles": 2174
+  },
+  "lathe-machine/1": {
+    "path": "/assets/models/generated/lathe-machine-1.glb",
+    "bytes": 194896,
+    "triangles": 1948
+  },
+  "lathe-machine/2": {
+    "path": "/assets/models/generated/lathe-machine-2.glb",
+    "bytes": 202320,
+    "triangles": 2012
+  },
+  "lathe-machine/3": {
+    "path": "/assets/models/generated/lathe-machine-3.glb",
+    "bytes": 190200,
+    "triangles": 1890
+  },
+  "power-hammer/1": {
+    "path": "/assets/models/generated/power-hammer-1.glb",
+    "bytes": 186900,
+    "triangles": 1854
+  },
+  "power-hammer/2": {
+    "path": "/assets/models/generated/power-hammer-2.glb",
+    "bytes": 183872,
+    "triangles": 1832
+  },
+  "power-hammer/3": {
+    "path": "/assets/models/generated/power-hammer-3.glb",
+    "bytes": 173796,
+    "triangles": 1710
+  },
+  "winch/1": {
+    "path": "/assets/models/generated/winch-1.glb",
+    "bytes": 156592,
+    "triangles": 1560
+  },
+  "winch/2": {
+    "path": "/assets/models/generated/winch-2.glb",
+    "bytes": 156228,
+    "triangles": 1548
+  },
+  "winch/3": {
+    "path": "/assets/models/generated/winch-3.glb",
+    "bytes": 143544,
+    "triangles": 1416
+  },
+  "rebar-rubble/1": {
+    "path": "/assets/models/generated/rebar-rubble-1.glb",
+    "bytes": 182856,
+    "triangles": 1818
+  },
+  "rebar-rubble/2": {
+    "path": "/assets/models/generated/rebar-rubble-2.glb",
+    "bytes": 188672,
+    "triangles": 1878
+  },
+  "rebar-rubble/3": {
+    "path": "/assets/models/generated/rebar-rubble-3.glb",
+    "bytes": 199800,
+    "triangles": 1994
+  },
+  "broken-slab/1": {
+    "path": "/assets/models/generated/broken-slab-1.glb",
+    "bytes": 152952,
+    "triangles": 1522
+  },
+  "broken-slab/2": {
+    "path": "/assets/models/generated/broken-slab-2.glb",
+    "bytes": 146576,
+    "triangles": 1458
+  },
+  "broken-slab/3": {
+    "path": "/assets/models/generated/broken-slab-3.glb",
+    "bytes": 176412,
+    "triangles": 1768
+  },
+  "broken-column/1": {
+    "path": "/assets/models/generated/broken-column-1.glb",
+    "bytes": 115548,
+    "triangles": 1142
+  },
+  "broken-column/2": {
+    "path": "/assets/models/generated/broken-column-2.glb",
+    "bytes": 127428,
+    "triangles": 1264
+  },
+  "broken-column/3": {
+    "path": "/assets/models/generated/broken-column-3.glb",
+    "bytes": 119788,
+    "triangles": 1176
+  },
+  "collapsed-wall/1": {
+    "path": "/assets/models/generated/collapsed-wall-1.glb",
+    "bytes": 156756,
+    "triangles": 1570
+  },
+  "collapsed-wall/2": {
+    "path": "/assets/models/generated/collapsed-wall-2.glb",
+    "bytes": 155620,
+    "triangles": 1548
+  },
+  "collapsed-wall/3": {
+    "path": "/assets/models/generated/collapsed-wall-3.glb",
+    "bytes": 158176,
+    "triangles": 1572
+  },
+  "rebar-bundle/1": {
+    "path": "/assets/models/generated/rebar-bundle-1.glb",
+    "bytes": 83864,
+    "triangles": 804
+  },
+  "rebar-bundle/2": {
+    "path": "/assets/models/generated/rebar-bundle-2.glb",
+    "bytes": 75640,
+    "triangles": 720
+  },
+  "rebar-bundle/3": {
+    "path": "/assets/models/generated/rebar-bundle-3.glb",
+    "bytes": 111320,
+    "triangles": 1104
+  },
+  "girder-stack/1": {
+    "path": "/assets/models/generated/girder-stack-1.glb",
+    "bytes": 175368,
+    "triangles": 1752
+  },
+  "girder-stack/2": {
+    "path": "/assets/models/generated/girder-stack-2.glb",
+    "bytes": 232824,
+    "triangles": 2356
+  },
+  "girder-stack/3": {
+    "path": "/assets/models/generated/girder-stack-3.glb",
+    "bytes": 239408,
+    "triangles": 2400
   },
   "container/1": {
     "path": "/assets/models/generated/container-1.glb",
@@ -466,18 +976,18 @@
   },
   "gas-cylinder/1": {
     "path": "/assets/models/generated/gas-cylinder-1.glb",
-    "bytes": 48440,
-    "triangles": 468
+    "bytes": 45524,
+    "triangles": 420
   },
   "gas-cylinder/2": {
     "path": "/assets/models/generated/gas-cylinder-2.glb",
-    "bytes": 48440,
-    "triangles": 468
+    "bytes": 64320,
+    "triangles": 624
   },
   "gas-cylinder/3": {
     "path": "/assets/models/generated/gas-cylinder-3.glb",
-    "bytes": 49436,
-    "triangles": 468
+    "bytes": 80324,
+    "triangles": 780
   },
   "dumpster/1": {
     "path": "/assets/models/generated/dumpster-1.glb",
@@ -571,18 +1081,18 @@
   },
   "debris/1": {
     "path": "/assets/models/generated/debris-1.glb",
-    "bytes": 55988,
-    "triangles": 552
+    "bytes": 22356,
+    "triangles": 198
   },
   "debris/2": {
     "path": "/assets/models/generated/debris-2.glb",
-    "bytes": 55980,
-    "triangles": 552
+    "bytes": 21248,
+    "triangles": 188
   },
   "debris/3": {
     "path": "/assets/models/generated/debris-3.glb",
-    "bytes": 55988,
-    "triangles": 552
+    "bytes": 28336,
+    "triangles": 248
   },
   "wheelie-bin/1": {
     "path": "/assets/models/generated/wheelie-bin-1.glb",
@@ -601,93 +1111,93 @@
   },
   "pipe/1": {
     "path": "/assets/models/generated/pipe-1.glb",
-    "bytes": 30112,
-    "triangles": 288
+    "bytes": 92172,
+    "triangles": 892
   },
   "pipe/2": {
     "path": "/assets/models/generated/pipe-2.glb",
-    "bytes": 30112,
-    "triangles": 288
+    "bytes": 113676,
+    "triangles": 1128
   },
   "pipe/3": {
     "path": "/assets/models/generated/pipe-3.glb",
-    "bytes": 30112,
-    "triangles": 288
+    "bytes": 79608,
+    "triangles": 760
   },
   "valve/1": {
     "path": "/assets/models/generated/valve-1.glb",
-    "bytes": 44060,
-    "triangles": 432
+    "bytes": 88204,
+    "triangles": 852
   },
   "valve/2": {
     "path": "/assets/models/generated/valve-2.glb",
-    "bytes": 44060,
-    "triangles": 432
+    "bytes": 94764,
+    "triangles": 920
   },
   "valve/3": {
     "path": "/assets/models/generated/valve-3.glb",
-    "bytes": 44060,
-    "triangles": 432
+    "bytes": 117060,
+    "triangles": 1140
   },
   "manifold/1": {
     "path": "/assets/models/generated/manifold-1.glb",
-    "bytes": 56840,
-    "triangles": 552
+    "bytes": 273024,
+    "triangles": 2768
   },
   "manifold/2": {
     "path": "/assets/models/generated/manifold-2.glb",
-    "bytes": 56840,
-    "triangles": 552
+    "bytes": 290660,
+    "triangles": 2960
   },
   "manifold/3": {
     "path": "/assets/models/generated/manifold-3.glb",
-    "bytes": 56840,
-    "triangles": 552
+    "bytes": 239236,
+    "triangles": 2420
   },
   "tank/1": {
     "path": "/assets/models/generated/tank-1.glb",
-    "bytes": 32388,
-    "triangles": 312
+    "bytes": 184232,
+    "triangles": 1846
   },
   "tank/2": {
     "path": "/assets/models/generated/tank-2.glb",
-    "bytes": 32388,
-    "triangles": 312
+    "bytes": 167764,
+    "triangles": 1668
   },
   "tank/3": {
     "path": "/assets/models/generated/tank-3.glb",
-    "bytes": 33248,
-    "triangles": 312
+    "bytes": 120752,
+    "triangles": 1172
   },
   "vat/1": {
     "path": "/assets/models/generated/vat-1.glb",
-    "bytes": 32380,
-    "triangles": 312
+    "bytes": 126008,
+    "triangles": 1244
   },
   "vat/2": {
     "path": "/assets/models/generated/vat-2.glb",
-    "bytes": 32380,
-    "triangles": 312
+    "bytes": 147780,
+    "triangles": 1464
   },
   "vat/3": {
     "path": "/assets/models/generated/vat-3.glb",
-    "bytes": 33240,
-    "triangles": 312
+    "bytes": 127108,
+    "triangles": 1248
   },
   "boiler/1": {
     "path": "/assets/models/generated/boiler-1.glb",
-    "bytes": 32384,
-    "triangles": 312
+    "bytes": 488776,
+    "triangles": 4976
   },
   "boiler/2": {
     "path": "/assets/models/generated/boiler-2.glb",
-    "bytes": 32384,
-    "triangles": 312
+    "bytes": 458920,
+    "triangles": 4676
   },
   "boiler/3": {
     "path": "/assets/models/generated/boiler-3.glb",
-    "bytes": 33244,
-    "triangles": 312
+    "bytes": 406108,
+    "triangles": 4112
   },
   "duct/1": {
     "path": "/assets/models/generated/duct-1.glb",
@@ -766,33 +1276,33 @@
   },
   "generator/1": {
     "path": "/assets/models/generated/generator-1.glb",
-    "bytes": 59484,
-    "triangles": 576
+    "bytes": 128624,
+    "triangles": 1272
   },
   "generator/2": {
     "path": "/assets/models/generated/generator-2.glb",
-    "bytes": 59484,
-    "triangles": 576
+    "bytes": 165988,
+    "triangles": 1656
   },
   "generator/3": {
     "path": "/assets/models/generated/generator-3.glb",
-    "bytes": 61760,
-    "triangles": 600
+    "bytes": 138748,
+    "triangles": 1368
   },
   "conveyor/1": {
     "path": "/assets/models/generated/conveyor-1.glb",
-    "bytes": 83852,
-    "triangles": 816
+    "bytes": 174396,
+    "triangles": 1738
   },
   "conveyor/2": {
     "path": "/assets/models/generated/conveyor-2.glb",
-    "bytes": 83852,
-    "triangles": 816
+    "bytes": 145620,
+    "triangles": 1436
   },
   "conveyor/3": {
     "path": "/assets/models/generated/conveyor-3.glb",
-    "bytes": 83852,
-    "triangles": 816
+    "bytes": 180040,
+    "triangles": 1784
   },
   "hopper/1": {
     "path": "/assets/models/generated/hopper-1.glb",
@@ -811,18 +1321,18 @@
   },
   "press/1": {
     "path": "/assets/models/generated/press-1.glb",
-    "bytes": 48368,
-    "triangles": 456
+    "bytes": 204128,
+    "triangles": 2048
   },
   "press/2": {
     "path": "/assets/models/generated/press-2.glb",
-    "bytes": 48368,
-    "triangles": 456
+    "bytes": 117480,
+    "triangles": 1144
   },
   "press/3": {
     "path": "/assets/models/generated/press-3.glb",
-    "bytes": 48336,
-    "triangles": 456
+    "bytes": 214008,
+    "triangles": 2136
   },
   "forge/1": {
     "path": "/assets/models/generated/forge-1.glb",
@@ -886,18 +1396,18 @@
   },
   "catwalk/1": {
     "path": "/assets/models/generated/catwalk-1.glb",
-    "bytes": 27812,
-    "triangles": 240
+    "bytes": 157132,
+    "triangles": 1560
   },
   "catwalk/2": {
     "path": "/assets/models/generated/catwalk-2.glb",
-    "bytes": 27812,
-    "triangles": 240
+    "bytes": 136344,
+    "triangles": 1344
   },
   "catwalk/3": {
     "path": "/assets/models/generated/catwalk-3.glb",
-    "bytes": 27812,
-    "triangles": 240
+    "bytes": 154588,
+    "triangles": 1524
   },
   "railing/1": {
     "path": "/assets/models/generated/railing-1.glb",
@@ -961,48 +1471,48 @@
   },
   "overhead-crane/1": {
     "path": "/assets/models/generated/overhead-crane-1.glb",
-    "bytes": 79892,
-    "triangles": 768
+    "bytes": 316640,
+    "triangles": 3144
   },
   "overhead-crane/2": {
     "path": "/assets/models/generated/overhead-crane-2.glb",
-    "bytes": 79892,
-    "triangles": 768
+    "bytes": 321080,
+    "triangles": 3166
   },
   "overhead-crane/3": {
     "path": "/assets/models/generated/overhead-crane-3.glb",
-    "bytes": 80804,
-    "triangles": 768
+    "bytes": 312336,
+    "triangles": 3084
   },
   "gantry-crane/1": {
     "path": "/assets/models/generated/gantry-crane-1.glb",
-    "bytes": 79908,
-    "triangles": 768
+    "bytes": 528756,
+    "triangles": 5294
   },
   "gantry-crane/2": {
     "path": "/assets/models/generated/gantry-crane-2.glb",
-    "bytes": 79908,
-    "triangles": 768
+    "bytes": 561460,
+    "triangles": 5618
   },
   "gantry-crane/3": {
     "path": "/assets/models/generated/gantry-crane-3.glb",
-    "bytes": 80820,
-    "triangles": 768
+    "bytes": 506424,
+    "triangles": 5078
   },
   "truss/1": {
     "path": "/assets/models/generated/truss-1.glb",
-    "bytes": 27808,
-    "triangles": 240
+    "bytes": 98144,
+    "triangles": 984
   },
   "truss/2": {
     "path": "/assets/models/generated/truss-2.glb",
-    "bytes": 27808,
-    "triangles": 240
+    "bytes": 90324,
+    "triangles": 876
   },
   "truss/3": {
     "path": "/assets/models/generated/truss-3.glb",
-    "bytes": 27808,
-    "triangles": 240
+    "bytes": 69252,
+    "triangles": 684
   },
   "pillar/1": {
     "path": "/assets/models/generated/pillar-1.glb",
@@ -1066,18 +1576,18 @@
   },
   "chain-link-fence/1": {
     "path": "/assets/models/generated/chain-link-fence-1.glb",
-    "bytes": 33448,
-    "triangles": 324
+    "bytes": 95336,
+    "triangles": 936
   },
   "chain-link-fence/2": {
     "path": "/assets/models/generated/chain-link-fence-2.glb",
-    "bytes": 33448,
-    "triangles": 324
+    "bytes": 102424,
+    "triangles": 1008
   },
   "chain-link-fence/3": {
     "path": "/assets/models/generated/chain-link-fence-3.glb",
-    "bytes": 33448,
-    "triangles": 324
+    "bytes": 105964,
+    "triangles": 1044
   },
   "floodlight/1": {
     "path": "/assets/models/generated/floodlight-1.glb",
@@ -1216,78 +1726,78 @@
   },
   "sedan-wreck/1": {
     "path": "/assets/models/generated/sedan-wreck-1.glb",
-    "bytes": 140344,
-    "triangles": 1380
+    "bytes": 332820,
+    "triangles": 3296
   },
   "sedan-wreck/2": {
     "path": "/assets/models/generated/sedan-wreck-2.glb",
-    "bytes": 139444,
-    "triangles": 1380
+    "bytes": 320692,
+    "triangles": 3198
   },
   "sedan-wreck/3": {
     "path": "/assets/models/generated/sedan-wreck-3.glb",
-    "bytes": 141224,
-    "triangles": 1380
+    "bytes": 334448,
+    "triangles": 3302
   },
   "hatchback-wreck/1": {
     "path": "/assets/models/generated/hatchback-wreck-1.glb",
-    "bytes": 140484,
-    "triangles": 1380
+    "bytes": 334944,
+    "triangles": 3326
   },
   "hatchback-wreck/2": {
     "path": "/assets/models/generated/hatchback-wreck-2.glb",
-    "bytes": 139568,
-    "triangles": 1380
+    "bytes": 322748,
+    "triangles": 3228
   },
   "hatchback-wreck/3": {
     "path": "/assets/models/generated/hatchback-wreck-3.glb",
-    "bytes": 141360,
-    "triangles": 1380
+    "bytes": 334700,
+    "triangles": 3314
   },
   "pickup-wreck/1": {
     "path": "/assets/models/generated/pickup-wreck-1.glb",
-    "bytes": 145040,
-    "triangles": 1416
+    "bytes": 343216,
+    "triangles": 3402
   },
   "pickup-wreck/2": {
     "path": "/assets/models/generated/pickup-wreck-2.glb",
-    "bytes": 144136,
-    "triangles": 1416
+    "bytes": 336008,
+    "triangles": 3358
   },
   "pickup-wreck/3": {
     "path": "/assets/models/generated/pickup-wreck-3.glb",
-    "bytes": 145916,
-    "triangles": 1416
+    "bytes": 346204,
+    "triangles": 3432
   },
   "small-truck-wreck/1": {
     "path": "/assets/models/generated/small-truck-wreck-1.glb",
-    "bytes": 145272,
-    "triangles": 1416
+    "bytes": 359944,
+    "triangles": 3558
   },
   "small-truck-wreck/2": {
     "path": "/assets/models/generated/small-truck-wreck-2.glb",
-    "bytes": 144364,
-    "triangles": 1416
+    "bytes": 352264,
+    "triangles": 3494
   },
   "small-truck-wreck/3": {
     "path": "/assets/models/generated/small-truck-wreck-3.glb",
-    "bytes": 146156,
-    "triangles": 1416
+    "bytes": 345620,
+    "triangles": 3374
   },
   "van-wreck/1": {
     "path": "/assets/models/generated/van-wreck-1.glb",
-    "bytes": 157172,
-    "triangles": 1560
+    "bytes": 310108,
+    "triangles": 3062
   },
   "van-wreck/2": {
     "path": "/assets/models/generated/van-wreck-2.glb",
-    "bytes": 156256,
-    "triangles": 1560
+    "bytes": 319972,
+    "triangles": 3192
   },
   "van-wreck/3": {
     "path": "/assets/models/generated/van-wreck-3.glb",
-    "bytes": 158060,
-    "triangles": 1560
+    "bytes": 307476,
+    "triangles": 3048
   },
   "water-tower/1": {
     "path": "/assets/models/generated/water-tower-1.glb",

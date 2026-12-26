@@ -1,5 +1,30 @@
 # LEVIATHAN 0
 
+## The city (Prompt 6) — 2026-12-27
+
+**A works that stopped mid-shift.** Seven districts, each recognisable by outline, material, ground and sound: red-brick gate, crowded tenements, corrugated rail yard, pale waterworks, sooty ash plant, steel foundry hall, bare concrete core.
+
+- Every building had a job, and its neighbours explain it: pipes, cables and tramways run between named plants.
+- Rooms are places where one kind of work happened, never generic storage.
+- The uprising is told by what people left behind: a queue of luggage, a supper on a street table, bars laid out for a cast. Machines appear stopped, broken or unfinished, a few per district, and never move.
+- No corpses, gore or explanatory text. Signs only say what the works would have painted.
+- Nothing floats. If a thing hangs, you can see what holds it.
+
+Details: [docs/environment/DISTRICTS.md](docs/environment/DISTRICTS.md).
+
+## Daylight direction (Prompt 5) — 2026-12-26
+
+**Bright overcast industrial horror.** A cold, rainy afternoon under heavy cloud. The place is frightening because it is huge, empty and clearly visible, not because it is dark.
+
+- Every route, doorway and piece of cover is readable. Nothing important hides in black.
+- Bright, soft white-grey sky; pale horizon; distant buildings fade into light haze, never into charcoal.
+- Cold and desaturated, but not grey: brick, rust, plaster, timber and wet asphalt keep their own hue.
+- Shadows are soft and lifted. Interiors are lit by dirty windows, with a few tired warm lamps.
+- Wet means darker and glossier in places rain reaches, not mirrors everywhere.
+- Never: night lighting, blue filters, black fog, glowing signs, clean surfaces, heavy bloom, motion blur or chromatic aberration.
+
+This supersedes older notes below where they conflict (single cool tint, darkening towards the smoke, blurry lens look). How it is built: [docs/graphics/RENDERING.md](docs/graphics/RENDERING.md).
+
 ## Foundry Row redesign — 2026-10-23
 
 The active level now follows seven beats: Ravel Gate → Bracken Courts → Kainos Freight → Vale Condensers → Ash Transfer → Narrow Iron → Vesper Core. Its sealed footprint is 420 × 340 m and its authored route is 2,251 m. The water tower and three-stack entrance composition remain the visual anchor. Local landmarks are the signal tower, freight gantry, gas holder, stack yard, ore bridge and furnace.

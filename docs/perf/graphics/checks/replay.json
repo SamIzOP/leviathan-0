@@ -1,0 +1,116 @@
+{
+  "samples": [
+    {
+      "step": "start",
+      "geometries": 590,
+      "glTextures": 205,
+      "textureMiB": 495.8,
+      "bufferMiB": 153.7,
+      "programs": 28,
+      "resolution": "1280x720",
+      "heapMiB": 55.4
+    },
+    {
+      "step": "replay 1",
+      "geometries": 590,
+      "glTextures": 205,
+      "textureMiB": 495.8,
+      "bufferMiB": 153.7,
+      "programs": 28,
+      "resolution": "1280x720",
+      "heapMiB": 55.9
+    },
+    {
+      "step": "replay 2",
+      "geometries": 590,
+      "glTextures": 205,
+      "textureMiB": 495.8,
+      "bufferMiB": 153.7,
+      "programs": 28,
+      "resolution": "1280x720",
+      "heapMiB": 55.8
+    },
+    {
+      "step": "replay 3",
+      "geometries": 590,
+      "glTextures": 205,
+      "textureMiB": 495.8,
+      "bufferMiB": 153.7,
+      "programs": 28,
+      "resolution": "1280x720",
+      "heapMiB": 56
+    },
+    {
+      "step": "replay 4",
+      "geometries": 590,
+      "glTextures": 205,
+      "textureMiB": 495.8,
+      "bufferMiB": 153.7,
+      "programs": 28,
+      "resolution": "1280x720",
+      "heapMiB": 56.7
+    },
+    {
+      "step": "replay 5",
+      "geometries": 590,
+      "glTextures": 205,
+      "textureMiB": 495.8,
+      "bufferMiB": 153.7,
+      "programs": 28,
+      "resolution": "1280x720",
+      "heapMiB": 56.4
+    },
+    {
+      "step": "replay 6",
+      "geometries": 590,
+      "glTextures": 205,
+      "textureMiB": 495.8,
+      "bufferMiB": 153.7,
+      "programs": 28,
+      "resolution": "1280x720",
+      "heapMiB": 56.4
+    },
+    {
+      "step": "replay 7",
+      "geometries": 590,
+      "glTextures": 205,
+      "textureMiB": 495.8,
+      "bufferMiB": 153.7,
+      "programs": 28,
+      "resolution": "1280x720",
+      "heapMiB": 57.2
+    },
+    {
+      "step": "replay 8",
+      "geometries": 590,
+      "glTextures": 205,
+      "textureMiB": 495.8,
+      "bufferMiB": 153.7,
+      "programs": 28,
+      "resolution": "1280x720",
+      "heapMiB": 56.9
+    },
+    {
+      "step": "replay 9",
+      "geometries": 590,
+      "glTextures": 205,
+      "textureMiB": 495.8,
+      "bufferMiB": 153.7,
+      "programs": 28,
+      "resolution": "1280x720",
+      "heapMiB": 57
+    },
+    {
+      "step": "replay 10",
+      "geometries": 590,
+      "glTextures": 205,
+      "textureMiB": 495.8,
+      "bufferMiB": 153.7,
+      "programs": 28,
+      "resolution": "1280x720",
+      "heapMiB": 57.2
+    }
+  ],
+  "linkErrors": [],
+  "console": []
+}
