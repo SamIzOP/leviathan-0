@@ -6,7 +6,7 @@ A freshly started server failed the 100 MB growth limit of `scripts/bots.ts` wit
 
 ## Results
 
-Eight bots, 181 s, `--chaos --lag 150 --loss 3`, each row its own new server process. "Before" is commit `3796a91`; before and after ran side by side. Growth is last minus first sample, as the script computes it. Every run had 25 reconnects and no divergent snapshot.
+Eight bots, 181 s, `--chaos --lag 150 --loss 3`, each row its own new server process. "Before" is commit `caa7c1c`; before and after ran side by side. Growth is last minus first sample, as the script computes it. Every run had 25 reconnects and no divergent snapshot.
 
 | Run                  | Before: RSS, growth  | After: RSS, growth  |
 | -------------------- | -------------------- | ------------------- |
