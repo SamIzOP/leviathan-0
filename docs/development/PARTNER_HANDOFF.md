@@ -163,10 +163,10 @@ Report each as PASS or FAIL with evidence. A documented miss is still a FAIL.
 
 Recommended split:
 
-| Owner                                 | Branch                          | Work                                                                                                                                                                |
-| ------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Owner                                   | Branch                          | Work                                                                                                                                                                |
+| --------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Project lead (has the benchmark laptop) | `graphics-environment-overhaul` | HIGH frame rate and the mirror experiment, LOW walk, Part A gate, `RESULTS.md`, then the weapons merge                                                              |
-| `SamIzOP`                             | `prompt7-weapons`               | Soak and possible leak, speckle, HUD notice, final captures, combat under lag, ten-minute run, panel and audio checks. Then review Part A, which they did not write |
+| `SamIzOP`                               | `prompt7-weapons`               | Soak and possible leak, speckle, HUD notice, final captures, combat under lag, ten-minute run, panel and audio checks. Then review Part A, which they did not write |
 
 | Safe on the weapons branch                                                                                                                                                           | Safe on the graphics branch                                                                                                                               | Agree first: edited on both branches                                                                                                                                                                |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -181,6 +181,7 @@ Leave `shared/src/movement.ts`, `MOVE`, `PHYSICS` and the movement tests alone: 
 3. Say in ACTIVE_STAGE.md what you take before you start and what you measured when you stop.
 4. Do not merge the two branches both ways. One person does it once, after the Part A gate.
 5. No force pushes and no rewritten history on these branches.
+6. `SamIzOP` is the only account with write access. All pushes to this repository go through it.
 
 ### The weapons merge
 
