@@ -1,6 +1,10 @@
 # Partner handoff
 
-Written 2026-12-29. **Every branch below is an unfinished checkpoint of Prompt 7** (optimisation, weapons, integration). Nothing here is ready for `main`. The day-to-day log is [ACTIVE_STAGE.md](ACTIVE_STAGE.md).
+Written 2026-12-29 for the Development Partner, who takes over **all** remaining development. SamIzOP owns the repository and takes the owner decisions listed below, but no technical tasks.
+
+**Every branch below is an unfinished checkpoint of Prompt 7** (optimisation, weapons, integration). Nothing here is ready for `main`. The day-to-day log is [ACTIVE_STAGE.md](ACTIVE_STAGE.md).
+
+**Have you cloned this repository before?** Its published history was corrected on 2026-12-29 and most commit ids changed. Read [HISTORY_REWRITE.md](HISTORY_REWRITE.md) before you pull or push anything.
 
 ## Branches
 
@@ -8,12 +12,12 @@ Written 2026-12-29. **Every branch below is an unfinished checkpoint of Prompt 7
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
 | `graphics-environment-overhaul` | Prompts 5 and 6, plus Part A of Prompt 7: rendering, loading, server memory, environment polish, ambience, repaired scripts               | Unfinished: HIGH frame rate, Part A gate   |
 | `prompt7-weapons`               | Part B: three weapons, animation, effects, audio, HUD, firing range, lag-compensated hits. Contains Part A as it was on 2026-12-27, 20:09 | Unfinished: captures, soak, merge          |
-| `experiment/nested-mirror`      | One change to `world.ts` on top of `fc79237`, with its measurements in `docs/optimization/NESTED_MIRROR_EXPERIMENT.md`                    | Experiment. Do not merge without measuring |
+| `experiment/nested-mirror`      | One change to `world.ts` on top of `a488b95`, with its measurements in `docs/optimization/NESTED_MIRROR_EXPERIMENT.md`                    | Experiment. Do not merge without measuring |
 | `main`                          | Prompt 4                                                                                                                                  | Untouched by this stage                    |
 
 `environment-architecture`, `prompt-3-5` and `movement-stage` are older and fully contained in the first two branches.
 
-**Start from `prompt7-weapons`** if you take the weapons work recommended below.
+**Start from `graphics-environment-overhaul`.** Its open work, the Part A gate, comes before the weapons merge. Switch to `prompt7-weapons` for the weapons tasks.
 
 ## Set up
 
@@ -22,14 +26,14 @@ Node 20.19 or newer (22 recommended). The repository has large generated files, 
 ```sh
 git clone -c core.autocrlf=false https://github.com/SamIzOP/leviathan-0.git
 cd leviathan-0
-git checkout prompt7-weapons
+git checkout graphics-environment-overhaul
 npm ci
 npm run dev
 ```
 
 Open <http://localhost:5173>. The game server runs on port 3000. No `.env` is needed, and development tools are on. The `autocrlf` option matters on Windows: with converted line endings, `npm run lint` reports hundreds of files although nothing is wrong. In such a clone, check with `npx prettier --check --end-of-line auto .` instead.
 
-With an existing clone: `git fetch origin`, then the same checkout and `npm ci`.
+For the weapons: `git checkout prompt7-weapons`, then `npm ci` again.
 
 To run two checkouts side by side, give the second one other ports (Git Bash):
 
@@ -129,7 +133,7 @@ npx tsx scripts/optimization-perf.ts table test-results/perf
 - **Bright speckle** on the weapon stock when the muzzle flash hits it at a shallow angle. No fix is recorded.
 - A "BOT 01 — LEAVE" notice was seen drawn over the health number. Not investigated.
 - Above about 150 ms of latency players must lead moving targets, because rewind stops at 200 ms: 239 of 240 aimed shots hit at 150 ms, 206 at 200 ms, 107 at 300 ms.
-- **Docker:** without `--max-semi-space-size=16` the server grew by 106 MB in ten minutes (limit 100). `npm start` sets the option, the Dockerfile does not. That change waits for the owner's decision; do not make it. See `docs/optimization/SERVER_MEMORY.md`.
+- **Docker:** without `--max-semi-space-size=16` the server grew by 106 MB in ten minutes (limit 100). `npm start` sets the option, the Dockerfile does not. That change waits for SamIzOP's decision; do not make it. See `docs/optimization/SERVER_MEMORY.md`.
 - `README.md` still says weapons are deferred. Correct it when the weapons are merged.
 
 ## Measurements
@@ -144,7 +148,7 @@ Intel UHD Graphics, Core i7-12650H, 32 GB, Windows 11, Chromium 143. Average fps
 | Server, 8 players  | under 1 ms per tick   | 0.40 ms mean while running and firing                                 | PASS                     |
 | Server memory, 3 m | under 100 MB growth   | 22–29 MB; with combat 29–30 MB                                        | PASS with the V8 option  |
 
-Tests on 2026-12-29, on an otherwise quiet machine: `graphics-environment-overhaul` 214 of 214, `prompt7-weapons` 380 of 380. `experiment/nested-mirror` also passes 214 of 214. Types, ESLint and Prettier are clean on all three. **Not run that day:** browser scripts, audits, harnesses, production build, benchmarks.
+Tests on 2026-12-29, on an otherwise quiet machine: `graphics-environment-overhaul` 214 of 214, `prompt7-weapons` 380 of 380. `experiment/nested-mirror` also passes 214 of 214. Types, ESLint, Prettier and the production build pass on all three. **Not run that day:** browser scripts, audits, harnesses, benchmarks.
 
 ## Outstanding acceptance criteria
 
@@ -159,29 +163,48 @@ Report each as PASS or FAIL with evidence. A documented miss is still a FAIL.
 - Independent technical and visual review, with confirmed defects fixed.
 - Final verification on the merged code, not on the separate branches.
 
-## Working in parallel
+## Who does what
 
-Recommended split:
+| Role                                    | Responsibility                                                                                |
+| --------------------------------------- | --------------------------------------------------------------------------------------------- |
+| **SamIzOP**, repository owner           | Repository access, the Dockerfile memory option, accepting finished stages. No implementation |
+| **Development Partner**, lead developer | Everything technical: all of Prompt 7 below and all later implementation                      |
 
-| Owner                                   | Branch                          | Work                                                                                                                                                                |
-| --------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Project lead (has the benchmark laptop) | `graphics-environment-overhaul` | HIGH frame rate and the mirror experiment, LOW walk, Part A gate, `RESULTS.md`, then the weapons merge                                                              |
-| `SamIzOP`                               | `prompt7-weapons`               | Soak and possible leak, speckle, HUD notice, final captures, combat under lag, ten-minute run, panel and audio checks. Then review Part A, which they did not write |
+The Development Partner commits under their own GitHub identity, never as SamIzOP. Their name replaces "Development Partner" here once they provide it.
 
-| Safe on the weapons branch                                                                                                                                                           | Safe on the graphics branch                                                                                                                               | Agree first: edited on both branches                                                                                                                                                                |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `client/src/combat/**`, `shared/src/{weapons,combat,recoil,hitscan,health,firing-range}.ts`, `server/src/combat-server.ts`, `scripts/combat-*.ts`, `tests/combat*`, `docs/combat/**` | `client/src/{arch-*,prop-layer,world-post,world-occlusion,surface-shader,graphics}.ts`, `shared/src/arch/**`, `shared/src/wfc/**`, `docs/optimization/**` | `client/src/{main,world,renderer,ui,input,world-audio}.ts`, `server/src/{game,index}.ts`, `shared/src/{types,codec,config,level,index}.ts`, `package.json`, `scripts/{bot-client,server-memory}.ts` |
+### Remaining Prompt 7 work, in order
 
-Leave `shared/src/movement.ts`, `MOVE`, `PHYSICS` and the movement tests alone: weapons are proven not to change movement. Never weaken a test to make it pass.
+| #   | Task                                                                                                               | Branch                               |
+| --- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------ |
+| 1   | Measure the nested-mirror experiment; adopt or reject it                                                           | `experiment/nested-mirror`           |
+| 2   | HIGH frame rate, LOW while walking, repeat of the MEDIUM measurement; other rendering and environment optimisation | `graphics-environment-overhaul`      |
+| 3   | Part A gate: regression tests, browser scripts, architecture audits, server performance; write `RESULTS.md`        | `graphics-environment-overhaul`      |
+| 4   | Combat soak and the possible memory leak                                                                           | `prompt7-weapons`                    |
+| 5   | Weapon speckle, HUD notice and other visual improvements; developer panel check                                    | `prompt7-weapons`                    |
+| 6   | Merge the weapons and integrate combat (see below)                                                                 | into `graphics-environment-overhaul` |
+| 7   | Combat screenshots and recordings; multiplayer under lag; ten-minute combat run; audio by ear                      | merged code                          |
+| 8   | Independent engineering and visual review                                                                          | merged code                          |
+| 9   | Final acceptance tests, every criterion PASS or FAIL                                                               | merged code                          |
+
+Two things to arrange first:
+
+- **Benchmark hardware.** The frame-rate targets are defined for Intel UHD Graphics (Core i7-12650H). Without such a machine tasks 1 and 2 cannot be judged; agree with SamIzOP on one.
+- **An independent reviewer.** One person now writes everything, so task 8 needs somebody else, or at least a fresh review session that did not write the code.
+
+### How to contribute
+
+- **With access:** SamIzOP invites your own GitHub account (Settings → Collaborators). Push topic branches such as `weapons/soak-leak` and open pull requests into the development branch.
+- **Without access:** fork the repository, push to your fork and open a pull request into `graphics-environment-overhaul` or `prompt7-weapons`.
+- Set your own name and email in your clone before the first commit: `git config user.name "..."` and `git config user.email "..."`. The email must belong to your GitHub account, or use its private noreply address.
+- Nothing unfinished goes into `main`. No force pushes.
 
 ### Without repeating work
 
-1. Read this file and [ACTIVE_STAGE.md](ACTIVE_STAGE.md), then `docs/combat/ARCHITECTURE.md` or `docs/optimization/RENDERING.md` for your side. `RENDERING.md` and the experiment notes list what was already tried and rejected.
-2. Branch from your owner branch, for example `weapons/soak-leak`, and open the pull request **into that branch**, not `main`.
-3. Say in ACTIVE_STAGE.md what you take before you start and what you measured when you stop.
-4. Do not merge the two branches both ways. One person does it once, after the Part A gate.
-5. No force pushes and no rewritten history on these branches.
-6. `SamIzOP` is the only account with write access. All pushes to this repository go through it.
+1. Read this file and [ACTIVE_STAGE.md](ACTIVE_STAGE.md), then `docs/optimization/RENDERING.md` and, on the weapons branch, `docs/combat/ARCHITECTURE.md`. `RENDERING.md` and the experiment notes list what was already tried and rejected.
+2. Write in ACTIVE_STAGE.md what you start and, when you stop, what you measured.
+3. Merge the two branches once, after the Part A gate, not back and forth. Until then keep edits to these shared files small, because both branches changed them: `client/src/{main,world,renderer,ui,input,world-audio}.ts`, `server/src/{game,index}.ts`, `shared/src/{types,codec,config,level,index}.ts`, `package.json`, `scripts/{bot-client,server-memory}.ts`.
+4. If several people work at once: `client/src/combat/**`, `server/src/combat-server.ts` and `docs/combat/**` are safe on the weapons branch; `client/src/arch-*.ts`, `prop-layer.ts`, `world-post.ts` and `shared/src/arch/**` on the graphics branch.
+5. Leave `shared/src/movement.ts`, `MOVE`, `PHYSICS` and the movement tests alone: weapons are proven not to change movement. Never weaken a test to make it pass.
 
 ### The weapons merge
 
@@ -193,13 +216,28 @@ A trial on 2026-12-29 found these code and document conflicts, apart from the st
 | `renderer.ts`, `game.ts`, `server/src/index.ts`, `bot-client.ts`, `server-memory.ts`, its test, `SERVER_MEMORY.md` | weapons branch, which already contains the other side                                                                                       |
 | `world.ts`                                                                                                         | graphics branch, plus the sign text block of the weapons branch (`canvas.height`, `measureText`). Then check both loading warm-ups together |
 
-## Unreal Engine 5
+## Engine direction: Unreal Engine 5
 
-**No migration decision or plan is recorded in this repository.** The only related note is that the Node memory option has no effect on a later migration. Until the owners decide, keep building the browser game and do not start a port.
+**Decided by the owner.** LEVIATHAN 0 will become a native Windows game in Unreal Engine 5. The browser version is where the design and rules are finished first.
 
-What the present code would offer such a port, as an observation and not a plan:
+| Topic          | Decision                       |
+| -------------- | ------------------------------ |
+| Engine         | Unreal Engine 5                |
+| Platform       | Windows PC                     |
+| Distribution   | Native standalone Windows game |
+| Implementation | C++ and Blueprints             |
+| Multiplayer    | Server-authoritative           |
 
-- **Reusable as data or specification:** weapon values, layout and level data (`docs/layout/level-after.json`), models through `npm run forge:export` (GLB), and the tests as a description of the rules.
-- **To be rebuilt:** Three.js rendering and shaders, the browser interface and audio, and the WebSocket prediction and rewind, which Unreal does its own way.
+| Stage        | Content                                                                                               |
+| ------------ | ----------------------------------------------------------------------------------------------------- |
+| **Prompt 7** | **Now.** All remaining optimisation, rendering, environment, weapons, multiplayer and regression work |
+| Prompt 8     | Migration preparation: asset preservation, portable gameplay definitions, migration validation        |
+| Prompt 9     | Graphics scalability, asset refinement, environmental quality, final migration readiness              |
+| Prompt 10    | Native Unreal Engine 5 project and playable migration                                                 |
+| Prompt 11    | Full gameplay parity, multiplayer integration, optimisation, native Windows packaging                 |
+| Prompt 12    | Full-body characters and advanced animation                                                           |
+| Prompt 13    | Enemy robots, artificial intelligence, cooperative combat                                             |
 
-To decide together: whether and when to move, the engine version, C++ or Blueprints, dedicated servers, and what happens to the browser version.
+**Nothing of Prompts 8 to 13 has started, and none of it should before Prompt 7 is accepted.** Not decided yet: the exact engine version.
+
+For Prompt 7 this means: keep rules and values as data and pure functions in `packages/shared`, because those carry over. Weapon values, level data, models (`npm run forge:export` writes GLB) and the tests describe the game to the later port. Three.js rendering, the browser interface and the WebSocket layer will be rebuilt.
