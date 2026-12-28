@@ -2,18 +2,32 @@
 
 Started 2026-12-27 from commit `3796a91` on `graphics-environment-overhaul`. Work was pushed as unfinished checkpoints on 2026-12-29 at the user's request; nothing goes into `main`.
 
-## What is left (2026-12-29)
+## Current state (2026-12-29): unfinished checkpoints
 
-Branches: `graphics-environment-overhaul` has the merged Part A work. `prompt7-weapons` has the weapons and combat networking on a copy of it, not merged yet.
+New to this work? Start with [PARTNER_HANDOFF.md](PARTNER_HANDOFF.md): branches, commands, measurements, known bugs and who does what. This file is the log.
 
-1. HIGH frame rate: the slowest 1 % of frames ran at 21-26 fps, target 30. The nested-mirror candidate for `world.ts` is not in either branch.
-2. Finish the combat screenshots, clips and long-run (soak) test.
-3. Part A gate: full Vitest, audits, every browser script, performance after-run, memory.
-4. Merge the weapons, combining both warm-ups in `world.ts` and the viewmodel, then one clean full test run on a quiet machine (last full run: 375/380, the five timeouts passed alone).
-5. Test combat in a real browser under simulated lag, and for ten minutes.
-6. Check the dev panel WEAPONS controls, a really dark room, and the audio by ear.
-7. Independent review and the final suite.
-8. User decision: `--max-semi-space-size=16` in the Dockerfile start command (unchanged so far).
+| Branch                          | State                                                                |
+| ------------------------------- | -------------------------------------------------------------------- |
+| `graphics-environment-overhaul` | **Unfinished.** Part A merged; HIGH frame rate and the gate are open |
+| `prompt7-weapons`               | **Unfinished.** Part B; not merged; conflict table in the handoff    |
+| `experiment/nested-mirror`      | **Experiment** on `fc79237`; not measured as it stands               |
+
+Taken by: nobody yet. Write your name and task here before you start.
+
+1. HIGH frame rate: slowest 1 % at 21-26 fps, target 30. Decide on the mirror experiment.
+2. LOW walk: slowest 1 % at 43 fps, target 50; not measured since the last rendering change.
+3. Combat soak: find out why scenes, materials and audio nodes grew in the trial, and why it timed out.
+4. Final combat pictures and clips.
+5. Part A gate and `docs/optimization/RESULTS.md`.
+6. Merge the weapons, then run everything on the merged code.
+7. Combat in a real browser under simulated lag, and for ten minutes.
+8. By hand: the developer panel's WEAPONS controls, a really dark room, the audio by ear.
+9. Independent review and the final suite.
+10. Owner's decision: `--max-semi-space-size=16` in the Dockerfile. Unchanged so far.
+
+Full Vitest runs on 2026-12-29, machine otherwise quiet: 214/214 on the graphics branch, 380/380 on the weapons branch. That settles the clean run asked for below.
+
+The rest of this file is the log from 2026-12-27. Its worktrees, ports and `<scratch>` paths exist only on the machine it was written on.
 
 ## Verified at the start
 
