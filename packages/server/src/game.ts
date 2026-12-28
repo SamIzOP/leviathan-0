@@ -11,6 +11,7 @@ import {
   DEV_LEVELS,
   FLAG,
   MISSIONS,
+  encode,
   makeEntity,
   sanitizeCombatInput,
   stepPlayer,
@@ -44,7 +45,8 @@ import {
 } from './combat-server';
 export interface Peer {
   id: string;
-  send: (message: ServerMessage) => void;
+  /** `wire` is the message already encoded, when the caller could share the work. */
+  send: (message: ServerMessage, wire?: string) => void;
   close: () => void;
   player?: Player;
   room?: Room;
@@ -202,12 +204,19 @@ export class Game {
       base.events = r.combat.events;
       r.combat.events = [];
     }
-    for (const p of r.players)
-      p.peer?.send({
-        ...base,
-        ...(p.entity.move ? { move: p.entity.move } : {}),
-        ...(p.entity.combat ? { combat: p.entity.combat } : {}),
-      });
+    // Everyone gets the same world, so it is encoded once; each operator's own state
+    // is appended in the key order encode() would give the whole message.
+    const shared = encode(base).slice(0, -1);
+    for (const p of r.players) {
+      const { move, combat } = p.entity;
+      p.peer?.send(
+        { ...base, ...(move ? { move } : {}), ...(combat ? { combat } : {}) },
+        shared +
+          (move ? `,"move":${JSON.stringify(move)}` : '') +
+          (combat ? `,"combat":${JSON.stringify(combat)}` : '') +
+          '}',
+      );
+    }
   }
   /** Loadout owned by every operator in this room (all tiers on dev servers). */
   owned() {
@@ -474,7 +483,12 @@ export class Game {
       r.players = [];
     if (r.hostId === p.id)
       r.hostId = r.players.find((candidate) => !candidate.bot)?.id ?? '';
-    if (!r.players.length) r.emptySince = this.now();
+    if (!r.players.length) {
+      // Nobody can resume into an empty room; it only keeps its code for a while.
+      r.emptySince = this.now();
+      r.combat = undefined;
+      r.robots = [];
+    }
     this.broadcast(r, { type: 'event', event: 'leave', name: p.name });
     this.update(r);
   }
@@ -669,6 +683,8 @@ export class Game {
         combat.status.delete(e.id);
       }
     }
+    if (this.tick % this.settings.tickRate === 0)
+      combat.prune(new Set([...r.players, ...r.robots].map((x) => x.id)));
     combat.record(this.tick, [
       ...r.players
         .filter((p) => p.peer)
@@ -698,7 +714,7 @@ export class Game {
       }
       if (r.phase === 'PLAYING') {
         if (this.settings.devTools) devTick(this, r);
-        this.stepCombat(r);
+        if (r.players.length) this.stepCombat(r);
         if (
           now >= r.deadline &&
           (!this.settings.devTools ||

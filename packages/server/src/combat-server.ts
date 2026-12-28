@@ -511,6 +511,11 @@ export class CombatWorld {
       );
     return s;
   }
+  /** Drops the per-id state of operators who left and robots that are gone. */
+  prune(present: ReadonlySet<string>) {
+    for (const map of [this.status, this.shotTokens, this.anchors])
+      for (const id of map.keys()) if (!present.has(id)) map.delete(id);
+  }
   setBurning(c: Combatant, seconds: number, attacker: string) {
     if (!this.alive(c)) return;
     const s = this.statusOf(c.entity.id);

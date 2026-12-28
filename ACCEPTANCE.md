@@ -2,28 +2,28 @@
 
 Nothing was committed or pushed. Evidence: [docs/environment/](docs/environment/), [PERFORMANCE.md](docs/environment/PERFORMANCE.md), [STRUCTURAL_AUDIT.md](docs/environment/STRUCTURAL_AUDIT.md).
 
-| #   | Criterion                                     | Result   | Evidence and limits                                                                       |
-| --- | --------------------------------------------- | -------- | ----------------------------------------------------------------------------------------- |
-| 1   | No longer a blockout                          | **PASS** | 78 camera pairs: [COMPARISON.md](docs/environment/COMPARISON.md)                          |
-| 2   | At least 32 distinct archetypes               | **PASS** | 53 named types, pairwise compared by a test, plus 9 generated blocks                      |
-| 3   | Constraint generation deterministic and valid | **PASS** | 300 test problems; forced contradiction and fallback; 44 shipped systems without fallback |
-| 4   | District identities                           | **PASS** | [DISTRICTS.md](docs/environment/DISTRICTS.md)                                             |
-| 5   | Partition walls treated                       | **PASS** | Frontages, gatehouses and skyline; some long rail walls stay plain                        |
-| 6   | No floating roofs or unsupported machinery    | **PASS** | 0 failures over 71,995 pieces; 171 before                                                 |
-| 7   | Connected infrastructure                      | **PASS** | 25 lines, 9 services, each ending at two named plants                                     |
-| 8   | Storytelling in every district                | **PASS** | 35 scenes, 5 per district                                                                 |
-| 9   | Distinct interior functions                   | **PASS** | 11 of 11 rooms, tested for access                                                         |
-| 10  | Landmarks readable from the ground            | **PASS** | 35 of 36 stored positions at 150–220 m; hazy and modest in size                           |
-| 11  | Foundry pit and multi-level circulation       | **PASS** | 5 m pit, two stairs, two crossings, three gallery levels                                  |
-| 12  | Routes and critical path preserved            | **PASS** | 2,251 m; sprint bot 284.05 s, unchanged                                                   |
-| 13  | Advanced traversal improved                   | **PASS** | 4 more wall-runs, 2 slide ducts with cross passages, 4 jumps, 9 window shortcuts          |
-| 14  | Collision and structural audits zero          | **PASS** | 0 mismatches in 3,445,464 rays; 0 escapes; 0 zone skips                                   |
-| 15  | Seven ambient sounds                          | **PASS** | Checked in a browser; a person should still listen to them                                |
-| 16  | Prompt 5 quality preserved                    | **PASS** | Same lighting, wetness and presets                                                        |
-| 17  | Performance met or documented                 | **PASS** | LOW 60, MEDIUM 53.9, HIGH 27.6 fps on Intel UHD; page load about 1.3 s longer             |
-| 18  | Multiplayer agreement, stress and replay      | **PASS** | Warm server passes; a cold one exceeds the memory limit during warm-up                    |
-| 19  | Playable with empty assets                    | **PASS** | `revision-assets.ts empty`                                                                |
-| 20  | Substantial before/after improvement          | **PASS** | Final taste is for the developers                                                         |
+| #   | Criterion                                     | Result   | Evidence and limits                                                                                             |
+| --- | --------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------- |
+| 1   | No longer a blockout                          | **PASS** | 78 camera pairs: [COMPARISON.md](docs/environment/COMPARISON.md)                                                |
+| 2   | At least 32 distinct archetypes               | **PASS** | 53 named types, pairwise compared by a test, plus 9 generated blocks                                            |
+| 3   | Constraint generation deterministic and valid | **PASS** | 300 test problems; forced contradiction and fallback; 44 shipped systems without fallback                       |
+| 4   | District identities                           | **PASS** | [DISTRICTS.md](docs/environment/DISTRICTS.md)                                                                   |
+| 5   | Partition walls treated                       | **PASS** | Frontages, gatehouses and skyline; some long rail walls stay plain                                              |
+| 6   | No floating roofs or unsupported machinery    | **PASS** | 0 failures over 71,995 pieces; 171 before                                                                       |
+| 7   | Connected infrastructure                      | **PASS** | 25 lines, 9 services, each ending at two named plants                                                           |
+| 8   | Storytelling in every district                | **PASS** | 35 scenes, 5 per district                                                                                       |
+| 9   | Distinct interior functions                   | **PASS** | 11 of 11 rooms, tested for access                                                                               |
+| 10  | Landmarks readable from the ground            | **PASS** | 35 of 36 stored positions at 150–220 m; hazy and modest in size                                                 |
+| 11  | Foundry pit and multi-level circulation       | **PASS** | 5 m pit, two stairs, two crossings, three gallery levels                                                        |
+| 12  | Routes and critical path preserved            | **PASS** | 2,251 m; sprint bot 284.05 s, unchanged                                                                         |
+| 13  | Advanced traversal improved                   | **PASS** | 4 more wall-runs, 2 slide ducts with cross passages, 4 jumps, 9 window shortcuts                                |
+| 14  | Collision and structural audits zero          | **PASS** | 0 mismatches in 3,445,464 rays; 0 escapes; 0 zone skips                                                         |
+| 15  | Seven ambient sounds                          | **PASS** | Checked in a browser; a person should still listen to them                                                      |
+| 16  | Prompt 5 quality preserved                    | **PASS** | Same lighting, wetness and presets                                                                              |
+| 17  | Performance met or documented                 | **PASS** | LOW 60, MEDIUM 53.9, HIGH 27.6 fps on Intel UHD; page load about 1.3 s longer                                   |
+| 18  | Multiplayer agreement, stress and replay      | **PASS** | Cold and warm servers pass since the optimisation stage: [SERVER_MEMORY.md](docs/optimization/SERVER_MEMORY.md) |
+| 19  | Playable with empty assets                    | **PASS** | `revision-assets.ts empty`                                                                                      |
+| 20  | Substantial before/after improvement          | **PASS** | Final taste is for the developers                                                                               |
 
 Tests: 205 of 205. Two older browser suites still fail, as they did before Prompt 5: `movement-browser.ts` now passes the Foundry slide and stops at the wall-run after it (line 367, earlier 363); `world-features.ts:122` still looks for an old interior probe.
 

@@ -26,18 +26,21 @@ const executable =
     process.env.LOCALAPPDATA ?? '',
     'ms-playwright/chromium-1200/chrome-win64/chrome.exe',
   );
-const browser = await chromium.launch({
+const options = {
   headless: true,
   ...(existsSync(executable) ? { executablePath: executable } : {}),
   args: [
     '--enable-unsafe-swiftshader',
-    '--use-angle=swiftshader',
     '--autoplay-policy=no-user-gesture-required',
   ],
-});
+};
+// Two processes: taking one context offline also slows the sockets of the others in
+// the same Chromium process, and the host must see the guest leave.
+const browser = await chromium.launch(options),
+  guestBrowser = await chromium.launch(options);
 const base = process.env.TEST_URL ?? 'http://localhost:3000';
 const a = await browser.newContext({ viewport: { width: 900, height: 650 } }),
-  b = await browser.newContext({ viewport: { width: 900, height: 650 } });
+  b = await guestBrowser.newContext({ viewport: { width: 900, height: 650 } });
 const host = await a.newPage(),
   guest = await b.newPage();
 const errors: string[] = [];
@@ -97,6 +100,12 @@ try {
   checks.inviteAndJoin = true;
   await host.screenshot({ path: 'test-results/lobby.png' });
   await readyStart();
+  // Footsteps exist only once the level has loaded.
+  await host.waitForFunction(
+    () => Reflect.get(window, 'leviathan').environmentAudio.nodes !== undefined,
+    undefined,
+    { timeout: 60000 },
+  );
   await host.getByRole('button', { name: 'CLICK TO RESUME' }).click();
   await host.waitForFunction(() => !!document.pointerLockElement);
   const initial = (await state(host)).predicted.position;
@@ -116,6 +125,13 @@ try {
       moved.predicted.position.x - initial.x,
       moved.predicted.position.z - initial.z,
     ) > 2,
+  );
+  // Rain is a loop of the level's sound, not an event: its filter exists while it plays.
+  assert.ok(
+    await host.evaluate(
+      () => Reflect.get(window, 'leviathan').environmentAudio.filterHz > 0,
+    ),
+    'Missing rain',
   );
   const other = await state(guest);
   const seen = other.entities.find((e) => e.id === moved.playerId)!;
@@ -199,7 +215,6 @@ try {
     'jump',
     'footstep',
     'vote_cast',
-    'rain_ambient',
   ])
     assert.ok(audio.events[event], `Missing audio ${event}`);
   assert.ok(audio.fallbacks > 0);
@@ -248,5 +263,6 @@ try {
   await writeFile('test-results/browser.json', JSON.stringify(checks, null, 2));
   console.log(checks);
   await browser.close();
+  await guestBrowser.close();
 }
 process.exitCode = checks.pass ? 0 : 1;

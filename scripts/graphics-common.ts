@@ -142,6 +142,7 @@ export async function openWorld(
   preset: string,
   size: readonly [number, number],
   prepare?: (page: Page) => Promise<void>,
+  origin = url,
 ) {
   const context = await browser.newContext({
     viewport: { width: size[0], height: size[1] },
@@ -166,7 +167,7 @@ export async function openWorld(
       errors.push(`${m.type()}: ${m.text().slice(0, 600)}`);
   });
   await prepare?.(page);
-  await page.goto(`${url}/?solo=1`);
+  await page.goto(`${origin}/?solo=1`);
   await waitReady(page);
   return { context, page, errors };
 }

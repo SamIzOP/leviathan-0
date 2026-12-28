@@ -22,7 +22,9 @@ try {
     const page = await context.newPage(),
       errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto('http://localhost:5175/?solo=1');
+    await page.goto(
+      (process.env.TEST_URL ?? 'http://localhost:5175') + '/?solo=1',
+    );
     await page.waitForFunction(
       () => Reflect.get(window, 'leviathan')?.world?.ready,
       undefined,

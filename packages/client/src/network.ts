@@ -147,7 +147,12 @@ export class Network {
       () => {
         if (this.ws === ws && ws.readyState === WebSocket.OPEN) ws.send(wire);
       },
-      message.type === 'inputs' ? this.delay('send') : 0,
+      message.type === 'inputs'
+        ? this.delay('send')
+        : // The server must measure the whole simulated round trip.
+          message.type === 'pong'
+          ? this.lag
+          : 0,
     );
   }
 }

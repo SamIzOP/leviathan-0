@@ -43,3 +43,22 @@ Five per district. The machines are inert scenery.
 | Ash Transfer    | Burned convoy (46, −77); sifted ash (−40, −98); machine caught in slag (4, −81); stokers' memorial (−53, −20); shutter torn from inside (44, −33)                      |
 | Narrow Iron     | Machine never finished (146, −106); strikers' beds (72, −155); crane used as a hammer (70, −124); rescued drawings (123, −229); breached guard screen (175, −77)       |
 | Vesper Core     | Last line facing the furnace (95, 52); three stopped machines (177, −43); scarred blast door (172, 34); burned records (84, −40); tapping bars laid out (177, 20)      |
+
+## Yard works
+
+Added in the final polish (`packages/shared/src/arch/yard-works.ts` and `polish.ts`), after everything else is placed, so no earlier piece moved. All of it collides and stands clear of lanes, markers and cover.
+
+| District       | Added                                                                                                        |
+| -------------- | ------------------------------------------------------------------------------------------------------------ |
+| Bracken Courts | Coal and store lock-ups, brick yard walls, tram shelters, wash house, rent office, police box                |
+| Kainos Freight | Wagons on the sidings, steel racks, packing cases, new boilers, yard substation, weigh and tally offices     |
+| Narrow Iron    | Steel racks, crane store, crane substation, wagons, boilers, packing cases, buffer wall under the ore bridge |
+| Vesper Core    | Wagons, pressure vessels, cyclones, boilers, supply substation, lock-ups, gauge hut                          |
+
+- **Kainos Freight walls:** the 45 m dock screen is now six goods bays with shutters, a door and wall jibs. The 48 m wall beside the east lane has brick, render and concrete bays, blocked arches and a service pipe. Both stay flush for wall-running.
+- **Bracken tenement roof:** two roof lights, a party wall with a chimney stack, felt laps and patches.
+- **Room interiors:** a rail on corbels at 6 m, with blocked lights and louvres above it.
+- **Landmarks:** above 14 m they darken and their thin members are up to 70% thicker, so they stand out against the sky.
+- **Drawing cost:** in Narrow Iron and Vesper Core, pieces under 90 cm are now drawn close up only.
+
+[Before and after](../optimization/environment-before-after.jpg).

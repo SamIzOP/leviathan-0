@@ -10,8 +10,10 @@ import {
   template,
   type Template,
 } from './arch-geometry';
-import { layerIndex, type ArchMaterial } from './arch-material';
+import { farthest, freeze } from './arch-layer';
+import { FADE_START, layerIndex, type ArchMaterial } from './arch-material';
 import type { WorldAssets } from './world-assets';
+import type { Occluders } from './world-occlusion';
 /** One dressing prop: the shared level fixes its footprint; the client picks the look. */
 export interface PropPlacement {
   id: string;
@@ -60,10 +62,11 @@ interface Bucket {
 }
 const CELL = 48;
 /** Distance culling per preset; big silhouettes (tanks, containers) stay longer. */
-const RANGE = { LOW: 55, MEDIUM: 100, HIGH: 140 } as const;
-/** Procedural props swap to their reduced model (no detail parts, six-sided
- * round stock) beyond this distance. */
-const LOD_RANGE = { LOW: 22, MEDIUM: 40, HIGH: 60 } as const;
+const RANGE = { LOW: 85, MEDIUM: 130, HIGH: 170 } as const;
+const LARGE = 1.8;
+/** Procedural props cross over to their reduced model (no detail parts, six-sided
+ * round stock) around this distance. */
+const LOD_RANGE = { LOW: 50, MEDIUM: 70, HIGH: 90 } as const;
 const triangles = (g: T.BufferGeometry) =>
   (g.index ? g.index.count : g.attributes.position!.count) / 3;
 const count = (m: T.Mesh) => (m instanceof T.InstancedMesh ? m.count : 1);
@@ -403,12 +406,12 @@ export class PropLayer {
         );
       }
     }
-    let sphere: T.Sphere | null = null;
+    let extent: T.Box3 | null = null;
     for (const group of merged.values()) {
       const geometry = group.buffer.build();
       // A cell's reduced model follows its full one and switches at its distance.
-      if (group.lod) geometry.boundingSphere = sphere;
-      else sphere = geometry.boundingSphere;
+      if (group.lod) geometry.boundingBox = extent;
+      else extent = geometry.boundingBox;
       this.geometries.push(geometry);
       this.place(
         new T.Mesh(geometry, this.shared!.opaque),
@@ -429,23 +432,42 @@ export class PropLayer {
     large: boolean,
     lod?: number,
   ) {
-    mesh.userData = { zone, prop, sources, large, lod };
+    const box =
+      mesh instanceof T.InstancedMesh
+        ? (mesh.computeBoundingBox(), mesh.boundingBox)
+        : mesh.geometry.boundingBox;
+    mesh.userData = { zone, prop, sources, large, lod, box };
     this.root.add(mesh);
+    freeze(mesh);
     this.meshes.push(mesh);
   }
-  cull(camera: T.Camera, preset: keyof typeof RANGE) {
-    const range = RANGE[preset];
+  cull(eye: T.Vector3, preset: keyof typeof RANGE, occluders?: Occluders) {
+    const range = RANGE[preset],
+      swap = LOD_RANGE[preset],
+      shared = this.shared;
+    shared?.setBand('full', 0, swap);
+    shared?.setBand('reduced', swap, range);
+    shared?.setBand('large', swap, range * LARGE);
     for (const mesh of this.meshes) {
-      const s =
-        mesh instanceof T.InstancedMesh
-          ? mesh.boundingSphere
-          : mesh.geometry.boundingSphere;
-      if (!s) continue;
-      const distance = camera.position.distanceTo(s.center) - s.radius,
-        { lod, large } = mesh.userData as { lod?: number; large: boolean };
+      const { lod, large, box } = mesh.userData as {
+          lod?: number;
+          large: boolean;
+          box: T.Box3;
+        },
+        distance = box.distanceToPoint(eye),
+        end = lod === 0 ? swap : range * (large ? LARGE : 1),
+        // The two detail levels trade places pixel by pixel; imported models
+        // have no such band, so a margin keeps them from flickering.
+        far = lod === undefined ? 0 : farthest(box, eye);
       mesh.visible =
-        distance < range * (large ? 1.8 : 1) &&
-        (lod === undefined || lod === Number(distance > LOD_RANGE[preset]));
+        distance < end * (lod === undefined && mesh.visible ? 1.06 : 1) &&
+        (lod !== 1 || far > swap * FADE_START) &&
+        !occluders?.hides(box);
+      if (lod === undefined || !mesh.visible) continue;
+      mesh.material =
+        far > end * FADE_START || (lod === 1 && distance < swap)
+          ? shared!.faded[lod ? (large ? 'large' : 'reduced') : 'full']
+          : shared!.opaque;
     }
   }
   /** Per-zone dressing statistics for reports and budget checks. */

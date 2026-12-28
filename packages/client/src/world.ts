@@ -32,13 +32,38 @@ import { streetDetails } from './street-details';
 import type { InputReader } from './input';
 import { AutoQuality } from './auto-quality';
 import { PropLayer } from './prop-layer';
-import { ArchLayer } from './arch-layer';
+import { ArchLayer, TIER_RANGE } from './arch-layer';
 import { ArchMaterial } from './arch-material';
 import { landmarkView } from '../../shared/src/arch/landmark-view';
 const QUALITY = { LOW: 0, MEDIUM: 1, HIGH: 2 } as const;
+/** Metres each architecture tier reaches in the puddle mirror. */
+const MIRROR_RANGE = [170, 45, 0] as const;
 /** Small dressing: drawn by the player's camera, skipped by the mirror. */
 const DETAIL_LAYER = 1;
 /** Haze radiance from an authored district tint: its hue, a daylight level. */
+/** Makes everything outside `except` drawable, with at least one instance or
+ * point each; returns what puts it back. */
+function showHidden(scene: T.Scene, except: T.Object3D) {
+  const undo: (() => void)[] = [];
+  for (const top of scene.children)
+    if (top !== except)
+      top.traverse((o) => {
+        const { visible, frustumCulled } = o;
+        undo.push(() => Object.assign(o, { visible, frustumCulled }));
+        o.visible = true;
+        o.frustumCulled = false;
+        if (o instanceof T.InstancedMesh && !o.count) {
+          o.count = 1;
+          undo.push(() => (o.count = 0));
+        }
+        const g = (o as T.Mesh).geometry as T.BufferGeometry | undefined;
+        if (g && !g.drawRange.count) {
+          g.setDrawRange(g.drawRange.start, 1);
+          undo.push(() => g.setDrawRange(g.drawRange.start, 0));
+        }
+      });
+  return () => undo.forEach((f) => f());
+}
 function hazeColor(hex: string) {
   const c = new T.Color(hex),
     l = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
@@ -104,6 +129,8 @@ export class WorldView {
   /** Merged architecture of the shared layout levels. */
   arch?: ArchLayer;
   private warmed = false;
+  /** Renders the puddles' mirror image. */
+  private mirror: (camera: T.PerspectiveCamera) => void;
   private propInstances = new Map<
     string,
     { mesh: T.InstancedMesh; index: number }[]
@@ -169,6 +196,11 @@ export class WorldView {
       clipBias: 0.003,
       multisample: 0,
     });
+    // Packed like the main image; the mirror never needs alpha.
+    Object.assign(this.reflection.getRenderTarget().texture, {
+      format: T.RGBFormat,
+      type: T.UnsignedInt101111Type,
+    });
     const reflective = this.reflection.material as T.ShaderMaterial;
     reflective.transparent = true;
     reflective.depthWrite = false;
@@ -218,13 +250,34 @@ export class WorldView {
     this.reflection.position.y = 0.012;
     this.reflection.renderOrder = 1;
     // The mirror image is blurred by ripples: shade it with the LOW branches.
-    const mirror = this.reflection.onBeforeRender;
-    this.reflection.onBeforeRender = (...args) => {
+    const draw = this.reflection.onBeforeRender,
+      below = new T.Vector3();
+    // Drawn ahead of the main image: nested inside it, three.js gives the mirror
+    // its own light state and rebuilds every material's program key twice a frame.
+    this.mirror = (camera) => {
       const quality = lighting.uQuality.value;
       lighting.uQuality.value = 0;
-      mirror.apply(this.reflection, args);
+      camera.updateMatrixWorld();
+      this.reflection.updateMatrixWorld();
+      if (this.arch && this.warmed) {
+        // What the mirror sees from below the street, without the small parts
+        // its ripples hide.
+        below.copy(camera.position).setY(-camera.position.y);
+        this.arch.cull(below, MIRROR_RANGE, 0);
+        this.props.cull(below, 'LOW', this.arch.occluders);
+      }
+      draw.call(
+        this.reflection,
+        renderer,
+        scene,
+        camera,
+        waterGeo,
+        reflective,
+        this.root,
+      );
       lighting.uQuality.value = quality;
     };
+    this.reflection.onBeforeRender = () => {};
     this.root.add(this.reflection);
     this.reflection.visible = false;
     this.root.add(this.spawnGroup);
@@ -1030,13 +1083,6 @@ export class WorldView {
       if (zone?.fogTint) this.fogTarget.copy(hazeColor(zone.fogTint));
       lighting.uFogColor.value.lerp(this.fogTarget, 1 - Math.exp(-dt / 0.9));
     }
-    // The loading warm-up frame draws every prop, so each one's post-pass
-    // program compiles behind the loading screen instead of on first sight.
-    if (this.level.layoutVersion && this.warmed) {
-      this.props.cull(camera, this.preset);
-      this.arch!.cull(camera, this.preset);
-    }
-    this.warmed = true;
     this.arch?.material.setDetail(this.preset !== 'LOW');
     this.arch?.material.setWet(this.puddles);
     for (const mesh of this.details)
@@ -1074,6 +1120,15 @@ export class WorldView {
     this.lamps.update(now, dt, camera, this.post.target.height);
     this.renderer.info.reset();
     this.gpu.begin();
+    if (this.reflection.visible) this.mirror(camera);
+    // The loading warm-up frame draws every prop and hidden effect, so each
+    // one's program compiles behind the loading screen, not on first sight.
+    const hide = this.warmed ? undefined : showHidden(this.scene, this.root);
+    if (this.level.layoutVersion && this.warmed) {
+      this.arch!.cull(camera.position, TIER_RANGE[this.preset]);
+      this.props.cull(camera.position, this.preset, this.arch!.occluders);
+    }
+    this.warmed = true;
     this.post.render(
       this.renderer,
       this.scene,
@@ -1081,6 +1136,7 @@ export class WorldView {
       dt,
       this.level.interiors.some((b) => inside(camera.position, b)),
     );
+    hide?.();
     this.gpu.end();
     this.gpuMs = this.gpu.ms;
     this.drawCalls = this.renderer.info.render.calls;
@@ -1128,8 +1184,10 @@ export class WorldView {
     }
     if (now - this.lastStat > 500) {
       this.lastStat = now;
-      const readout = document.querySelector('#world-stats');
-      if (readout) readout.textContent = JSON.stringify(this.stats(), null, 2);
+      const readout = document.querySelector<HTMLElement>('#world-stats');
+      // Gathering these takes several milliseconds: only for an open panel.
+      if (readout?.offsetParent)
+        readout.textContent = JSON.stringify(this.stats(), null, 2);
     }
   }
   changePreset(preset: Preset) {

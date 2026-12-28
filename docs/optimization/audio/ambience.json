@@ -1,0 +1,395 @@
+{
+  "note": "Measured from offline renders at the default volumes. Not a listening test.",
+  "districts": {
+    "entrance": {
+      "lufs": -37.2,
+      "rmsDb": -42.3,
+      "truePeakDb": -23.3,
+      "clipped": 0,
+      "shortTermRange": [-38.9, -35.6],
+      "bandsDb": {
+        "sub": -13.7,
+        "low": -13.6,
+        "lowMid": -8.4,
+        "mid": -6.1,
+        "presence": -4,
+        "high": -9.1
+      },
+      "repetition": {
+        "correlation": 0.398,
+        "lag": 18.74
+      },
+      "districtAloneLufs": -40,
+      "indoor": {
+        "lufs": -43.7,
+        "withoutWallsLufs": -36.8,
+        "bandsDb": {
+          "sub": -9.6,
+          "low": -8.4,
+          "lowMid": -2.9,
+          "mid": -6.9,
+          "presence": -17.9,
+          "high": -35.8
+        }
+      },
+      "nodes": {
+        "first": 183,
+        "most": 225,
+        "last": 183
+      }
+    },
+    "tenements": {
+      "lufs": -37.8,
+      "rmsDb": -42.6,
+      "truePeakDb": -25,
+      "clipped": 0,
+      "shortTermRange": [-39.3, -36.4],
+      "bandsDb": {
+        "sub": -20.7,
+        "low": -11.4,
+        "lowMid": -6.5,
+        "mid": -5.2,
+        "presence": -4.8,
+        "high": -12.5
+      },
+      "repetition": {
+        "correlation": 0.399,
+        "lag": 28.65
+      },
+      "districtAloneLufs": -41.5,
+      "indoor": {
+        "lufs": -43.2,
+        "withoutWallsLufs": -37.9,
+        "bandsDb": {
+          "sub": -15.9,
+          "low": -7.3,
+          "lowMid": -2.7,
+          "mid": -6.4,
+          "presence": -20.7,
+          "high": -39.7
+        }
+      },
+      "nodes": {
+        "first": 183,
+        "most": 241,
+        "last": 241
+      }
+    },
+    "rail": {
+      "lufs": -37,
+      "rmsDb": -42.4,
+      "truePeakDb": -27.8,
+      "clipped": 0,
+      "shortTermRange": [-38.6, -35.4],
+      "bandsDb": {
+        "sub": -20.3,
+        "low": -11.6,
+        "lowMid": -10.1,
+        "mid": -6.5,
+        "presence": -3.4,
+        "high": -8.6
+      },
+      "repetition": {
+        "correlation": 0.358,
+        "lag": 19.68
+      },
+      "districtAloneLufs": -40.1,
+      "indoor": {
+        "lufs": -45.7,
+        "withoutWallsLufs": -37.2,
+        "bandsDb": {
+          "sub": -13.5,
+          "low": -5.5,
+          "lowMid": -3.4,
+          "mid": -7.6,
+          "presence": -15.7,
+          "high": -33.8
+        }
+      },
+      "nodes": {
+        "first": 183,
+        "most": 233,
+        "last": 215
+      }
+    },
+    "pumps": {
+      "lufs": -36.5,
+      "rmsDb": -40.7,
+      "truePeakDb": -22.6,
+      "clipped": 0,
+      "shortTermRange": [-37.3, -35.1],
+      "bandsDb": {
+        "sub": -8.3,
+        "low": -7.6,
+        "lowMid": -8.8,
+        "mid": -6.7,
+        "presence": -5.5,
+        "high": -13.4
+      },
+      "repetition": {
+        "correlation": 0.329,
+        "lag": 18.8
+      },
+      "districtAloneLufs": -40.6,
+      "indoor": {
+        "lufs": -40.9,
+        "withoutWallsLufs": -37.3,
+        "bandsDb": {
+          "sub": -6.2,
+          "low": -4.2,
+          "lowMid": -5.9,
+          "mid": -9.3,
+          "presence": -25.7,
+          "high": -42.5
+        }
+      },
+      "nodes": {
+        "first": 183,
+        "most": 186,
+        "last": 183
+      }
+    },
+    "slag": {
+      "lufs": -38.7,
+      "rmsDb": -42.6,
+      "truePeakDb": -22,
+      "clipped": 0,
+      "shortTermRange": [-39.5, -37.4],
+      "bandsDb": {
+        "sub": -11,
+        "low": -6,
+        "lowMid": -6.5,
+        "mid": -7.3,
+        "presence": -6.2,
+        "high": -18.2
+      },
+      "repetition": {
+        "correlation": 0.383,
+        "lag": 17.84
+      },
+      "districtAloneLufs": -44.7,
+      "indoor": {
+        "lufs": -42.6,
+        "withoutWallsLufs": -38.7,
+        "bandsDb": {
+          "sub": -9.1,
+          "low": -3.7,
+          "lowMid": -3.9,
+          "mid": -14.6,
+          "presence": -30.3,
+          "high": -44.6
+        }
+      },
+      "nodes": {
+        "first": 183,
+        "most": 207,
+        "last": 183
+      }
+    },
+    "hall": {
+      "lufs": -38.6,
+      "rmsDb": -42.8,
+      "truePeakDb": -23.6,
+      "clipped": 0,
+      "shortTermRange": [-39.4, -37.8],
+      "bandsDb": {
+        "sub": -16.6,
+        "low": -5.3,
+        "lowMid": -9.1,
+        "mid": -6.1,
+        "presence": -5.5,
+        "high": -15.6
+      },
+      "repetition": {
+        "correlation": 0.297,
+        "lag": 17.84
+      },
+      "districtAloneLufs": -44,
+      "indoor": {
+        "lufs": -43.5,
+        "withoutWallsLufs": -38.7,
+        "bandsDb": {
+          "sub": -12.7,
+          "low": -2.8,
+          "lowMid": -5.6,
+          "mid": -9,
+          "presence": -25.1,
+          "high": -42.3
+        }
+      },
+      "nodes": {
+        "first": 183,
+        "most": 186,
+        "last": 183
+      }
+    },
+    "core": {
+      "lufs": -38.2,
+      "rmsDb": -41.4,
+      "truePeakDb": -27.1,
+      "clipped": 0,
+      "shortTermRange": [-38.6, -37.6],
+      "bandsDb": {
+        "sub": -21.1,
+        "low": -2.6,
+        "lowMid": -10.1,
+        "mid": -8.5,
+        "presence": -7.4,
+        "high": -19.1
+      },
+      "repetition": {
+        "correlation": 0.366,
+        "lag": 17.84
+      },
+      "districtAloneLufs": -42.8,
+      "indoor": {
+        "lufs": -41.4,
+        "withoutWallsLufs": -38.2,
+        "bandsDb": {
+          "sub": -19.1,
+          "low": -1.2,
+          "lowMid": -7.2,
+          "mid": -14.7,
+          "presence": -31.3,
+          "high": -45.6
+        }
+      },
+      "nodes": {
+        "first": 183,
+        "most": 204,
+        "last": 183
+      }
+    }
+  },
+  "transitions": {
+    "entrance>tenements": {
+      "maxStepDb": 0.6,
+      "rangeDb": 2.6,
+      "steady": {
+        "maxStepDb": 0.9,
+        "rangeDb": 1.7
+      },
+      "click": 4.8
+    },
+    "tenements>rail": {
+      "maxStepDb": 0.5,
+      "rangeDb": 2.7,
+      "steady": {
+        "maxStepDb": 0.4,
+        "rangeDb": 0.6
+      },
+      "click": 5
+    },
+    "rail>pumps": {
+      "maxStepDb": 0.2,
+      "rangeDb": 2.7,
+      "steady": {
+        "maxStepDb": 0.1,
+        "rangeDb": 2.1
+      },
+      "click": 5
+    },
+    "pumps>slag": {
+      "maxStepDb": 0.9,
+      "rangeDb": 1.9,
+      "steady": {
+        "maxStepDb": 2.2,
+        "rangeDb": 4.7
+      },
+      "click": 5.8
+    },
+    "slag>hall": {
+      "maxStepDb": 0.5,
+      "rangeDb": 2.4,
+      "steady": {
+        "maxStepDb": 3.4,
+        "rangeDb": 5.2
+      },
+      "click": 4.9
+    },
+    "hall>core": {
+      "maxStepDb": 0.3,
+      "rangeDb": 1.4,
+      "steady": {
+        "maxStepDb": 0.8,
+        "rangeDb": 1.2
+      },
+      "click": 4.6
+    },
+    "core>entrance": {
+      "maxStepDb": 0.3,
+      "rangeDb": 3.2,
+      "steady": {
+        "maxStepDb": 0.3,
+        "rangeDb": 0.9
+      },
+      "click": 4.6
+    },
+    "doorway": {
+      "maxStepDb": 1,
+      "rangeDb": 9.8,
+      "steady": {
+        "maxStepDb": 0.9,
+        "rangeDb": 1.7
+      },
+      "click": 10
+    }
+  },
+  "spatial": {
+    "rmsByDistance": {
+      "4": -60.8,
+      "16": -60.8,
+      "32": -68.1,
+      "64": -74.6,
+      "128": -80.9,
+      "256": -87.1
+    },
+    "rightMinusLeftDb": {
+      "sourceOnRight": 2.4,
+      "sourceOnLeft": -2.4,
+      "ahead": 0,
+      "turnedLeftSourceAhead": 0,
+      "turnedRightSourceLeft": -2.4
+    }
+  },
+  "growth": {
+    "idle": {
+      "nodes": 5,
+      "sources": 0
+    },
+    "replays": [
+      {
+        "nodes": 189,
+        "sources": 70,
+        "after": 5,
+        "releasedWithin": 0.22
+      },
+      {
+        "nodes": 189,
+        "sources": 70,
+        "after": 5,
+        "releasedWithin": 0.21
+      },
+      {
+        "nodes": 189,
+        "sources": 70,
+        "after": 5,
+        "releasedWithin": 0.21
+      },
+      {
+        "nodes": 189,
+        "sources": 70,
+        "after": 5,
+        "releasedWithin": 0.23
+      },
+      {
+        "nodes": 189,
+        "sources": 70,
+        "after": 5,
+        "releasedWithin": 0.22
+      }
+    ],
+    "sourcesLeft": 0,
+    "nodesCreatedPerReplay": 184
+  }
+}

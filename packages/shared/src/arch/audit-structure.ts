@@ -1,5 +1,5 @@
 import type { Level } from '../level';
-import { free } from '../foundry-space';
+import { free, nearRoute } from '../foundry-space';
 import { terminal } from './networks';
 type Solid = NonNullable<Level['solids']>[number];
 const top = (s: Solid) => s.position.y + s.size.y / 2,
@@ -209,6 +209,23 @@ export interface Sightline {
   length: number;
   from: [number, number];
   to: [number, number];
+}
+/** Whether a view looks down a street: at least 60% of it runs inside reserved
+ * lanes, where nothing may stand. Other long views are gaps to close. */
+export function alongStreet(level: Level, { length, from, to }: Sightline) {
+  // Dressing keeps the same metre clear beside every lane.
+  const MARGIN = 1,
+    steps = Math.ceil(length);
+  let inside = 0;
+  for (let i = 0; i < steps; i++) {
+    const x = from[0] + ((to[0] - from[0]) * i) / steps,
+      z = from[1] + ((to[1] - from[1]) * i) / steps;
+    if (
+      level.routes!.some((r) => nearRoute(r.points, x, z, r.width / 2 + MARGIN))
+    )
+      inside++;
+  }
+  return inside / steps >= 0.6;
 }
 /** Longest unbroken views at eye height over walkable ground, per district.
  * A view that leaves the district through a gate is cut at the gate. */

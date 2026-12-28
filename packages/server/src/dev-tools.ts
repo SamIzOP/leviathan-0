@@ -368,7 +368,7 @@ export function devTick(game: Game, room: Room) {
     p.received = input.seq;
   });
 }
-const botTargets = new Map<string, string | undefined>();
+const botTargets = new WeakMap<Player, string | undefined>();
 /** Firefight test load: bots fire in bursts at the nearest robot/dummy in sight,
  * else straight ahead, each with its own weapon tier. A dev harness, not robot AI. */
 function aimBot(
@@ -394,9 +394,9 @@ function aimBot(
         bestD = d;
       }
     }
-    botTargets.set(p.id, best?.id);
+    botTargets.set(p, best?.id);
   }
-  const target = room.robots.find((r) => r.id === botTargets.get(p.id));
+  const target = room.robots.find((r) => r.id === botTargets.get(p));
   if (target && !((target.status ?? 0) & STATUS.dead)) {
     const dx = target.position.x - eye.x,
       dy = target.position.y + 1.1 - eye.y,

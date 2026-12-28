@@ -3,7 +3,8 @@ import { readFile, stat } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { WebSocketServer, WebSocket } from 'ws';
-import { CONFIG, decodeClient, encode } from '@leviathan/shared';
+import { CONFIG, dropVisuals, encode } from '@leviathan/shared';
+import { decodeMessage } from './decode';
 import { Game } from './game';
 import type { Peer } from './game';
 function envNumber(key: string, fallback: number, min = 1, max = 3600000) {
@@ -12,6 +13,7 @@ function envNumber(key: string, fallback: number, min = 1, max = 3600000) {
     throw new Error(`Invalid ${key}`);
   return n;
 }
+dropVisuals();
 const game = new Game({
   tickRate: envNumber('TICK_RATE', 60, 10, 120),
   snapshotRate: envNumber('SNAPSHOT_RATE', 30, 1, 60),
@@ -107,13 +109,13 @@ wss.on('connection', (ws, req) => {
   }
   const peer: Peer = {
     id: randomBytes(8).toString('hex'),
-    send: (m) => {
+    send: (m, wire) => {
       if (ws.readyState === WebSocket.OPEN) {
         if (ws.bufferedAmount > 1024 * 1024) {
           ws.terminate();
           return;
         }
-        ws.send(encode(m));
+        ws.send(wire ?? encode(m));
       }
     },
     close: () => ws.close(4001, 'Session replaced'),
@@ -145,7 +147,7 @@ wss.on('connection', (ws, req) => {
       ws.close(1008, 'Rate limit');
       return;
     }
-    const m = decodeClient(data.toString());
+    const m = decodeMessage(data.toString());
     if (!m) {
       if (++c.strikes >= 3) ws.close(1008, 'Malformed messages');
       return;

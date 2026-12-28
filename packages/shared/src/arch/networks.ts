@@ -93,10 +93,23 @@ export function terminal(level: Level, id: string): Rect {
 export function buildNetworks(k: LevelKit) {
   const { level } = k;
   level.networks = [];
-  const fields = new Map<ServiceName, Float64Array>();
+  const fields = new Map<ServiceName, Float64Array>(),
+    streets = Array.from({ length: COLS * ROWS }, (_, i) =>
+      inStreet(level, worldX(i % COLS), worldZ(Math.floor(i / COLS)), 6),
+    ),
+    drawn: Drawn[] = [];
+  let seen = 0;
   for (const [service, from, to] of LINES) {
     let field = fields.get(service);
-    if (!field) fields.set(service, (field = costs(level, SERVICES[service])));
+    if (!field) {
+      // Lines laid so far are in the way of this service too.
+      for (; seen < level.skins!.length; seen++) {
+        const piece = outline(level.skins![seen]!);
+        if (piece) drawn.push(piece);
+      }
+      field = costs(level, SERVICES[service], streets, drawn);
+      fields.set(service, field);
+    }
     const a = terminal(level, from),
       b = terminal(level, to),
       cells = route(field, a, b);
@@ -106,8 +119,48 @@ export function buildNetworks(k: LevelKit) {
     lay(k, service, from, to, straighten(cells, a, b));
   }
 }
+/** Within `clear` metres of the critical path, or on any other route. */
+const inStreet = (level: Level, x: number, z: number, clear: number) =>
+  nearRoute(level.criticalPath ?? [], x, z, clear) ||
+  level.routes!.some((r) => nearRoute(r.points, x, z, r.width / 2 + 0.7));
+const around = (p: { x: number; z: number }, x: number, z: number): Rect => ({
+  x0: p.x - x / 2,
+  x1: p.x + x / 2,
+  z0: p.z - z / 2,
+  z1: p.z + z / 2,
+});
+interface Drawn {
+  lo: number;
+  hi: number;
+  flat: boolean;
+  rect: Rect;
+}
+/** Ground outline and height of a drawn piece, if a line has to respect it:
+ * the lowest runs 4.4 m up. */
+function outline(skin: Skin): Drawn | undefined {
+  const { position: p, size: s, rotation, turn, finish } = skin,
+    reach = Math.max(s.x, s.y, s.z),
+    half = (rotation?.x ? reach : s.y) / 2;
+  if (reach > 40 || p.y + half < 4) return;
+  return {
+    lo: p.y - half,
+    hi: p.y + half,
+    flat: finish === 'text' || finish === 'window',
+    rect:
+      rotation?.x || rotation?.y
+        ? around(p, reach * 0.7, reach * 0.7)
+        : turn % 2
+          ? around(p, s.z, s.x)
+          : around(p, s.x, s.z),
+  };
+}
 /** Cost of crossing each grid cell at one service's height. */
-function costs(level: Level, service: Service): Float64Array {
+function costs(
+  level: Level,
+  service: Service,
+  streets: boolean[],
+  drawn: Drawn[],
+): Float64Array {
   const field = new Float64Array(COLS * ROWS).fill(1),
     ground = service.shape === 'rail',
     lo = ground ? 0.12 : service.y - 0.6,
@@ -120,13 +173,7 @@ function costs(level: Level, service: Service): Float64Array {
       for (let r = r0; r <= r1; r++)
         for (let c = c0; c <= c1; c++)
           field[r * COLS + c] = Math.max(field[r * COLS + c]!, cost);
-    },
-    around = (p: { x: number; z: number }, x: number, z: number): Rect => ({
-      x0: p.x - x / 2,
-      x1: p.x + x / 2,
-      z0: p.z - z / 2,
-      z1: p.z + z / 2,
-    });
+    };
   for (const { position: p, size: s } of level.solids!)
     if (p.y - s.y / 2 < hi && p.y + s.y / 2 > lo)
       mark(around(p, s.x, s.z), ground ? 400 : 26, 0.9);
@@ -134,39 +181,12 @@ function costs(level: Level, service: Service): Float64Array {
     else if (!ground && p.y + s.y / 2 > lo - 3 && p.y < hi && s.y < 1)
       mark(around(p, s.x, s.z), 60, 0.9);
   if (!ground)
-    for (const {
-      position: p,
-      size: s,
-      rotation = { x: 0, y: 0, z: 0 },
-      turn = 0,
-      finish,
-    } of level.skins!) {
-      const reach = Math.max(s.x, s.y, s.z);
-      if (reach > 40) continue;
-      const flat = finish === 'text' || finish === 'window',
-        tall = rotation.x ? reach : s.y;
-      if (p.y - tall / 2 < hi && p.y + tall / 2 > lo)
-        mark(
-          rotation.x || rotation.y
-            ? around(p, reach * 0.7, reach * 0.7)
-            : turn % 2
-              ? around(p, s.z, s.x)
-              : around(p, s.x, s.z),
-          flat ? 400 : 9,
-          flat ? 1.7 : 0.6,
-        );
-    }
+    for (const s of drawn)
+      if (s.lo < hi && s.hi > lo)
+        mark(s.rect, s.flat ? 400 : 9, s.flat ? 1.7 : 0.6);
   // Lines keep to the sides of streets, where their posts can stand.
   if (!ground)
-    for (let i = 0; i < field.length; i++) {
-      const x = worldX(i % COLS),
-        z = worldZ(Math.floor(i / COLS));
-      if (
-        nearRoute(level.criticalPath ?? [], x, z, 6) ||
-        level.routes!.some((r) => nearRoute(r.points, x, z, r.width / 2 + 0.7))
-      )
-        field[i]! += 4;
-    }
+    for (let i = 0; i < field.length; i++) if (streets[i]) field[i]! += 4;
   // Playable rooms are never crossed: services pass round them.
   for (const { bounds } of level.rooms!)
     mark(
@@ -196,43 +216,16 @@ const DIRS = [
   [-1, 0],
   [0, -1],
 ] as const;
-/** Least-cost path between two outlines, with a price on every bend. Ties are
- * broken by insertion order, so the same field always gives the same line. */
+/** Least-cost path between two outlines, with a price on every bend. Prices are
+ * whole numbers of at least 1, so states wait in one queue per total cost. Ties
+ * go in insertion order: the same field always gives the same line. */
 function route(field: Float64Array, a: Rect, b: Rect) {
   const best = new Float64Array(COLS * ROWS * 4).fill(Infinity),
     parent = new Int32Array(COLS * ROWS * 4).fill(-1),
-    heap: [number, number, number][] = [];
-  let order = 0;
-  const less = (i: number, j: number) =>
-      heap[i]![0] < heap[j]![0] ||
-      (heap[i]![0] === heap[j]![0] && heap[i]![1] < heap[j]![1]),
-    swap = (i: number, j: number) => {
-      [heap[i], heap[j]] = [heap[j]!, heap[i]!];
-    },
+    queues: number[][] = [],
     push = (cost: number, state: number) => {
-      heap.push([cost, order++, state]);
-      for (let i = heap.length - 1; i;) {
-        const up = (i - 1) >> 1;
-        if (!less(i, up)) break;
-        swap(i, up);
-        i = up;
-      }
-    },
-    pop = () => {
-      const top = heap[0]!,
-        last = heap.pop()!;
-      if (heap.length) {
-        heap[0] = last;
-        for (let i = 0; ;) {
-          let small = i;
-          for (const j of [i * 2 + 1, i * 2 + 2])
-            if (j < heap.length && less(j, small)) small = j;
-          if (small === i) break;
-          swap(i, small);
-          i = small;
-        }
-      }
-      return top;
+      while (queues.length <= cost) queues.push([]);
+      queues[cost]!.push(state);
     },
     // Cells of the two plants themselves are free: the line starts inside one.
     price = (c: number, r: number) =>
@@ -250,37 +243,37 @@ function route(field: Float64Array, a: Rect, b: Rect) {
           best[s] = price(c, r);
           push(best[s], s);
         }
-  while (heap.length) {
-    const [cost, , state] = pop();
-    if (cost > best[state]!) continue;
-    const cell = state >> 2,
-      c = cell % COLS,
-      r = (cell - c) / COLS;
-    if (inside(b, worldX(c), worldZ(r))) {
-      const cells: [number, number][] = [];
-      for (let s = state; s >= 0; s = parent[s]!) {
-        const at = s >> 2,
-          last = cells.at(-1),
-          next: [number, number] = [at % COLS, Math.floor(at / COLS)];
-        if (!last || last[0] !== next[0] || last[1] !== next[1])
-          cells.push(next);
+  for (let cost = 0; cost < queues.length; cost++)
+    for (const state of queues[cost]!) {
+      if (cost > best[state]!) continue;
+      const cell = state >> 2,
+        c = cell % COLS,
+        r = (cell - c) / COLS;
+      if (inside(b, worldX(c), worldZ(r))) {
+        const cells: [number, number][] = [];
+        for (let s = state; s >= 0; s = parent[s]!) {
+          const at = s >> 2,
+            last = cells.at(-1),
+            next: [number, number] = [at % COLS, Math.floor(at / COLS)];
+          if (!last || last[0] !== next[0] || last[1] !== next[1])
+            cells.push(next);
+        }
+        return cells.reverse();
       }
-      return cells.reverse();
+      for (let d = 0; d < 4; d++) {
+        const nc = c + DIRS[d]![0],
+          nr = r + DIRS[d]![1];
+        if (nc < 0 || nr < 0 || nc >= COLS || nr >= ROWS) continue;
+        const p = price(nc, nr);
+        if (p >= MAX_COST) continue;
+        const total = cost + p + (d === (state & 3) ? 0 : 5),
+          s = (nr * COLS + nc) * 4 + d;
+        if (total >= best[s]!) continue;
+        best[s] = total;
+        parent[s] = state;
+        push(total, s);
+      }
     }
-    for (const [d, [dc, dr]] of DIRS.entries()) {
-      const nc = c + dc,
-        nr = r + dr;
-      if (nc < 0 || nr < 0 || nc >= COLS || nr >= ROWS) continue;
-      const p = price(nc, nr);
-      if (p >= MAX_COST) continue;
-      const total = cost + p + (d === (state & 3) ? 0 : 5),
-        s = (nr * COLS + nc) * 4 + d;
-      if (total >= best[s]!) continue;
-      best[s] = total;
-      parent[s] = state;
-      push(total, s);
-    }
-  }
   return null;
 }
 /** Corner points only, cut back to where the line leaves each plant. */
@@ -335,11 +328,7 @@ function flatsNear(level: Level, x: number, z: number): Skin[] {
  * for a climber it carries on past the line as a mast. */
 function postHeight(level: Level, x: number, z: number, top: number): number {
   if (!onGround(level, x, z, 0.5)) return 0;
-  if (
-    nearRoute(level.criticalPath ?? [], x, z, 4.6) ||
-    level.routes!.some((r) => nearRoute(r.points, x, z, r.width / 2 + 0.7))
-  )
-    return 0;
+  if (inStreet(level, x, z, 4.6)) return 0;
   // Keep doorways of the playable rooms open.
   if (
     level.rooms!.some(
@@ -369,14 +358,14 @@ function postHeight(level: Level, x: number, z: number, top: number): number {
 }
 /** Signed distance to a wall face that can hold a bracket, or 0. */
 function wallBeside(
-  level: Level,
+  strip: NonNullable<Level['solids']>,
   x: number,
   z: number,
   y: number,
   alongX: boolean,
 ) {
   let best = 0;
-  for (const { position: p, size: s, prop } of level.solids!) {
+  for (const { position: p, size: s, prop } of strip) {
     if (prop || Math.min(s.x, s.z) < 0.5) continue;
     if (p.y - s.y / 2 > y - 1.5 || p.y + s.y / 2 < y + 0.2) continue;
     const [d, half, off, wide] = alongX
@@ -495,8 +484,14 @@ function lay(
         { tier: 1 },
       );
     if (shape === 'rail') continue;
-    // Sleeves where the line passes a wall.
-    const walls = level.solids!.filter(
+    // Only what stands within a bracket's reach of this stretch matters to it.
+    const strip = level.solids!.filter(
+        ({ position: p, size: s }) =>
+          Math.abs(p.x - (ax + bx) / 2) < (s.x + Math.abs(bx - ax)) / 2 + 5 &&
+          Math.abs(p.z - (az + bz) / 2) < (s.z + Math.abs(bz - az)) / 2 + 5,
+      ),
+      // Sleeves where the line passes a wall.
+      walls = strip.filter(
         ({ position: p, size: s }) =>
           p.y - s.y / 2 < y - 0.3 &&
           p.y + s.y / 2 > y + 0.3 &&
@@ -593,7 +588,7 @@ function lay(
             : feet[0] && feet[1]
               ? [-feet[0], feet[1]]
               : [],
-        wall = carriers.length ? 0 : wallBeside(level, x, z, y, alongX);
+        wall = carriers.length ? 0 : wallBeside(strip, x, z, y, alongX);
       if (!carriers.length && !wall) continue;
       for (const o of carriers) {
         const [px, pz] = side(o);

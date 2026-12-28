@@ -8,20 +8,22 @@ import {
   templateGeometry,
   type Paint,
 } from './arch-geometry';
-import { layerIndex, type ArchMaterial } from './arch-material';
+import { FADE_START, layerIndex, type ArchMaterial } from './arch-material';
 import { decalUv, windowTile } from './arch-atlas';
 import { TextAtlas, loadLettering } from './arch-lettering';
 import { grown, lift, openFaces, roundSides, solidTier } from './arch-detail';
 import { bakeSite } from './arch-site';
 import { ZONE_MATERIALS } from './world-materials';
 import { worldPalette } from './theme';
+import { Occluders } from './world-occlusion';
 type Tier = 0 | 1 | 2;
-const CELL = 60;
+/** Small enough that a wall or a street corner hides whole cells. */
+const CELL = 40;
 /** How far each detail tier is drawn. Tier 0 is massing and silhouettes. */
 export const TIER_RANGE = {
-  LOW: [300, 85, 32],
-  MEDIUM: [400, 125, 48],
-  HIGH: [400, 170, 70],
+  LOW: [400, 160, 70],
+  MEDIUM: [450, 170, 90],
+  HIGH: [450, 250, 110],
 } as const;
 export type LayerPreset = keyof typeof TIER_RANGE;
 /** What each district stands on. Dark and wet everywhere, never the same. */
@@ -65,6 +67,19 @@ const vary = (id: string) => {
     h = Math.imul(h ^ id.charCodeAt(i), 16777619);
   return 0.93 + ((h >>> 0) % 1000) / 7143;
 };
+/** For what never moves: three.js otherwise recomputes every mesh's matrices in
+ * each pass, about 1 ms per frame here. */
+export function freeze(mesh: T.Object3D) {
+  mesh.updateMatrixWorld(true);
+  mesh.matrixAutoUpdate = mesh.matrixWorldAutoUpdate = false;
+}
+/** Distance to the farthest corner of a box. */
+export const farthest = ({ min, max }: T.Box3, { x, y, z }: Vec3) =>
+  Math.hypot(
+    Math.max(max.x - x, x - min.x),
+    Math.max(max.y - y, y - min.y),
+    Math.max(max.z - z, z - min.z),
+  );
 const boxMatrix = (p: Vec3, s: Vec3) => [
   s.x,
   0,
@@ -96,6 +111,8 @@ export class ArchLayer {
   private overlays = new Map<string, MergeBuffer>();
   private atlas = new TextAtlas();
   private landmarkOwners: Set<string>;
+  /** Large opaque masses; whatever stands wholly behind one is not drawn. */
+  occluders = new Occluders([]);
   private seen: ReturnType<typeof openFaces>;
   private proxyMaterial = new T.MeshBasicMaterial({ visible: false });
   constructor(
@@ -109,7 +126,16 @@ export class ArchLayer {
   private bucket(p: Vec3, tier: Tier, owner?: string) {
     // Landmarks are never distance culled; they carry navigation.
     const far = tier === 0 && !!owner && this.landmarkOwners.has(owner),
-      key = `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)},${tier}${far ? 'L' : ''}`;
+      // Never across a district boundary: that is where the tall walls stand.
+      zone = this.level.zones.findIndex(
+        ({ bounds: b }) =>
+          b &&
+          p.x >= b.min.x &&
+          p.x < b.max.x &&
+          p.z >= b.min.z &&
+          p.z < b.max.z,
+      ),
+      key = `${zone},${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)},${tier}${far ? 'L' : ''}`;
     let b = this.buffers.get(key);
     if (!b)
       this.buffers.set(key, (b = { buffer: new MergeBuffer(), tier, far }));
@@ -191,6 +217,16 @@ export class ArchLayer {
     const site = bakeSite(level, this.material.size);
     this.material.setSite(site.texture, site.rect);
     if (await pause()) return;
+    this.occluders = new Occluders(
+      (level.solids ?? []).filter(
+        (s) =>
+          // Only opaque masses hide things; props may be turned.
+          s.shape === 'box' &&
+          s.surface !== 'glass' &&
+          !s.prop &&
+          !(s.owner && replaced.has(s.owner)),
+      ),
+    );
     for (const s of level.solids ?? []) {
       const list = proxies.get(s.shape);
       if (list) list.push(s);
@@ -267,6 +303,7 @@ export class ArchLayer {
       mesh.userData.solidIds = list.map((s) => s.id);
       this.proxies.push(mesh);
       this.root.add(mesh);
+      freeze(mesh);
     }
   }
   private skin(s: NonNullable<Level['skins']>[number], index: number) {
@@ -390,31 +427,54 @@ export class ArchLayer {
     tier: Tier,
     far: boolean,
   ) {
-    const mesh = new T.Mesh(buffer.build(), material);
-    mesh.matrixAutoUpdate = false;
-    mesh.userData = { tier, far };
+    const fades = tier > 0 && material === this.material.opaque,
+      // The loading pass compiles what it finds: start with the fading variant.
+      mesh = new T.Mesh(
+        buffer.build(),
+        fades ? this.material.faded.near : material,
+      );
+    mesh.userData = { tier, far, fades };
     if (material !== this.material.opaque) mesh.renderOrder = 1;
+    // Small parts first, so the walls behind them are not shaded for nothing.
+    else if (tier === 2) mesh.renderOrder = -0.5;
     this.root.add(mesh);
+    freeze(mesh);
     this.meshes.push(mesh);
     if (material === this.material.opaque && tier < 2) {
       const depth = new T.Mesh(mesh.geometry, this.depthMaterial);
-      depth.matrixAutoUpdate = false;
       depth.renderOrder = -1;
       this.root.add(depth);
+      freeze(depth);
       this.depth.push({ mesh: depth, of: mesh });
     }
   }
-  /** Distance cull per tier; three.js handles the frustum. */
-  cull(camera: T.Camera, preset: LayerPreset) {
-    const range = TIER_RANGE[preset];
+  /** Distance per tier, then the big walls; three.js handles the frustum. */
+  cull(
+    eye: T.Vector3,
+    range: readonly [number, number, number],
+    floor?: number,
+  ) {
+    this.occluders.look(eye, floor);
+    this.material.setBand('middle', 0, range[1]);
+    this.material.setBand('near', 0, range[2]);
     for (const mesh of this.meshes) {
-      const s = mesh.geometry.boundingSphere!;
+      const box = mesh.geometry.boundingBox!,
+        { far, tier, fades } = mesh.userData as {
+          far: boolean;
+          tier: Tier;
+          fades: boolean;
+        };
       mesh.visible =
-        mesh.userData.far ||
-        camera.position.distanceTo(s.center) - s.radius <
-          range[mesh.userData.tier as Tier];
+        (far || box.distanceToPoint(eye) < range[tier]) &&
+        !this.occluders.hides(box);
+      if (fades && mesh.visible)
+        mesh.material =
+          farthest(box, eye) > range[tier] * FADE_START
+            ? this.material.faded[tier === 1 ? 'middle' : 'near']
+            : this.material.opaque;
     }
-    for (const { mesh, of } of this.depth) mesh.visible = of.visible;
+    for (const { mesh, of } of this.depth)
+      mesh.visible = of.visible && of.material === this.material.opaque;
   }
   stats() {
     const tiers = [0, 0, 0];

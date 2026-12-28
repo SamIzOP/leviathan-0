@@ -93,9 +93,15 @@ try {
         return Reflect.get(window, 'leviathan').world.loadedAt as number;
       });
       await page.waitForFunction(
+        () => Reflect.get(window, 'leviathan').room.phase !== 'PLAYING',
+      );
+      // A replay keeps the level it has.
+      await page.waitForFunction(
         (t) => {
-          const w = Reflect.get(window, 'leviathan')?.world;
-          return w?.ready && w.loadedAt !== t;
+          const { room, world } = Reflect.get(window, 'leviathan');
+          return (
+            room.phase === 'PLAYING' && world?.ready && world.loadedAt === t
+          );
         },
         loadedAt,
         { timeout: 60000 },

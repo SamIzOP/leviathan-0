@@ -55,6 +55,8 @@ export function renderInterface(c: UIContext) {
   const enteredCode = c.app.querySelector<HTMLInputElement>('#code')?.value;
   const open =
     c.app.querySelector('details.settings')?.hasAttribute('open') ?? false;
+  const controlsOpen =
+    c.app.querySelector('details.controls-fold')?.hasAttribute('open') ?? false;
   c.app.replaceChildren();
   document.body.dataset.phase = c.room?.phase ?? 'ENTRY';
   const btn = (
@@ -480,7 +482,11 @@ export function renderInterface(c: UIContext) {
           'dev-tag',
         ),
       );
-    p.append(actions, legend(), settings());
+    // Folded away: a full roster and the open list do not fit one screen.
+    const controls = el('details', '', 'controls-fold');
+    controls.open = controlsOpen;
+    controls.append(el('summary', 'CONTROLS'), legend());
+    p.append(actions, controls, settings());
   } else if (c.room.phase === 'COUNTDOWN') {
     p.append(
       el('h2', 'DEPLOYMENT IMMINENT'),

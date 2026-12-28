@@ -27,6 +27,8 @@ export class Renderer {
   snapshots: Snapshot[] = [];
   offset = 0;
   world?: WorldView;
+  /** The finished world of the last match, hidden: a replay shows it again. */
+  private parked?: WorldView;
   feel = new CameraFeel();
   /** Server tick of the interpolated remote view (sent with inputs for lag
    * compensation) and the alpha between the bracketing snapshots. */
@@ -45,17 +47,34 @@ export class Renderer {
       return;
     ++this.loadVersion;
     const version = this.loadVersion;
-    this.world?.dispose();
+    if (this.world?.ready) {
+      this.parked?.dispose();
+      this.parked = this.world;
+      this.parked.root.visible = false;
+    } else this.world?.dispose();
     this.world = undefined;
     if (!id) {
       this.loading.hidden = true;
       return;
     }
-    this.loading.className = 'world-loading slab';
+    const parked = this.parked;
+    this.parked = undefined;
+    if (parked?.level.id === id && parked.level.seed === seed) {
+      this.world = parked;
+      parked.root.visible = true;
+      // The window or the preset may have changed in the lobby.
+      if (graphics.quality !== 'AUTO') parked.changePreset(graphics.quality);
+      parked.resize();
+      this.loading.hidden = true;
+      return;
+    }
+    parked?.dispose();
+    this.loading.className = 'world-loading';
     this.loading.innerHTML =
       '<div class="eyebrow">KAINOS // ENVIRONMENT UPLINK</div><h2></h2><p>PREPARING DISTRICT</p><progress max="1" value="0.05"></progress>';
     this.loading.querySelector('h2')!.textContent =
       id === 'movement-lab' ? 'MOVEMENT LAB' : 'FOUNDRY ROW';
+    const bar = this.loading.querySelector('progress')!;
     this.loading.hidden = false;
     if (!this.loading.isConnected) document.body.append(this.loading);
     setTimeout(() => {
@@ -64,12 +83,12 @@ export class Renderer {
       this.world = world;
       void world
         .prepare((v) => {
-          if (version === this.loadVersion)
-            this.loading.querySelector('progress')!.value = v;
+          if (version === this.loadVersion) bar.value = v * 0.85;
         })
         .then(async () => {
           if (version !== this.loadVersion) return;
           world.ready = false;
+          bar.value = 0.9;
           // Compile the variants the HDR target needs, not the canvas ones.
           this.renderer.setRenderTarget(world.post.target);
           const compiled = this.renderer.compileAsync(this.scene, this.camera);

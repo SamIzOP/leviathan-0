@@ -332,8 +332,15 @@ if (SLOTS.length > 32) throw new Error('Paint slots are packed into 5 bits');
 const INDEX = new Map(SLOTS.map((l, i) => [l.key, i]));
 export const layerIndex = (key: string) =>
   INDEX.get(key) ?? INDEX.get('plain')!;
+/** Share of a range at which its fade begins. */
+export const FADE_START = 0.85;
+const FADE_BANDS = ['middle', 'near', 'full', 'reduced', 'large'] as const;
+/** Architecture tiers 1 and 2, full and reduced props, and large reduced ones. */
+export type FadeBand = (typeof FADE_BANDS)[number];
 export class ArchMaterial {
   opaque: T.MeshStandardMaterial;
+  /** The same surface for cells inside a fade band: see FADE in arch-shader.ts. */
+  faded: Record<FadeBand, T.MeshStandardMaterial>;
   decal: T.MeshStandardMaterial;
   text: T.MeshStandardMaterial;
   array: T.DataArrayTexture;
@@ -343,6 +350,9 @@ export class ArchMaterial {
   private data: Uint8Array<ArrayBuffer>;
   private uniforms: Record<string, T.IUniform>;
   private owned: T.Texture[] = [];
+  private bands = Object.fromEntries(
+    FADE_BANDS.map((band) => [band, { value: new T.Vector4() }]),
+  ) as Record<FadeBand, { value: T.Vector4 }>;
   constructor(
     readonly size: number,
     readonly seed: number,
@@ -409,6 +419,13 @@ export class ArchMaterial {
     };
     this.opaque = new T.MeshStandardMaterial({ roughness: 1, metalness: 1 });
     this.patch(this.opaque, OPAQUE);
+    this.faded = Object.fromEntries(
+      FADE_BANDS.map((band) => {
+        const m = new T.MeshStandardMaterial({ roughness: 1, metalness: 1 });
+        this.patch(m, OPAQUE, 0, this.bands[band]);
+        return [band, m];
+      }),
+    ) as Record<FadeBand, T.MeshStandardMaterial>;
     const overlay = {
       transparent: true,
       depthWrite: false,
@@ -436,6 +453,15 @@ export class ArchMaterial {
   /** Extra noise reads are skipped on LOW; no recompile when presets change. */
   setDetail(on: boolean) {
     this.uniforms.archDetail!.value = on ? 1 : 0;
+  }
+  /** Drawn from `from` (0: always) up to `to` metres away. */
+  setBand(band: FadeBand, from: number, to: number) {
+    this.bands[band].value.set(
+      from ? from * FADE_START : -2,
+      from || -1,
+      to * FADE_START,
+      to,
+    );
   }
   setWet(on: boolean) {
     this.uniforms.archWet!.value = on ? 1 : 0;
@@ -517,18 +543,28 @@ export class ArchMaterial {
       absolute,
     });
   }
-  private patch(material: T.MeshStandardMaterial, surface: string, text = 0) {
-    const own = { archText: { value: text } };
+  private patch(
+    material: T.MeshStandardMaterial,
+    surface: string,
+    text = 0,
+    fade?: T.IUniform,
+  ) {
+    const own: Record<string, T.IUniform> = {
+      archText: { value: text },
+      ...(fade && { archFade: fade }),
+    };
     material.onBeforeCompile = (s) => {
       for (const k of sharedUniforms) s.uniforms[k] = lighting[k];
       Object.assign(s.uniforms, this.uniforms, own);
       s.vertexShader =
-        VERTEX_PARS(SLOTS.length) +
+        VERTEX_PARS +
         s.vertexShader.replace('#include <project_vertex>', VERTEX_MAIN);
-      s.fragmentShader = s.fragmentShader
+      s.fragmentShader = (
+        (fade ? '#define ARCH_FADE\n' : '') + s.fragmentShader
+      )
         .replace(
           '#include <envmap_physical_pars_fragment>',
-          `#include <envmap_physical_pars_fragment>\n${FRAGMENT_PARS}`,
+          `#include <envmap_physical_pars_fragment>\n${FRAGMENT_PARS(SLOTS.length)}`,
         )
         .replace('#include <map_fragment>', surface)
         .replace(
@@ -546,10 +582,16 @@ export class ArchMaterial {
         .replace('#include <fog_fragment>', HAZE);
     };
     material.customProgramCacheKey = () =>
-      `arch-${surface === OPAQUE ? 'opaque' : 'overlay'}`;
+      `arch-${surface === OPAQUE ? 'opaque' : 'overlay'}${fade ? '-fade' : ''}`;
   }
   dispose() {
     for (const t of this.textures) t.dispose();
-    for (const m of [this.opaque, this.decal, this.text]) m.dispose();
+    for (const m of [
+      this.opaque,
+      ...Object.values(this.faded),
+      this.decal,
+      this.text,
+    ])
+      m.dispose();
   }
 }

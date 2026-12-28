@@ -6,13 +6,20 @@ import {
   type Vec3,
 } from '@leviathan/shared';
 import type { AudioManager } from './audio';
-import { Ambience } from './ambience';
+import { Ambience, retire } from './ambience';
 import { assetExists } from './world-assets';
+/** Rain and wind stay under the district they fall on, and under gunfire. */
+const RAIN = 0.4,
+  WIND = 0.5;
 export class WorldAudio {
   loading: Promise<void>;
   nodes: AudioNode[] = [];
   sources: (AudioBufferSourceNode | OscillatorNode)[] = [];
+  /** Rain; its cutoff says whether the listener is indoors. */
   filter?: BiquadFilterNode;
+  /** Wind and machines: everything else that walls keep out. */
+  private walls?: BiquadFilterNode;
+  private output?: GainNode;
   roof?: GainNode;
   ambience?: Ambience;
   initialized = false;
@@ -38,20 +45,10 @@ export class WorldAudio {
       })
       .catch(() => {});
   }
-  noise(c: AudioContext, seconds: number, stereo = false) {
-    const b = c.createBuffer(
-      stereo ? 2 : 1,
-      c.sampleRate * seconds,
-      c.sampleRate,
-    );
-    for (let ch = 0; ch < b.numberOfChannels; ch++) {
-      const data = b.getChannelData(ch);
-      let last = 0;
-      for (let i = 0; i < data.length; i++) {
-        last = (last + this.rng() * 2 - 1) * 0.65;
-        data[i] = last * 0.45;
-      }
-    }
+  noise(c: AudioContext, seconds: number) {
+    const b = c.createBuffer(1, c.sampleRate * seconds, c.sampleRate),
+      data = b.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = (this.rng() * 2 - 1) * 0.6;
     return b;
   }
   async start() {
@@ -60,23 +57,48 @@ export class WorldAudio {
     this.initialized = true;
     await this.loading;
     if (this.disposed) return;
-    const noise = this.noise(c, 4, true);
+    // Long enough that nobody hears it come round again.
+    const noise = c.createBuffer(1, c.sampleRate * 17, c.sampleRate),
+      samples = noise.getChannelData(0);
+    // A second at a time: in one go this and the ambience froze a frame.
+    for (let i = 0; i < samples.length;) {
+      const end = Math.min(samples.length, i + c.sampleRate);
+      for (; i < end; i++) samples[i] = (this.rng() * 2 - 1) * 0.6;
+      await new Promise((r) => setTimeout(r));
+      if (this.disposed) return;
+    }
     this.buffers.set('noise', noise);
+    const output = (this.output = c.createGain()),
+      walls = (this.walls = c.createBiquadFilter());
+    walls.frequency.value = 16_000;
+    walls.connect(output);
+    output.connect(this.audio.gains.sfx!);
+    this.nodes.push(output, walls);
     const loop = (
       key: string,
       gain: number,
       frequency: number,
       position?: Vec3,
     ) => {
-      const source = c.createBufferSource();
-      source.buffer = noise;
-      source.loop = true;
       const filter = c.createBiquadFilter();
       filter.type = key === 'machinery' ? 'bandpass' : 'lowpass';
       filter.frequency.value = frequency;
       const volume = c.createGain();
       volume.gain.value = gain;
-      source.connect(filter);
+      // A bed without a place is wide: each ear reads the noise elsewhere, at
+      // its own speed.
+      const merge = position ? undefined : c.createChannelMerger(2),
+        sources = (merge ? [0.93, 1.09] : [1]).map((rate, ear) => {
+          const source = c.createBufferSource();
+          source.buffer = noise;
+          source.loop = true;
+          source.playbackRate.value = rate + this.rng() * 0.03;
+          source.connect(merge ?? filter, 0, merge ? ear : 0);
+          source.start(0, this.rng() * noise.duration);
+          return source;
+        });
+      merge?.connect(filter);
+      if (merge) this.nodes.push(merge);
       filter.connect(volume);
       if (position) {
         const pan = c.createPanner();
@@ -88,12 +110,11 @@ export class WorldAudio {
         pan.positionY.value = position.y;
         pan.positionZ.value = position.z;
         volume.connect(pan);
-        pan.connect(this.audio.gains.sfx!);
+        pan.connect(walls);
         this.nodes.push(pan);
-      } else volume.connect(this.audio.gains.sfx!);
-      this.sources.push(source);
-      this.nodes.push(source, filter, volume);
-      source.start();
+      } else volume.connect(key === 'wind' ? walls : output);
+      this.sources.push(...sources);
+      this.nodes.push(...sources, filter, volume);
       this.audio.fallbacksPlayed++;
       const path = this.manifest['ambience.' + key];
       if (path)
@@ -103,7 +124,7 @@ export class WorldAudio {
             const response = await fetch(path),
               buffer = await c.decodeAudioData(await response.arrayBuffer());
             if (this.disposed) return;
-            source.stop();
+            for (const source of sources) source.stop();
             const real = c.createBufferSource();
             real.buffer = buffer;
             real.loop = true;
@@ -118,9 +139,9 @@ export class WorldAudio {
         });
       return { filter, volume };
     };
-    this.filter = loop('rain', this.level.audio.rain, 3500).filter;
+    this.filter = loop('rain', this.level.audio.rain * RAIN, 3500).filter;
     this.roof = loop('roof', 0, 800).volume;
-    loop('wind', this.level.audio.wind, 240);
+    loop('wind', this.level.audio.wind * WIND, 240);
     for (const emitter of this.level.audio.emitters) {
       const result = loop(
         emitter.kind,
@@ -140,7 +161,7 @@ export class WorldAudio {
         this.nodes.push(lfo, amount);
       }
     }
-    this.ambience = new Ambience(c, this.audio.gains.sfx!, this.level);
+    this.ambience = new Ambience(c, output, this.level, noise);
     this.nextDistant =
       c.currentTime + this.level.audio.distantInterval[0] + this.rng() * 30;
   }
@@ -151,6 +172,11 @@ export class WorldAudio {
     this.interior = this.level.interiors.some((b) => inside(position, b));
     this.filter.frequency.setTargetAtTime(
       this.interior ? 550 : 3500,
+      c.currentTime,
+      0.4,
+    );
+    this.walls?.frequency.setTargetAtTime(
+      this.interior ? 320 : 16_000,
       c.currentTime,
       0.4,
     );
@@ -184,7 +210,11 @@ export class WorldAudio {
     source.connect(filter);
     filter.connect(volume);
     volume.connect(this.audio.gains.sfx!);
-    source.start();
+    // Another stretch of noise each time, or every step is the same recording.
+    source.start(
+      c.currentTime,
+      this.rng() * (source.buffer.duration - duration),
+    );
     source.stop(c.currentTime + duration);
     source.onended = () => {
       source.disconnect();
@@ -216,18 +246,12 @@ export class WorldAudio {
   }
   dispose() {
     this.disposed = true;
-    for (const source of this.sources) {
-      try {
-        source.stop();
-      } catch {
-        /* already ended */
-      }
-    }
-    this.nodes.forEach((n) => n.disconnect());
-    this.sources = [];
-    this.nodes = [];
     this.ambience?.dispose();
     this.ambience = undefined;
+    if (this.output && this.audio.context)
+      retire(this.audio.context, [this.output], this.sources, this.nodes);
+    this.sources = [];
+    this.nodes = [];
     this.buffers.clear();
   }
 }

@@ -940,6 +940,7 @@ export function openWindows(k: LevelKit) {
         });
       }
       level.skins = level.skins!.filter((skin) => {
+        if (Math.abs(skin.position.x - x) >= 1.6) return true;
         const b = matrixBounds(skinMatrix(skin));
         return !(
           Math.max(Math.abs(b.min.x - x), Math.abs(b.max.x - x)) < 1.6 &&

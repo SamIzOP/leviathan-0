@@ -1,6 +1,7 @@
 import { chromium } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import { CONFIG } from '@leviathan/shared';
 const mode = process.argv[2] ?? 'screens',
   base = process.env.TEST_URL ?? 'http://localhost:3002';
 const browser = await chromium.launch({
@@ -63,6 +64,7 @@ async function quality(preset: string) {
 async function cycle(next: boolean) {
   const before = await state(),
     previous = before.room.mission,
+    { levelId, levelSeed } = before.room,
     loadedAt = before.world.loadedAt;
   await page.evaluate((v) => {
     const ws = Reflect.get(window, 'testSocket') as WebSocket;
@@ -74,11 +76,41 @@ async function cycle(next: boolean) {
     (previous + (next ? 1 : 0)) % 7,
     { timeout: 40000 },
   );
+  // The same level is kept between rounds; only another one is loaded.
   await page.waitForFunction(
-    (t) =>
-      Reflect.get(window, 'leviathan')?.world?.ready &&
-      Reflect.get(window, 'leviathan').world.loadedAt !== t,
-    loadedAt,
+    ({ levelId, levelSeed, loadedAt }) => {
+      const { room, world } = Reflect.get(window, 'leviathan'),
+        same = room.levelId === levelId && room.levelSeed === levelSeed;
+      return (
+        room.phase === 'PLAYING' &&
+        world?.ready &&
+        (world.loadedAt === loadedAt) === same
+      );
+    },
+    { levelId, levelSeed, loadedAt },
+    { timeout: 180000 },
+  );
+  await page.waitForTimeout(1000);
+}
+/** From the overcast second mission back to the first one, in a new room. */
+async function restart() {
+  const before = await state();
+  await page.evaluate((protocol) => {
+    const ws = Reflect.get(window, 'testSocket') as WebSocket;
+    ws.send(JSON.stringify({ type: 'leave' }));
+    ws.send(JSON.stringify({ type: 'dev-solo', protocol, name: 'TESTER' }));
+  }, CONFIG.protocol);
+  await page.waitForFunction(
+    ({ code, loadedAt }) => {
+      const { room, world } = Reflect.get(window, 'leviathan');
+      return (
+        room.code !== code &&
+        room.phase === 'PLAYING' &&
+        world?.ready &&
+        world.loadedAt !== loadedAt
+      );
+    },
+    { code: before.room.code, loadedAt: before.world.loadedAt },
     { timeout: 180000 },
   );
   await page.waitForTimeout(1000);
@@ -171,40 +203,49 @@ try {
       );
       console.log('PERF', JSON.stringify(report));
     }
-  } else if (mode === 'cycles') {
+  } else if (mode === 'cycles' || mode === 'levels') {
+    // cycles: replays and next missions, which mostly keep the level.
+    // levels: another level every time, so the world before it is disposed.
     const cdp = await context.newCDPSession(page);
-    const samples: unknown[] = [];
-    let first:
-      { geometries: number; textures: number; heap: number } | undefined;
+    const samples: {
+      cycle: number;
+      geometries: number;
+      textures: number;
+      programs: number;
+      heap: number;
+      level: string;
+    }[] = [];
     for (let i = 0; i <= 10; i++) {
-      if (i) await cycle(i % 2 === 1);
+      if (i && mode === 'levels' && i % 2 === 0) await restart();
+      else if (i) await cycle(i % 2 === 1);
       await camera('composition');
       await cdp.send('HeapProfiler.collectGarbage');
       const heap = (await cdp.send('Runtime.getHeapUsage')).usedSize;
-      const world = (await state()).world;
-      const sample = {
-        cycle: i,
-        geometries: world.geometries,
-        textures: world.textures,
-        heap,
-        level: world.level,
-      };
-      samples.push(sample);
-      console.log('CYCLE', JSON.stringify(sample));
-      if (i === 2) first = sample;
-      if (i === 10 && first) {
-        assert.ok(sample.geometries <= first.geometries + 4, 'Geometry growth');
-        assert.ok(sample.textures <= first.textures + 4, 'Texture growth');
-        assert.ok(
-          heap <= first.heap * 1.15 + 2_000_000,
-          'Retained JS heap growth',
-        );
-      }
+      const { geometries, textures, programs, level } = (await state()).world;
+      samples.push({ cycle: i, geometries, textures, programs, heap, level });
+      console.log('CYCLE', JSON.stringify(samples.at(-1)));
+    }
+    if (mode === 'levels')
+      samples.forEach((s, i) =>
+        assert.notEqual(s.level, samples[i - 1]?.level, 'Level did not change'),
+      );
+    const first = samples[2]!;
+    for (const sample of samples.slice(3)) {
+      assert.ok(sample.geometries <= first.geometries + 4, 'Geometry growth');
+      assert.ok(sample.textures <= first.textures + 4, 'Texture growth');
+      assert.ok(sample.programs <= first.programs + 2, 'Program growth');
+      assert.ok(
+        sample.heap <= first.heap * 1.15 + 2_000_000,
+        'Retained JS heap growth',
+      );
     }
     await writeFile(
-      'docs/perf/replay-cycles.json',
+      `docs/perf/${mode === 'levels' ? 'level' : 'replay'}-cycles.json`,
       JSON.stringify({ pass: true, gpu, samples, errors }, null, 2),
     );
+  }
+  if (mode === 'cycles') {
+    const cdp = await context.newCDPSession(page);
     const qualitySamples: {
       preset: string;
       textureMiB: number;

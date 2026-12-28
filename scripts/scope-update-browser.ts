@@ -6,7 +6,6 @@ const browser = await chromium.launch({
   headless: true,
   executablePath: process.env.CHROMIUM_PATH,
   args: [
-    '--use-angle=swiftshader',
     '--enable-unsafe-swiftshader',
     '--autoplay-policy=no-user-gesture-required',
   ],
@@ -20,6 +19,13 @@ async function phase(page: Page, p: string) {
     (p) => Reflect.get(window, 'leviathan')?.room?.phase === p,
     p,
   );
+  // The loading screen covers the window until the level is ready.
+  if (p === 'PLAYING')
+    await page.waitForFunction(
+      () => Reflect.get(window, 'leviathan').world?.ready,
+      undefined,
+      { timeout: 120000 },
+    );
 }
 async function checkLayout(page: Page) {
   assert.equal(
@@ -71,7 +77,7 @@ try {
       .filter({ hasText: 'OPERATOR SETTINGS' })
       .click();
     await capture('settings');
-    await page.goto(base + '/?solo=1&name=Affan');
+    await page.goto(base + '/?solo=1&name=Tester');
     await phase(page, 'PLAYING');
     await page.waitForFunction(
       () => Reflect.get(window, 'leviathan').background.active === false,

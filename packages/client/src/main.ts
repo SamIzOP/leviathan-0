@@ -795,7 +795,8 @@ function frame(now: number) {
     speedometer.textContent = `${speed.toFixed(1)} M/S`;
   }
   debug.hidden = !input.debug;
-  debug.textContent = `SERVER TICK ${tick}\nSNAPSHOTS ${(snapshotTimes.length / 2).toFixed(1)} / ${snapshotRate} Hz\nPING ${room?.players.find((p) => p.id === playerId)?.ping ?? 0} ms\nLOSS EST. ${((100 * missingSnapshots) / Math.max(1, totalSnapshots + missingSnapshots)).toFixed(1)}%\nPREDICTION ERROR ${predictionError.toFixed(4)} m\nUNACKNOWLEDGED ${pending.length}\nENTITIES ${renderer.snapshots.at(-1)?.entities.length ?? 0}\nMOVE STATE ${mode}${predicted?.move?.crouched ? ' / CROUCHED' : ''}\nSPEED ${speed.toFixed(2)} m/s\nRECONCILED ${reconciliations} / MATCHED ${matchedSnapshots}`;
+  if (input.debug)
+    debug.textContent = `SERVER TICK ${tick}\nSNAPSHOTS ${(snapshotTimes.length / 2).toFixed(1)} / ${snapshotRate} Hz\nPING ${room?.players.find((p) => p.id === playerId)?.ping ?? 0} ms\nLOSS EST. ${((100 * missingSnapshots) / Math.max(1, totalSnapshots + missingSnapshots)).toFixed(1)}%\nPREDICTION ERROR ${predictionError.toFixed(4)} m\nUNACKNOWLEDGED ${pending.length}\nENTITIES ${renderer.snapshots.at(-1)?.entities.length ?? 0}\nMOVE STATE ${mode}${predicted?.move?.crouched ? ' / CROUCHED' : ''}\nSPEED ${speed.toFixed(2)} m/s\nRECONCILED ${reconciliations} / MATCHED ${matchedSnapshots}`;
   inputDiagnostics?.frame(
     performance.now(),
     elapsed,

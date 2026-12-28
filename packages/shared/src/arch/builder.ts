@@ -178,25 +178,27 @@ export class Arch {
     size: Vec3,
     finish: string,
     options: TrimOptions,
-    extra: Partial<Skin> = {},
+    extra?: Partial<Skin>,
   ) {
     const { rx = 0, ry = 0, rz = 0 } = options;
     // A negative size would turn the shape inside out.
     if (Math.min(size.x, size.y, size.z) <= 0)
       throw new Error(`${this.owner}: ${shape} has no size`);
-    this.k.level.skins!.push({
+    // 47,000 of these: assigned, because spreading into each is far slower.
+    const skin = {
       owner: this.owner,
       zone: this.zone,
       shape,
       position: this.world(lx, centreY, lz),
       size,
-      ...(rx || ry || rz ? { rotation: v(rx, ry, rz) } : {}),
-      turn: this.turn,
-      finish,
-      tone: options.tone ?? 1,
-      tier: options.tier ?? 1,
-      ...extra,
-    });
+    } as Skin;
+    if (rx || ry || rz) skin.rotation = v(rx, ry, rz);
+    skin.turn = this.turn;
+    skin.finish = finish;
+    skin.tone = options.tone ?? 1;
+    skin.tier = options.tier ?? 1;
+    if (extra) Object.assign(skin, extra);
+    this.k.level.skins!.push(skin);
   }
   /** Render-only detail. `rx/ry/rz` rotate about the piece's own centre. */
   trim(

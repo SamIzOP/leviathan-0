@@ -3,6 +3,7 @@ import type { Vec3 } from './types';
 import { LevelKit, v } from './level-kit';
 import { seeded } from './forge-data';
 import { buildArchitecture, dressInteriors, openWindows } from './arch';
+import { polish } from './arch/polish';
 import { reviewCameras } from './foundry-cameras';
 import { free, nearRoute, nearRoutes } from './foundry-space';
 import { WALL } from './arch/walls';
@@ -494,7 +495,9 @@ export function buildFoundry(): Level {
   // Stair access and linked roof landings stay well away from the sealed edge.
   k.zone = 'tenements';
   k.stairTower('court-roof-access', -112, -9, 18);
-  k.box('court-roof-link', -111, 17.7, -10, 8, 0.65, 7, 'metal', true);
+  // The deck stops where the last flight arrives; the ledge runs on beside it.
+  k.box('court-roof-link', -111, 17.7, -11.25, 8, 0.65, 4.5, 'metal', true);
+  k.box('court-roof-ledge', -112.4, 17.7, -7.75, 5.2, 0.65, 2.5, 'metal', true);
   k.zone = 'entrance';
   k.stairTower('gate-roof-access', -22, 28, 15);
   // Raised rail embankment and ordinary shallow stairs at both ends.
@@ -635,6 +638,7 @@ export function buildFoundry(): Level {
           ? s.y > 0.04
           : tile === 'grille' || Math.max(s.x, s.y) < 2.2),
     ),
+    grilles = flat.filter((s) => s.tile === 'grille'),
     drawn = (x: number, z: number, r: number) =>
       flat.some(
         ({ position: p, size: s }) =>
@@ -662,10 +666,8 @@ export function buildFoundry(): Level {
             z < r.max.z + 1,
         ) ||
         !free(x, z, 2, level) ||
-        flat.some(
-          (s) =>
-            s.tile === 'grille' &&
-            Math.hypot(s.position.x - x, s.position.z - z) < 3.2,
+        grilles.some(
+          (s) => Math.hypot(s.position.x - x, s.position.z - z) < 3.2,
         ) ||
         // Players arrive to a clear view (and firing range) ahead.
         level.spawns.some(
@@ -873,9 +875,8 @@ export function buildFoundry(): Level {
   ];
   dressProps(k, {
     clear: (x, z, r) =>
-      !flat.some(
-        ({ tile, position: p }) =>
-          tile === 'grille' && Math.hypot(p.x - x, p.z - z) < r + 0.6,
+      !grilles.some(
+        ({ position: p }) => Math.hypot(p.x - x, p.z - z) < r + 0.6,
       ) &&
       !holes.some(
         (h) =>
@@ -903,6 +904,7 @@ export function buildFoundry(): Level {
         nearRoute(route.points, x, z, route.width / 2 + r + 0.6),
       ),
   });
+  polish(k);
   reviewCameras(level);
   // platform denotes a required conservative navigation destination. Cover,
   // equipment and optional advanced tops retain mantle flags without becoming

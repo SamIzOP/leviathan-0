@@ -340,7 +340,8 @@ export function randomSeed(seed: number) {
   };
 }
 const v = (x: number, y: number, z: number): Vec3 => ({ x, y, z });
-const first = levelSchema.parse(buildFoundry());
+// Generated here, not received: tests/environment.test.ts parses it instead.
+const first = buildFoundry();
 
 const second: Level = {
   ...first,
@@ -381,6 +382,24 @@ export const getLevel = (id = 'foundry-row') =>
 export const hasLevel = (id: string) => !!LEVELS[id] || devLevels.has(id);
 export const missionLevel = (mission: number) =>
   getLevel(MISSION_LEVELS[mission]);
+/** Server start-up only: forgets, in place, what only the client draws. Colliders,
+ * markers, rooms and spawns stay the very objects the client also builds. */
+export function dropVisuals() {
+  for (const level of [...Object.values(LEVELS), ...devLevels.values()])
+    Object.assign(level, {
+      solids: undefined,
+      skins: undefined,
+      landmarks: undefined,
+      stories: undefined,
+      networks: undefined,
+      generated: undefined,
+      decor: [],
+      buildings: [],
+      lights: [],
+      interiors: [],
+      cameras: {},
+    } satisfies Partial<Level>);
+}
 const worlds = new Map<string, World>();
 export function levelWorld(level: Level): World {
   let world = worlds.get(level.id);

@@ -436,15 +436,45 @@ const pieceSeed = (x: number, y: number, z: number) => {
   );
   return h >>> 29;
 };
+type Numbers =
+  | Float32Array<ArrayBuffer>
+  | Int8Array<ArrayBuffer>
+  | Uint8Array<ArrayBuffer>
+  | Uint16Array<ArrayBuffer>
+  | Uint32Array<ArrayBuffer>;
+function resized<A extends Numbers>(from: A, length: number): A {
+  const to = new (from.constructor as new (length: number) => A)(length);
+  to.set(from);
+  return to;
+}
 /** Appends transformed templates into one compact geometry (28 bytes a vertex). */
 export class MergeBuffer {
-  private position: number[] = [];
-  private normal: number[] = [];
-  private paint: number[] = [];
-  private face: number[] = [];
-  private index: number[] = [];
+  // Typed, because the level writes some 100 million numbers here: as plain
+  // arrays they were most of the garbage that froze a frame after loading.
+  private position = new Float32Array(0);
+  private normal = new Int8Array(0);
+  private paint = new Uint8Array(0);
+  /** Half floats. */
+  private face = new Uint16Array(0);
+  private index = new Uint32Array(0);
+  private vertices = 0;
+  private indices = 0;
   get empty() {
-    return !this.index.length;
+    return !this.indices;
+  }
+  private reserve(vertices: number, indices: number) {
+    if (vertices * 3 > this.position.length) {
+      const n = Math.max(vertices, this.vertices * 2, 256);
+      this.position = resized(this.position, n * 3);
+      this.normal = resized(this.normal, n * 4);
+      this.paint = resized(this.paint, n * 4);
+      this.face = resized(this.face, n * 4);
+    }
+    if (indices > this.index.length)
+      this.index = resized(
+        this.index,
+        Math.max(indices, this.indices * 2, 384),
+      );
   }
   /** `m` is a row-major 3 x 4 matrix; `size` scales the per-face coordinates;
    * `uv` [u0, v0, u1, v1] maps atlas quads instead. */
@@ -457,7 +487,7 @@ export class MergeBuffer {
     /** Window kind for quads: see GLAZING in arch-shader.ts. */
     mode = 0,
   ) {
-    const base = this.position.length / 3,
+    const base = this.vertices,
       n = t.position.length / 3,
       // Inverse-transpose directions for non-uniform scale: columns / length^2.
       l0 = m[0]! ** 2 + m[4]! ** 2 + m[8]! ** 2 || 1,
@@ -468,72 +498,75 @@ export class MergeBuffer {
       b = Math.min(255, Math.max(0, Math.round(rgb[2] * 255))),
       // Three spare bits give each piece its own stains, damp line and repairs.
       code = layer + 32 * pieceSeed(m[3]!, m[7]!, m[11]!);
+    this.reserve(base + n, this.indices + t.index.length);
+    const { position, normal, paint, face, index } = this,
+      half = T.DataUtils.toHalfFloat;
     for (let i = 0; i < n; i++) {
-      const x = t.position[i * 3]!,
+      const p = (base + i) * 3,
+        q = (base + i) * 4,
+        x = t.position[i * 3]!,
         y = t.position[i * 3 + 1]!,
         z = t.position[i * 3 + 2]!,
         a = t.normal[i * 3]! / l0,
         c = t.normal[i * 3 + 1]! / l1,
         d = t.normal[i * 3 + 2]! / l2;
-      this.position.push(
-        m[0]! * x + m[1]! * y + m[2]! * z + m[3]!,
-        m[4]! * x + m[5]! * y + m[6]! * z + m[7]!,
-        m[8]! * x + m[9]! * y + m[10]! * z + m[11]!,
-      );
+      position[p] = m[0]! * x + m[1]! * y + m[2]! * z + m[3]!;
+      position[p + 1] = m[4]! * x + m[5]! * y + m[6]! * z + m[7]!;
+      position[p + 2] = m[8]! * x + m[9]! * y + m[10]! * z + m[11]!;
       const nx = m[0]! * a + m[1]! * c + m[2]! * d,
         ny = m[4]! * a + m[5]! * c + m[6]! * d,
         nz = m[8]! * a + m[9]! * c + m[10]! * d,
         l = Math.hypot(nx, ny, nz) || 1;
-      this.normal.push(
-        Math.round((nx / l) * 127),
-        Math.round((ny / l) * 127),
-        Math.round((nz / l) * 127),
-        0,
-      );
-      this.paint.push(r, g, b, code);
+      normal[q] = Math.round((nx / l) * 127);
+      normal[q + 1] = Math.round((ny / l) * 127);
+      normal[q + 2] = Math.round((nz / l) * 127);
+      paint[q] = r;
+      paint[q + 1] = g;
+      paint[q + 2] = b;
+      paint[q + 3] = code;
       const fu = t.face[i * 4]!,
         fv = t.face[i * 4 + 1]!,
         au = t.face[i * 4 + 2]!,
         av = t.face[i * 4 + 3]!;
-      if (uv)
-        this.face.push(
-          uv[0]! + (uv[2]! - uv[0]!) * fu,
-          uv[1]! + (uv[3]! - uv[1]!) * fv,
-          mode,
-          0,
-        );
-      else {
+      if (uv) {
+        face[q] = half(uv[0]! + (uv[2]! - uv[0]!) * fu);
+        face[q + 1] = half(uv[1]! + (uv[3]! - uv[1]!) * fv);
+        face[q + 2] = half(mode);
+      } else {
         const su = au < 0 ? 0 : size[au]!,
           sv = av < 0 ? 0 : size[av]!;
-        this.face.push(
-          fu * su,
-          fv * sv,
-          au < 0 ? 1000 : su / 2,
-          av < 0 ? 1000 : sv / 2,
-        );
+        face[q] = half(fu * su);
+        face[q + 1] = half(fv * sv);
+        face[q + 2] = half(au < 0 ? 1000 : su / 2);
+        face[q + 3] = half(av < 0 ? 1000 : sv / 2);
       }
     }
-    for (const i of t.index) this.index.push(base + i);
+    for (let i = 0; i < t.index.length; i++)
+      index[this.indices + i] = base + t.index[i]!;
+    this.vertices += n;
+    this.indices += t.index.length;
   }
   build(): T.BufferGeometry {
-    const g = new T.BufferGeometry();
+    const g = new T.BufferGeometry(),
+      n = this.vertices;
     g.setAttribute(
       'position',
-      new T.BufferAttribute(new Float32Array(this.position), 3),
+      new T.BufferAttribute(this.position.slice(0, n * 3), 3),
     );
     g.setAttribute(
       'normal',
-      new T.BufferAttribute(new Int8Array(this.normal), 4, true),
+      new T.BufferAttribute(this.normal.slice(0, n * 4), 4, true),
     );
     g.setAttribute(
       'paint',
-      new T.BufferAttribute(new Uint8Array(this.paint), 4, false),
+      new T.BufferAttribute(this.paint.slice(0, n * 4), 4, false),
     );
-    const half = new Uint16Array(this.face.length);
-    for (let i = 0; i < half.length; i++)
-      half[i] = T.DataUtils.toHalfFloat(this.face[i]!);
-    g.setAttribute('face', new T.Float16BufferAttribute(half, 4));
-    g.setIndex(new T.BufferAttribute(new Uint32Array(this.index), 1));
+    g.setAttribute(
+      'face',
+      new T.Float16BufferAttribute(this.face.slice(0, n * 4), 4),
+    );
+    g.setIndex(new T.BufferAttribute(this.index.slice(0, this.indices), 1));
+    g.computeBoundingBox();
     g.computeBoundingSphere();
     return g;
   }

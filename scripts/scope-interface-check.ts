@@ -5,7 +5,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 const browser = await chromium.launch({
   headless: true,
   executablePath: process.env.CHROMIUM_PATH,
-  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+  args: ['--enable-unsafe-swiftshader'],
 });
 const report: Record<string, unknown> = {};
 async function contrast(page: Page) {
@@ -59,7 +59,7 @@ try {
     viewport: { width: 1366, height: 768 },
   });
   await page.addInitScript('window.__name = (value) => value');
-  await page.goto('http://localhost:5173');
+  await page.goto(process.env.TEST_URL ?? 'http://localhost:5173');
   await page.getByRole('button', { name: 'SOLO TEST', exact: true }).waitFor();
   await page.keyboard.press('Tab');
   assert.equal(
@@ -129,11 +129,17 @@ try {
   await page.waitForFunction(
     () => Reflect.get(window, 'leviathan').room.phase === 'PLAYING',
   );
+  // The loading screen covers the window until the level is ready.
+  await page.waitForFunction(
+    () => Reflect.get(window, 'leviathan').world?.ready,
+    undefined,
+    { timeout: 120000 },
+  );
   await page
     .locator('#dev-panel summary')
-    .filter({ hasText: /^PLAYER$/ })
+    .filter({ hasText: 'MOVEMENT TUNING' })
     .click();
-  const walk = page.getByRole('slider', { name: 'WALK SPEED', exact: true });
+  const walk = page.getByRole('slider', { name: 'WALK', exact: true });
   await walk.evaluate((e) => {
     (e as HTMLInputElement).value = '9';
     e.dispatchEvent(new Event('input', { bubbles: true }));
@@ -141,9 +147,7 @@ try {
   await page.waitForFunction(
     () => Reflect.get(window, 'leviathan').devState.tuning.walk === 9,
   );
-  await page
-    .getByRole('button', { name: 'RESET TO DEFAULTS', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'RESET', exact: true }).click();
   await page.waitForFunction(
     () => Reflect.get(window, 'leviathan').devState.tuning.walk === 5,
   );
@@ -154,9 +158,7 @@ try {
   await page.waitForFunction(
     () => Reflect.get(window, 'leviathan').devState.tuning.walk === 6,
   );
-  await page
-    .getByRole('button', { name: 'RESET TO DEFAULTS', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'RESET', exact: true }).click();
   report.liveTuning = true;
   await page
     .locator('#dev-panel summary')
@@ -164,13 +166,19 @@ try {
     .click();
   await page.getByRole('button', { name: 'SPAWN 10', exact: true }).click();
   await page.waitForFunction(
-    () => Reflect.get(window, 'leviathan').entities.length === 11,
+    () =>
+      Reflect.get(window, 'leviathan').entities.filter(
+        (e: { type: string }) => e.type === 'robot',
+      ).length === 10,
   );
   await page
     .getByRole('button', { name: 'CLEAR DUMMIES', exact: true })
     .click();
   await page.waitForFunction(
-    () => Reflect.get(window, 'leviathan').entities.length === 1,
+    () =>
+      Reflect.get(window, 'leviathan').entities.filter(
+        (e: { type: string }) => e.type === 'robot',
+      ).length === 0,
   );
   await page
     .locator('#dev-panel summary')
@@ -192,13 +200,25 @@ try {
   report.devContrast = await contrast(page);
   await page.reload();
   await page.waitForFunction(
-    () => Reflect.get(window, 'leviathan').room?.phase === 'PLAYING',
+    () => {
+      const { room, world } = Reflect.get(window, 'leviathan') ?? {};
+      return room?.phase === 'PLAYING' && world?.ready;
+    },
+    undefined,
+    { timeout: 120000 },
   );
   await page.keyboard.press('F4');
-  for (const key of ['colliders', 'ghost', 'raw', 'velocity'])
+  // Collider drawing starts off after every load, on purpose (dev-panel.ts).
+  for (const [key, kept] of Object.entries({
+    colliders: false,
+    ghost: true,
+    raw: true,
+    velocity: true,
+  }))
     assert.equal(
       await page.locator(`[data-control="${key}"]`).isChecked(),
-      true,
+      kept,
+      key,
     );
   report.drawPersistence = true;
   await page.keyboard.press('KeyH');

@@ -1,8 +1,23 @@
 import { defineConfig } from 'vite';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+// Lets a second checkout run beside this one: PORT is its game server.
+const api = `localhost:${process.env.PORT ?? 3000}`;
 export default defineConfig({
   plugins: [
+    {
+      // Exported forge models are optional overrides: ship only those the asset
+      // manifest names. The files under public/ stay as they are.
+      name: 'trim-optional-models',
+      apply: 'build',
+      async closeBundle() {
+        const dir = resolve('dist/assets/models/generated');
+        const manifest = await readFile('dist/asset-manifest.json', 'utf8');
+        for (const name of await readdir(dir).catch(() => []))
+          if (!manifest.includes(`/assets/models/generated/${name}"`))
+            await rm(resolve(dir, name));
+      },
+    },
     {
       name: 'world-perf-report',
       configureServer(server) {
@@ -46,8 +61,8 @@ export default defineConfig({
   ],
   server: {
     proxy: {
-      '/ws': { target: 'ws://localhost:3000', ws: true },
-      '/health': 'http://localhost:3000',
+      '/ws': { target: `ws://${api}`, ws: true },
+      '/health': `http://${api}`,
     },
   },
 });

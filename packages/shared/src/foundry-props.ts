@@ -350,13 +350,13 @@ export function dressProps(k: LevelKit, ctx: DressContext) {
     };
   };
   // Local 8 m grid over colliders (including props as they are added).
-  const grid = new Map<string, Box[]>(),
+  const grid = new Map<number, Box[]>(),
     CELL = 8;
   const cells = (x0: number, z0: number, x1: number, z1: number) => {
-    const out: string[] = [];
+    const out: number[] = [];
     for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++)
       for (let j = Math.floor(z0 / CELL); j <= Math.floor(z1 / CELL); j++)
-        out.push(`${i},${j}`);
+        out.push(i * 4096 + j);
     return out;
   };
   const insert = (c: Box) => {
@@ -601,13 +601,12 @@ export function dressProps(k: LevelKit, ctx: DressContext) {
       hd = roof.size.z / 2 - 2.2;
     // Attics and slates over this roof, solid or drawn: nothing belongs inside
     // them or in the gap beneath.
-    const above = [...solids, ...(level.skins ?? [])].filter(
-      (s) =>
+    const over = (s: { position: Vec; size: Vec }) =>
         s.position.y + s.size.y / 2 > top + 0.3 &&
         Math.abs(s.position.x - roof.position.x) <
           (roof.size.x + s.size.x) / 2 &&
         Math.abs(s.position.z - roof.position.z) < (roof.size.z + s.size.z) / 2,
-    );
+      above = [...solids.filter(over), ...(level.skins ?? []).filter(over)];
     const supported = (p: Placement) =>
       Math.abs(p.x - roof.position.x) + p.w / 2 <= hw + 1.5 &&
       Math.abs(p.z - roof.position.z) + p.d / 2 <= hd + 1.5 &&

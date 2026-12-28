@@ -1,6 +1,7 @@
+import type { Level, Skin } from '../level';
 import type { LevelKit } from '../level-kit';
 import type { Vec3 } from '../types';
-import { Arch, type Face } from './builder';
+import { Arch, type Face, type Facade } from './builder';
 import type { DecalTile, FinishName, WindowTile } from './finishes';
 import { skinMatrix } from './matrix';
 /** Half the thickness of a room wall: `LevelKit.room` centres it on the bounds. */
@@ -53,10 +54,14 @@ interface Wall {
   length: number;
   door: boolean;
 }
+/** What the room walls are dressed around: facade windows, and furniture. */
+interface Fixed {
+  windows: Skin[];
+  furniture: NonNullable<Level['solids']>;
+}
 /** Whether shelving, a gallery or other furniture stands against this spot. */
-const furnished = (k: LevelKit, p: Vec3, w: number, h: number, wall: Wall) =>
-  k.level.solids!.some(({ id, position: q, size }) => {
-    if (!/\/(mezzanine|fitout)/.test(id)) return false;
+const furnished = (fixed: Fixed, p: Vec3, w: number, h: number, wall: Wall) =>
+  fixed.furniture.some(({ position: q, size }) => {
     const across = Math.abs((q.x - p.x) * wall.nx + (q.z - p.z) * wall.nz),
       along = Math.abs((q.x - p.x) * wall.nz + (q.z - p.z) * wall.nx),
       reach = Math.abs(wall.nx) ? size : { x: size.z, z: size.x };
@@ -67,10 +72,15 @@ const furnished = (k: LevelKit, p: Vec3, w: number, h: number, wall: Wall) =>
     );
   });
 /** The facade's own windows, seen from inside. Doors stay outside only. */
-function windowsOf(k: LevelKit, wall: Wall, x: number, z: number, top: number) {
+function windowsOf(
+  fixed: Fixed,
+  wall: Wall,
+  x: number,
+  z: number,
+  top: number,
+) {
   const found: Opening[] = [];
-  for (const s of k.level.skins!) {
-    if (s.finish !== 'window' || !s.tile || DOORS.includes(s.tile)) continue;
+  for (const s of fixed.windows) {
     const dx = s.position.x - x,
       dz = s.position.z - z,
       out = dx * wall.nx + dz * wall.nz - wall.half;
@@ -96,7 +106,7 @@ function windowsOf(k: LevelKit, wall: Wall, x: number, z: number, top: number) {
       h: s.size.y,
       tile: s.tile as WindowTile,
     };
-    if (furnished(k, s.position, s.size.x, s.size.y, wall)) continue;
+    if (furnished(fixed, s.position, s.size.x, s.size.y, wall)) continue;
     if (
       !found.some(
         (o) =>
@@ -123,6 +133,14 @@ const ceiling = (k: LevelKit, x: number, z: number, top: number) =>
  * inside, piers, dado, roof structure, pipework, a shaded lamp and floor wear.
  * Runs after the districts and the room furniture, because it reads both. */
 export function dressInteriors(k: LevelKit) {
+  const fixed: Fixed = {
+    windows: k.level.skins!.filter(
+      (s) => s.finish === 'window' && s.tile && !DOORS.includes(s.tile),
+    ),
+    furniture: k.level.solids!.filter(({ id }) =>
+      /\/(mezzanine|fitout)/.test(id),
+    ),
+  };
   for (const room of k.level.rooms ?? []) {
     const { min, max } = room.bounds,
       x = (min.x + max.x) / 2,
@@ -138,7 +156,7 @@ export function dressInteriors(k: LevelKit) {
         { face: 'back', nx: 0, nz: 1, half: d / 2, length: w, door: true },
         { face: 'front', nx: 0, nz: -1, half: d / 2, length: w, door: true },
       ];
-    for (const wall of walls) dressWall(k, a, wall, style, x, z, top);
+    for (const wall of walls) dressWall(fixed, a, wall, style, x, z, top);
     roof(a, style, w, d, top);
     a.trim('cone', 0, LAMP + 0.05, 0, 0.9, 0.35, 0.9, 'iron', { tier: 2 });
     a.bar([0, LAMP + 0.35, 0], [0, ceiling(k, x, z, top), 0], 0.05, 'iron', {
@@ -171,8 +189,51 @@ export function dressInteriors(k: LevelKit) {
         a.stain(u * w, 0, t * d, 5, 4, tile);
   }
 }
+/** Above the old crane rail the walls used to run up bare: limewash as high as
+ * a ladder reached, a rail on corbels, and blocked lights in the free bays. */
+function upperWall(
+  f: Facade,
+  openings: ReturnType<typeof windowsOf>,
+  style: Style,
+  inner: number,
+  bays: number,
+  top: number,
+) {
+  if (top < 9) return;
+  const RAIL = 6,
+    clear = (u: number, y: number, w: number, h: number) =>
+      openings.every(
+        (o) =>
+          Math.abs(o.u - u) > (o.w + w) / 2 + 0.3 ||
+          o.y > y + h + 0.3 ||
+          o.y + o.h < y - 0.3,
+      ),
+    step = inner / bays;
+  for (let i = 0; i < bays; i++) {
+    const u = ((i + 0.5) / bays - 0.5) * inner;
+    if (clear(u, RAIL, step, 0.3)) {
+      f.trim(u, RAIL, step, 0.3, 0.2, 'steel', { tier: 2 });
+      f.trim(u, RAIL - 0.45, 0.4, 0.45, 0.16, style.pier, { tier: 2 });
+    }
+    const w = Math.min(2.6, step - 1.2),
+      y = Math.min(RAIL + 1.3, top - 3.2);
+    if (!clear(u, y, w, 2.4)) continue;
+    if (i % 2)
+      f.trim(u, y - 0.6, step - 0.7, 3.4, 0.03, 'render', {
+        tier: 2,
+        tone: 0.8,
+      });
+    f.window(u, y, w, 2.4, i % 2 ? 'louvre' : 'bricked', {
+      tier: 2,
+      tone: 1.3,
+      out: 0.05,
+    });
+    f.trim(u, y - 0.18, w + 0.4, 0.18, 0.14, 'trim', { tier: 2 });
+    f.trim(u, y + 2.4, w + 0.4, 0.26, 0.1, 'trim', { tier: 2 });
+  }
+}
 function dressWall(
-  k: LevelKit,
+  fixed: Fixed,
   a: Arch,
   wall: Wall,
   style: Style,
@@ -181,7 +242,7 @@ function dressWall(
   top: number,
 ) {
   const f = a.face(wall.face, HALF_WALL - wall.half),
-    openings = windowsOf(k, wall, x, z, top),
+    openings = windowsOf(fixed, wall, x, z, top),
     inner = wall.length - HALF_WALL * 2,
     bays = Math.max(2, Math.round(inner / 5));
   for (const o of openings) {
@@ -205,6 +266,7 @@ function dressWall(
     f.trim(u!, 0, length!, 0.86, 0.05, style.dado, { tier: 2 });
     f.trim(u!, 0.86, length!, 0.07, 0.09, 'iron', { tier: 2 });
   }
+  upperWall(f, openings, style, inner, bays, top);
 }
 function roof(a: Arch, style: Style, w: number, d: number, top: number) {
   // Members cross the short way; purlins tie them together.

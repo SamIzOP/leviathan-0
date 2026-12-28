@@ -10,6 +10,7 @@ import {
   supportAudit,
 } from '../packages/shared/src/arch/audit';
 import {
+  alongStreet,
   bridgeAudit,
   buildingAudit,
   density,
@@ -58,12 +59,17 @@ const level = getLevel(),
     districts: Object.fromEntries(
       level.zones.map((z) => {
         const views = sightlines(level, z.id),
-          long = views.filter((v) => v.length > 110);
+          long = views.filter((v) => v.length > 110),
+          gaps = long.filter((v) => !alongStreet(level, v));
         return [
           z.id,
           {
             density: density(level, z.id),
             longestView: views[0],
+            // Null: every view over 110 m looks down a street.
+            longestOffStreet: gaps[0] ?? null,
+            offStreetOver110mPercent:
+              Math.round((gaps.length / views.length) * 1e4) / 100,
             viewsOver110mPercent:
               Math.round((long.length / views.length) * 1e4) / 100,
           },

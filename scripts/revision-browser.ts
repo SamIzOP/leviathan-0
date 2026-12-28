@@ -63,6 +63,7 @@ async function quality(preset: string) {
 async function cycle(next: boolean) {
   const before = await state(),
     previous = before.room.mission,
+    { levelId, levelSeed } = before.room,
     loadedAt = before.world.loadedAt;
   await page.evaluate((v) => {
     const ws = Reflect.get(window, 'testSocket') as WebSocket;
@@ -74,11 +75,18 @@ async function cycle(next: boolean) {
     (previous + (next ? 1 : 0)) % 7,
     { timeout: 40000 },
   );
+  // The same level is kept between rounds; only another one is loaded.
   await page.waitForFunction(
-    (t) =>
-      Reflect.get(window, 'leviathan')?.world?.ready &&
-      Reflect.get(window, 'leviathan').world.loadedAt !== t,
-    loadedAt,
+    ({ levelId, levelSeed, loadedAt }) => {
+      const { room, world } = Reflect.get(window, 'leviathan'),
+        same = room.levelId === levelId && room.levelSeed === levelSeed;
+      return (
+        room.phase === 'PLAYING' &&
+        world?.ready &&
+        (world.loadedAt === loadedAt) === same
+      );
+    },
+    { levelId, levelSeed, loadedAt },
     { timeout: 180000 },
   );
   await page.waitForTimeout(1000);
