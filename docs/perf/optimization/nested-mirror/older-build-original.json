@@ -1,0 +1,5068 @@
+{
+  "preset": "HIGH",
+  "machine": {
+    "browser": "Chromium 143.0.7499.4 headless",
+    "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x000046A3) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+    "memoryGiB": 32,
+    "canvas": "1920x1080",
+    "internalResolution": "1920x1080",
+    "textureMiB": 517.8,
+    "geometryMiB": 156.9,
+    "retainedHeapMiB": 60.2,
+    "shaderPrograms": 29
+  },
+  "scenarios": {
+    "first-pass": [
+      {
+        "date": "2026-12-27T18:01:16.825Z",
+        "synced": true,
+        "camera": "review",
+        "seconds": 10.02,
+        "frames": 462,
+        "averageFps": 46.1,
+        "low1PctFps": 32.3,
+        "low01PctFps": null,
+        "frameMs": {
+          "median": 21.7,
+          "p95": 25.2,
+          "p99": 27.5,
+          "worst": 32.8
+        },
+        "slowFrames": {
+          "over20ms": 363,
+          "over34ms": 0,
+          "over50ms": 0
+        },
+        "cpuMs": {
+          "median": 4,
+          "p95": 5.6,
+          "p99": 6.8,
+          "worst": 7.9
+        },
+        "timerMs": {
+          "median": 0.1,
+          "p95": 0.4,
+          "p99": 0.4,
+          "worst": 0.6
+        },
+        "gpuMs": {
+          "median": 16.32,
+          "p95": 18.59,
+          "p99": 20.24,
+          "worst": 21.73,
+          "samples": 448
+        },
+        "costMs": {
+          "median": 16.26,
+          "p95": 18.58,
+          "p99": 20.24,
+          "worst": 21.73
+        },
+        "drawCalls": {
+          "median": 316,
+          "p95": 440,
+          "p99": 471,
+          "worst": 487
+        },
+        "triangles": {
+          "median": 524072,
+          "p95": 894191,
+          "p99": 1011856,
+          "worst": 1039796
+        },
+        "instances": {
+          "median": 7617,
+          "p95": 7752,
+          "p99": 7801,
+          "worst": 7808
+        },
+        "programsLinked": 0,
+        "textureUploads": 0,
+        "bufferMiB": 5.18,
+        "programs": 29,
+        "materials": {
+          "visible": 54,
+          "total": 115
+        },
+        "geometries": 971,
+        "textures": 205,
+        "heapMiB": [313.4, 312.8],
+        "longTasks": {
+          "count": 0,
+          "totalMs": 0,
+          "worstMs": 0
+        },
+        "gc": {
+          "count": 4,
+          "major": 1,
+          "totalMs": 10.15,
+          "worstMs": 6.3
+        },
+        "worst": [
+          {
+            "second": 5.23,
+            "ms": 32.8,
+            "cpuMs": 4.9,
+            "timerMs": 0.5,
+            "gpuMs": 17.85,
+            "gcMs": 6.3,
+            "longTaskMs": 0,
+            "drawCalls": 381,
+            "triangles": 824486,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [39.8, 1.6, -90.5]
+          },
+          {
+            "second": 9.58,
+            "ms": 32.1,
+            "cpuMs": 7.9,
+            "timerMs": 0.3,
+            "gpuMs": 18.46,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 379,
+            "triangles": 760391,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [85, 1.6, 7.3]
+          },
+          {
+            "second": 9.55,
+            "ms": 29.8,
+            "cpuMs": 6.1,
+            "timerMs": 0.4,
+            "gpuMs": 19.15,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 393,
+            "triangles": 770374,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [85, 1.6, 14]
+          },
+          {
+            "second": 9.63,
+            "ms": 29.3,
+            "cpuMs": 4.9,
+            "timerMs": 0.4,
+            "gpuMs": 17.42,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 353,
+            "triangles": 659933,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [85, 1.6, -4.1]
+          },
+          {
+            "second": 6.72,
+            "ms": 27.5,
+            "cpuMs": 5.9,
+            "timerMs": 0.2,
+            "gpuMs": 19.15,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 326,
+            "triangles": 609994,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [85, 1.6, -110]
+          },
+          {
+            "second": 6.82,
+            "ms": 27.5,
+            "cpuMs": 4.6,
+            "timerMs": 0.6,
+            "gpuMs": 15.92,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 287,
+            "triangles": 520487,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [85, 1.6, -132.8]
+          },
+          {
+            "second": 5.16,
+            "ms": 26.9,
+            "cpuMs": 5.8,
+            "timerMs": 0.2,
+            "gpuMs": 21.34,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 439,
+            "triangles": 945478,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 189,
+            "position": [40, 1.6, -106.6]
+          },
+          {
+            "second": 5.87,
+            "ms": 26.8,
+            "cpuMs": 5.3,
+            "timerMs": 0.4,
+            "gpuMs": 17.95,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 444,
+            "triangles": 872639,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 7,
+            "position": [-26.2, 1.6, -30.1]
+          },
+          {
+            "second": 6.86,
+            "ms": 26.7,
+            "cpuMs": 4.8,
+            "timerMs": 0.5,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 269,
+            "triangles": 449481,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [85, 1.6, -143]
+          },
+          {
+            "second": 5.01,
+            "ms": 26.5,
+            "cpuMs": 4.8,
+            "timerMs": 0.3,
+            "gpuMs": 18.4,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 415,
+            "triangles": 821694,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [34.8, 1.6, -135]
+          },
+          {
+            "second": 5.94,
+            "ms": 26.5,
+            "cpuMs": 4.8,
+            "timerMs": 0.3,
+            "gpuMs": 17.9,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 369,
+            "triangles": 780998,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 502,
+            "position": [-9.3, 1.6, -30]
+          },
+          {
+            "second": 6.77,
+            "ms": 26.5,
+            "cpuMs": 5,
+            "timerMs": 0.2,
+            "gpuMs": 17.39,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 307,
+            "triangles": 573368,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [85, 1.6, -121.8]
+          }
+        ],
+        "parts": [
+          {
+            "position": [0, 2, 54],
+            "fps": 42.3,
+            "worstMs": 25,
+            "cpuMs": 4.9,
+            "gpuMs": 17.11,
+            "drawCalls": 479,
+            "triangles": 1039796
+          },
+          {
+            "position": [-7, 2, 10],
+            "fps": 43.1,
+            "worstMs": 26.3,
+            "cpuMs": 4.5,
+            "gpuMs": 18.04,
+            "drawCalls": 370,
+            "triangles": 781091
+          },
+          {
+            "position": [-66, 2, 10],
+            "fps": 43.2,
+            "worstMs": 25.5,
+            "cpuMs": 3.9,
+            "gpuMs": 15.78,
+            "drawCalls": 380,
+            "triangles": 715095
+          },
+          {
+            "position": [-76, 2, 57],
+            "fps": 51.6,
+            "worstMs": 21.4,
+            "cpuMs": 3.4,
+            "gpuMs": 14.64,
+            "drawCalls": 286,
+            "triangles": 434337
+          },
+          {
+            "position": [-127, 2, 65],
+            "fps": 49.6,
+            "worstMs": 22.5,
+            "cpuMs": 3.5,
+            "gpuMs": 14.77,
+            "drawCalls": 235,
+            "triangles": 323433
+          },
+          {
+            "position": [-178, 2, 65],
+            "fps": 52.5,
+            "worstMs": 20.4,
+            "cpuMs": 3.4,
+            "gpuMs": 14.9,
+            "drawCalls": 363,
+            "triangles": 580141
+          },
+          {
+            "position": [-190, 2, 16],
+            "fps": 46,
+            "worstMs": 25.9,
+            "cpuMs": 4.5,
+            "gpuMs": 15.27,
+            "drawCalls": 421,
+            "triangles": 657355
+          },
+          {
+            "position": [-190, 2, -40],
+            "fps": 49,
+            "worstMs": 21.8,
+            "cpuMs": 3.8,
+            "gpuMs": 15.7,
+            "drawCalls": 316,
+            "triangles": 424413
+          },
+          {
+            "position": [-189, 2, -95],
+            "fps": 47.9,
+            "worstMs": 22.4,
+            "cpuMs": 4,
+            "gpuMs": 15.93,
+            "drawCalls": 432,
+            "triangles": 661657
+          },
+          {
+            "position": [-141, 2, -100],
+            "fps": 45.9,
+            "worstMs": 24.3,
+            "cpuMs": 4.1,
+            "gpuMs": 16.75,
+            "drawCalls": 421,
+            "triangles": 650017
+          },
+          {
+            "position": [-86, 2, -103],
+            "fps": 46.2,
+            "worstMs": 22.9,
+            "cpuMs": 4.1,
+            "gpuMs": 16.14,
+            "drawCalls": 441,
+            "triangles": 705133
+          },
+          {
+            "position": [-89, 2, -155],
+            "fps": 49.2,
+            "worstMs": 23.5,
+            "cpuMs": 4.1,
+            "gpuMs": 15.05,
+            "drawCalls": 285,
+            "triangles": 392040
+          },
+          {
+            "position": [-144, 2, -155],
+            "fps": 51,
+            "worstMs": 21.6,
+            "cpuMs": 3.6,
+            "gpuMs": 14.57,
+            "drawCalls": 236,
+            "triangles": 289518
+          },
+          {
+            "position": [-190, 2, -164],
+            "fps": 49.3,
+            "worstMs": 23.1,
+            "cpuMs": 3.7,
+            "gpuMs": 16.37,
+            "drawCalls": 221,
+            "triangles": 277596
+          },
+          {
+            "position": [-190, 2, -219],
+            "fps": 50.4,
+            "worstMs": 22.6,
+            "cpuMs": 3.9,
+            "gpuMs": 15.85,
+            "drawCalls": 412,
+            "triangles": 637503
+          },
+          {
+            "position": [-128, 2, -220],
+            "fps": 46,
+            "worstMs": 23.3,
+            "cpuMs": 4.2,
+            "gpuMs": 16.07,
+            "drawCalls": 359,
+            "triangles": 554299
+          },
+          {
+            "position": [-76, 2, -220],
+            "fps": 47.7,
+            "worstMs": 22.4,
+            "cpuMs": 4.2,
+            "gpuMs": 16.07,
+            "drawCalls": 353,
+            "triangles": 623959
+          },
+          {
+            "position": [-40, 2, -197],
+            "fps": 44.5,
+            "worstMs": 24.8,
+            "cpuMs": 4.5,
+            "gpuMs": 16.32,
+            "drawCalls": 447,
+            "triangles": 792347
+          },
+          {
+            "position": [-40, 2, -142],
+            "fps": 45.1,
+            "worstMs": 26.2,
+            "cpuMs": 4.3,
+            "gpuMs": 17.46,
+            "drawCalls": 436,
+            "triangles": 776108
+          },
+          {
+            "position": [9, 2, -135],
+            "fps": 43.1,
+            "worstMs": 26.5,
+            "cpuMs": 4.3,
+            "gpuMs": 18.22,
+            "drawCalls": 415,
+            "triangles": 890557
+          },
+          {
+            "position": [40, 2, -107],
+            "fps": 39.8,
+            "worstMs": 32.8,
+            "cpuMs": 4.8,
+            "gpuMs": 18.11,
+            "drawCalls": 471,
+            "triangles": 1031061
+          },
+          {
+            "position": [2, 2, -90],
+            "fps": 44.7,
+            "worstMs": 24.1,
+            "cpuMs": 4.3,
+            "gpuMs": 16.51,
+            "drawCalls": 349,
+            "triangles": 713581
+          },
+          {
+            "position": [-35, 2, -73],
+            "fps": 45.1,
+            "worstMs": 24.1,
+            "cpuMs": 4,
+            "gpuMs": 17.64,
+            "drawCalls": 351,
+            "triangles": 742230
+          },
+          {
+            "position": [-20, 2, -30],
+            "fps": 41,
+            "worstMs": 26.8,
+            "cpuMs": 4.8,
+            "gpuMs": 17.91,
+            "drawCalls": 444,
+            "triangles": 902733
+          },
+          {
+            "position": [33, 2, -31],
+            "fps": 42.9,
+            "worstMs": 26.1,
+            "cpuMs": 4.6,
+            "gpuMs": 18.15,
+            "drawCalls": 487,
+            "triangles": 1012868
+          },
+          {
+            "position": [38, 2, -84],
+            "fps": 41.7,
+            "worstMs": 24.5,
+            "cpuMs": 4.1,
+            "gpuMs": 18.1,
+            "drawCalls": 427,
+            "triangles": 876730
+          },
+          {
+            "position": [85, 2, -94],
+            "fps": 42.9,
+            "worstMs": 27.5,
+            "cpuMs": 4.4,
+            "gpuMs": 19.19,
+            "drawCalls": 410,
+            "triangles": 864233
+          },
+          {
+            "position": [85, 2, -154],
+            "fps": 45.7,
+            "worstMs": 27.5,
+            "cpuMs": 4.5,
+            "gpuMs": 15.37,
+            "drawCalls": 307,
+            "triangles": 573368
+          },
+          {
+            "position": [85, 2, -207],
+            "fps": 50.7,
+            "worstMs": 24.5,
+            "cpuMs": 3.6,
+            "gpuMs": 16.11,
+            "drawCalls": 267,
+            "triangles": 488825
+          },
+          {
+            "position": [129, 2, -220],
+            "fps": 45.5,
+            "worstMs": 25.1,
+            "cpuMs": 3.6,
+            "gpuMs": 17.22,
+            "drawCalls": 258,
+            "triangles": 460437
+          },
+          {
+            "position": [181, 2, -219],
+            "fps": 46.6,
+            "worstMs": 24.2,
+            "cpuMs": 3.8,
+            "gpuMs": 17.96,
+            "drawCalls": 380,
+            "triangles": 698308
+          },
+          {
+            "position": [185, 2, -167],
+            "fps": 43.3,
+            "worstMs": 25,
+            "cpuMs": 3.8,
+            "gpuMs": 17.55,
+            "drawCalls": 366,
+            "triangles": 685082
+          },
+          {
+            "position": [185, 2, -106],
+            "fps": 46.5,
+            "worstMs": 23.8,
+            "cpuMs": 3.8,
+            "gpuMs": 16.57,
+            "drawCalls": 316,
+            "triangles": 506735
+          },
+          {
+            "position": [185, 2, -49],
+            "fps": 47.5,
+            "worstMs": 23.5,
+            "cpuMs": 3.3,
+            "gpuMs": 15.49,
+            "drawCalls": 298,
+            "triangles": 452116
+          },
+          {
+            "position": [185, 2, 6],
+            "fps": 50.8,
+            "worstMs": 22.1,
+            "cpuMs": 3.5,
+            "gpuMs": 15.75,
+            "drawCalls": 246,
+            "triangles": 355826
+          },
+          {
+            "position": [183, 2, 57],
+            "fps": 49,
+            "worstMs": 22.7,
+            "cpuMs": 3.4,
+            "gpuMs": 16.19,
+            "drawCalls": 342,
+            "triangles": 539296
+          },
+          {
+            "position": [129, 2, 60],
+            "fps": 45.9,
+            "worstMs": 22.9,
+            "cpuMs": 3.8,
+            "gpuMs": 16.5,
+            "drawCalls": 395,
+            "triangles": 691151
+          },
+          {
+            "position": [85, 2, 52],
+            "fps": 45.4,
+            "worstMs": 25.1,
+            "cpuMs": 3.9,
+            "gpuMs": 17.89,
+            "drawCalls": 446,
+            "triangles": 909069
+          },
+          {
+            "position": [85, 2, -11],
+            "fps": 39.1,
+            "worstMs": 32.1,
+            "cpuMs": 4.9,
+            "gpuMs": 17.42,
+            "drawCalls": 429,
+            "triangles": 827943
+          },
+          {
+            "position": [115, 2, -4],
+            "fps": 48,
+            "worstMs": 21.7,
+            "cpuMs": 3.9,
+            "gpuMs": 15.88,
+            "drawCalls": 305,
+            "triangles": 470867
+          }
+        ]
+      },
+      {
+        "date": "2026-12-27T18:05:26.166Z",
+        "synced": true,
+        "camera": "review",
+        "seconds": 10.03,
+        "frames": 453,
+        "averageFps": 45.2,
+        "low1PctFps": 30.8,
+        "low01PctFps": null,
+        "frameMs": {
+          "median": 22.2,
+          "p95": 26.3,
+          "p99": 29.2,
+          "worst": 34
+        },
+        "slowFrames": {
+          "over20ms": 384,
+          "over34ms": 0,
+          "over50ms": 0
+        },
+        "cpuMs": {
+          "median": 3.8,
+          "p95": 6,
+          "p99": 6.9,
+          "worst": 8.5
+        },
+        "timerMs": {
+          "median": 0.1,
+          "p95": 0.3,
+          "p99": 0.4,
+          "worst": 0.5
+        },
+        "gpuMs": {
+          "median": 16.82,
+          "p95": 19.79,
+          "p99": 20.6,
+          "worst": 21.06,
+          "samples": 436
+        },
+        "costMs": {
+          "median": 16.73,
+          "p95": 19.76,
+          "p99": 20.6,
+          "worst": 21.06
+        },
+        "drawCalls": {
+          "median": 317,
+          "p95": 440,
+          "p99": 468,
+          "worst": 487
+        },
+        "triangles": {
+          "median": 531386,
+          "p95": 898192,
+          "p99": 1003646,
+          "worst": 1039796
+        },
+        "instances": {
+          "median": 7618,
+          "p95": 7749,
+          "p99": 7799,
+          "worst": 7808
+        },
+        "programsLinked": 0,
+        "textureUploads": 0,
+        "bufferMiB": 5.15,
+        "programs": 29,
+        "materials": {
+          "visible": 54,
+          "total": 115
+        },
+        "geometries": 971,
+        "textures": 205,
+        "heapMiB": [315.2, 315],
+        "longTasks": {
+          "count": 0,
+          "totalMs": 0,
+          "worstMs": 0
+        },
+        "gc": {
+          "count": 4,
+          "major": 1,
+          "totalMs": 11.01,
+          "worstMs": 7.51
+        },
+        "worst": [
+          {
+            "second": 2.87,
+            "ms": 34,
+            "cpuMs": 4,
+            "timerMs": 0.2,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 278,
+            "triangles": 369497,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [-85.4, 1.6, -152.2]
+          },
+          {
+            "second": 5,
+            "ms": 33,
+            "cpuMs": 6.1,
+            "timerMs": 0.3,
+            "gpuMs": 19.68,
+            "gcMs": 7.51,
+            "longTaskMs": 0,
+            "drawCalls": 398,
+            "triangles": 743495,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [32.7, 1.6, -135]
+          },
+          {
+            "second": 7.38,
+            "ms": 32.6,
+            "cpuMs": 6,
+            "timerMs": 0.2,
+            "gpuMs": 18.83,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 222,
+            "triangles": 321067,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [123, 1.6, -220]
+          },
+          {
+            "second": 0.37,
+            "ms": 30.1,
+            "cpuMs": 4.3,
+            "timerMs": 0.2,
+            "gpuMs": 18.4,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 369,
+            "triangles": 783099,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 24,
+            "position": [-6.5, 1.6, 10.6]
+          },
+          {
+            "second": 5.77,
+            "ms": 29.2,
+            "cpuMs": 3.7,
+            "timerMs": 0.3,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 328,
+            "triangles": 678706,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [-35, 1.6, -43.7]
+          },
+          {
+            "second": 7.79,
+            "ms": 29,
+            "cpuMs": 6.2,
+            "timerMs": 0.3,
+            "gpuMs": 19.39,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 346,
+            "triangles": 661401,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [185, 1.6, -188.2]
+          },
+          {
+            "second": 7.51,
+            "ms": 28.7,
+            "cpuMs": 5.6,
+            "timerMs": 0.2,
+            "gpuMs": 20.48,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 205,
+            "triangles": 296947,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [152.9, 1.6, -220]
+          },
+          {
+            "second": 5.87,
+            "ms": 28.1,
+            "cpuMs": 4.3,
+            "timerMs": 0.1,
+            "gpuMs": 18.85,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 442,
+            "triangles": 870203,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 7,
+            "position": [-26.5, 1.6, -30.1]
+          },
+          {
+            "second": 7.56,
+            "ms": 27.9,
+            "cpuMs": 5.4,
+            "timerMs": 0.3,
+            "gpuMs": 19.89,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 170,
+            "triangles": 223649,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [164.7, 1.6, -220]
+          },
+          {
+            "second": 3.68,
+            "ms": 27.7,
+            "cpuMs": 8.3,
+            "timerMs": 0.2,
+            "gpuMs": 17.81,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 403,
+            "triangles": 628504,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [-178.2, 1.6, -220]
+          },
+          {
+            "second": 5.92,
+            "ms": 27.7,
+            "cpuMs": 3.9,
+            "timerMs": 0.2,
+            "gpuMs": 17.72,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 362,
+            "triangles": 758144,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [-15.3, 1.6, -30]
+          },
+          {
+            "second": 0.4,
+            "ms": 27.6,
+            "cpuMs": 4,
+            "timerMs": 0.3,
+            "gpuMs": 17.99,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 359,
+            "triangles": 767520,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [-12.7, 1.6, 10]
+          }
+        ],
+        "parts": [
+          {
+            "position": [0, 2, 55],
+            "fps": 43.7,
+            "worstMs": 23.9,
+            "cpuMs": 4.3,
+            "gpuMs": 17.41,
+            "drawCalls": 479,
+            "triangles": 1039796
+          },
+          {
+            "position": [-6, 2, 11],
+            "fps": 40.8,
+            "worstMs": 30.1,
+            "cpuMs": 3.9,
+            "gpuMs": 17.91,
+            "drawCalls": 369,
+            "triangles": 783099
+          },
+          {
+            "position": [-68, 2, 10],
+            "fps": 42.9,
+            "worstMs": 25.4,
+            "cpuMs": 4,
+            "gpuMs": 15.41,
+            "drawCalls": 367,
+            "triangles": 733647
+          },
+          {
+            "position": [-76, 2, 53],
+            "fps": 50.9,
+            "worstMs": 23.8,
+            "cpuMs": 3.5,
+            "gpuMs": 15.79,
+            "drawCalls": 283,
+            "triangles": 417993
+          },
+          {
+            "position": [-125, 2, 65],
+            "fps": 48.9,
+            "worstMs": 22.5,
+            "cpuMs": 3.2,
+            "gpuMs": 15.18,
+            "drawCalls": 237,
+            "triangles": 328344
+          },
+          {
+            "position": [-182, 2, 65],
+            "fps": 51,
+            "worstMs": 21.2,
+            "cpuMs": 3.8,
+            "gpuMs": 15.47,
+            "drawCalls": 363,
+            "triangles": 580141
+          },
+          {
+            "position": [-190, 2, 15],
+            "fps": 45.1,
+            "worstMs": 27.4,
+            "cpuMs": 4.2,
+            "gpuMs": 15.94,
+            "drawCalls": 417,
+            "triangles": 650636
+          },
+          {
+            "position": [-190, 2, -38],
+            "fps": 48.6,
+            "worstMs": 22,
+            "cpuMs": 3.9,
+            "gpuMs": 16.42,
+            "drawCalls": 316,
+            "triangles": 427161
+          },
+          {
+            "position": [-189, 2, -93],
+            "fps": 45.7,
+            "worstMs": 25.7,
+            "cpuMs": 4.4,
+            "gpuMs": 16.27,
+            "drawCalls": 437,
+            "triangles": 662143
+          },
+          {
+            "position": [-141, 2, -100],
+            "fps": 45.2,
+            "worstMs": 24,
+            "cpuMs": 4.6,
+            "gpuMs": 16.53,
+            "drawCalls": 421,
+            "triangles": 649281
+          },
+          {
+            "position": [-85, 2, -104],
+            "fps": 45.6,
+            "worstMs": 25.6,
+            "cpuMs": 4.5,
+            "gpuMs": 16.45,
+            "drawCalls": 445,
+            "triangles": 682127
+          },
+          {
+            "position": [-90, 2, -155],
+            "fps": 48.9,
+            "worstMs": 34,
+            "cpuMs": 3.9,
+            "gpuMs": 16,
+            "drawCalls": 282,
+            "triangles": 392040
+          },
+          {
+            "position": [-145, 2, -155],
+            "fps": 50.4,
+            "worstMs": 26.7,
+            "cpuMs": 3.4,
+            "gpuMs": 15.34,
+            "drawCalls": 231,
+            "triangles": 285018
+          },
+          {
+            "position": [-190, 2, -168],
+            "fps": 49.8,
+            "worstMs": 21.9,
+            "cpuMs": 3.6,
+            "gpuMs": 15.37,
+            "drawCalls": 217,
+            "triangles": 273288
+          },
+          {
+            "position": [-187, 2, -220],
+            "fps": 47.5,
+            "worstMs": 27.7,
+            "cpuMs": 4.1,
+            "gpuMs": 15.98,
+            "drawCalls": 409,
+            "triangles": 628504
+          },
+          {
+            "position": [-130, 2, -220],
+            "fps": 47.8,
+            "worstMs": 25.4,
+            "cpuMs": 3.8,
+            "gpuMs": 16.13,
+            "drawCalls": 359,
+            "triangles": 554962
+          },
+          {
+            "position": [-73, 2, -220],
+            "fps": 46.5,
+            "worstMs": 23.9,
+            "cpuMs": 3.7,
+            "gpuMs": 16.92,
+            "drawCalls": 417,
+            "triangles": 723122
+          },
+          {
+            "position": [-40, 2, -197],
+            "fps": 43.9,
+            "worstMs": 23.5,
+            "cpuMs": 4,
+            "gpuMs": 16.82,
+            "drawCalls": 447,
+            "triangles": 792347
+          },
+          {
+            "position": [-40, 2, -142],
+            "fps": 44.3,
+            "worstMs": 23.8,
+            "cpuMs": 4,
+            "gpuMs": 17.53,
+            "drawCalls": 437,
+            "triangles": 774698
+          },
+          {
+            "position": [11, 2, -135],
+            "fps": 40.3,
+            "worstMs": 33,
+            "cpuMs": 3.9,
+            "gpuMs": 19.62,
+            "drawCalls": 403,
+            "triangles": 884141
+          },
+          {
+            "position": [40, 2, -107],
+            "fps": 41.4,
+            "worstMs": 27,
+            "cpuMs": 4.5,
+            "gpuMs": 18.66,
+            "drawCalls": 468,
+            "triangles": 1025363
+          },
+          {
+            "position": [4, 2, -90],
+            "fps": 42.9,
+            "worstMs": 24.6,
+            "cpuMs": 3.6,
+            "gpuMs": 17.97,
+            "drawCalls": 348,
+            "triangles": 726172
+          },
+          {
+            "position": [-35, 2, -73],
+            "fps": 45.8,
+            "worstMs": 24.8,
+            "cpuMs": 3.6,
+            "gpuMs": 18.02,
+            "drawCalls": 353,
+            "triangles": 756192
+          },
+          {
+            "position": [-20, 2, -30],
+            "fps": 40.4,
+            "worstMs": 29.2,
+            "cpuMs": 3.9,
+            "gpuMs": 18.42,
+            "drawCalls": 447,
+            "triangles": 911463
+          },
+          {
+            "position": [34, 2, -35],
+            "fps": 42.5,
+            "worstMs": 26,
+            "cpuMs": 4.2,
+            "gpuMs": 19.26,
+            "drawCalls": 487,
+            "triangles": 1012236
+          },
+          {
+            "position": [40, 2, -84],
+            "fps": 40,
+            "worstMs": 26.6,
+            "cpuMs": 3.7,
+            "gpuMs": 19.09,
+            "drawCalls": 425,
+            "triangles": 872758
+          },
+          {
+            "position": [85, 2, -93],
+            "fps": 42.4,
+            "worstMs": 25.3,
+            "cpuMs": 3.9,
+            "gpuMs": 17.43,
+            "drawCalls": 406,
+            "triangles": 857588
+          },
+          {
+            "position": [85, 2, -154],
+            "fps": 47.6,
+            "worstMs": 22.5,
+            "cpuMs": 3.1,
+            "gpuMs": 15.93,
+            "drawCalls": 299,
+            "triangles": 557322
+          },
+          {
+            "position": [85, 2, -210],
+            "fps": 48.5,
+            "worstMs": 25.6,
+            "cpuMs": 3.2,
+            "gpuMs": 16.8,
+            "drawCalls": 266,
+            "triangles": 476245
+          },
+          {
+            "position": [130, 2, -220],
+            "fps": 39.7,
+            "worstMs": 32.6,
+            "cpuMs": 5.6,
+            "gpuMs": 20.26,
+            "drawCalls": 254,
+            "triangles": 466216
+          },
+          {
+            "position": [184, 2, -216],
+            "fps": 39.2,
+            "worstMs": 27.9,
+            "cpuMs": 4.8,
+            "gpuMs": 19.89,
+            "drawCalls": 379,
+            "triangles": 693316
+          },
+          {
+            "position": [185, 2, -158],
+            "fps": 40.2,
+            "worstMs": 29,
+            "cpuMs": 4.3,
+            "gpuMs": 18.39,
+            "drawCalls": 346,
+            "triangles": 661401
+          },
+          {
+            "position": [185, 2, -106],
+            "fps": 44.9,
+            "worstMs": 26.2,
+            "cpuMs": 3.6,
+            "gpuMs": 16.69,
+            "drawCalls": 313,
+            "triangles": 509644
+          },
+          {
+            "position": [185, 2, -47],
+            "fps": 46.5,
+            "worstMs": 23.6,
+            "cpuMs": 3.3,
+            "gpuMs": 16.33,
+            "drawCalls": 298,
+            "triangles": 454544
+          },
+          {
+            "position": [185, 2, 9],
+            "fps": 48,
+            "worstMs": 24.9,
+            "cpuMs": 3.1,
+            "gpuMs": 16.14,
+            "drawCalls": 248,
+            "triangles": 358166
+          },
+          {
+            "position": [180, 2, 59],
+            "fps": 47.6,
+            "worstMs": 23.7,
+            "cpuMs": 3.4,
+            "gpuMs": 16.69,
+            "drawCalls": 348,
+            "triangles": 564448
+          },
+          {
+            "position": [127, 2, 60],
+            "fps": 45.5,
+            "worstMs": 27.1,
+            "cpuMs": 3.7,
+            "gpuMs": 17.61,
+            "drawCalls": 404,
+            "triangles": 690905
+          },
+          {
+            "position": [85, 2, 46],
+            "fps": 43.9,
+            "worstMs": 24.5,
+            "cpuMs": 4,
+            "gpuMs": 17.14,
+            "drawCalls": 447,
+            "triangles": 914339
+          },
+          {
+            "position": [85, 2, -15],
+            "fps": 46.2,
+            "worstMs": 23.4,
+            "cpuMs": 3.6,
+            "gpuMs": 16.98,
+            "drawCalls": 407,
+            "triangles": 848032
+          },
+          {
+            "position": [115, 2, 3],
+            "fps": 47,
+            "worstMs": 27.6,
+            "cpuMs": 3.7,
+            "gpuMs": 16.49,
+            "drawCalls": 301,
+            "triangles": 467143
+          }
+        ]
+      }
+    ],
+    "walk": [
+      {
+        "date": "2026-12-27T18:01:37.417Z",
+        "synced": true,
+        "camera": "player",
+        "seconds": 15.01,
+        "frames": 585,
+        "averageFps": 39,
+        "low1PctFps": 20.7,
+        "low01PctFps": null,
+        "frameMs": {
+          "median": 25.1,
+          "p95": 31.3,
+          "p99": 35.3,
+          "worst": 93.4
+        },
+        "slowFrames": {
+          "over20ms": 565,
+          "over34ms": 9,
+          "over50ms": 1
+        },
+        "cpuMs": {
+          "median": 4.6,
+          "p95": 6.9,
+          "p99": 8.6,
+          "worst": 71.8
+        },
+        "timerMs": {
+          "median": 0.2,
+          "p95": 1,
+          "p99": 1.9,
+          "worst": 3.4
+        },
+        "gpuMs": {
+          "median": 18.91,
+          "p95": 22.78,
+          "p99": 24.78,
+          "worst": 28.18,
+          "samples": 573
+        },
+        "costMs": {
+          "median": 18.88,
+          "p95": 22.78,
+          "p99": 24.86,
+          "worst": 72.2
+        },
+        "drawCalls": {
+          "median": 415,
+          "p95": 462,
+          "p99": 476,
+          "worst": 479
+        },
+        "triangles": {
+          "median": 766237,
+          "p95": 962182,
+          "p99": 1028559,
+          "worst": 1032191
+        },
+        "instances": {
+          "median": 7725,
+          "p95": 7774,
+          "p99": 7801,
+          "worst": 7804
+        },
+        "programsLinked": 0,
+        "textureUploads": 0,
+        "bufferMiB": 2.1,
+        "programs": 29,
+        "materials": {
+          "visible": 72,
+          "total": 115
+        },
+        "geometries": 972,
+        "textures": 205,
+        "heapMiB": [315.1, 308.1],
+        "longTasks": {
+          "count": 1,
+          "totalMs": 73,
+          "worstMs": 73
+        },
+        "gc": {
+          "count": 5,
+          "major": 0,
+          "totalMs": 5.76,
+          "worstMs": 2.15
+        },
+        "worst": [
+          {
+            "second": 13.41,
+            "ms": 93.4,
+            "cpuMs": 71.8,
+            "timerMs": 0.4,
+            "gpuMs": 21.37,
+            "gcMs": 0,
+            "longTaskMs": 73,
+            "drawCalls": 317,
+            "triangles": 549808,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 20,
+            "position": [-0.1, 1.6, 11.2]
+          },
+          {
+            "second": 7.94,
+            "ms": 39.1,
+            "cpuMs": 6.8,
+            "timerMs": 0.4,
+            "gpuMs": 24.38,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 403,
+            "triangles": 740425,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [-1.5, 1.6, 38.1]
+          },
+          {
+            "second": 7.87,
+            "ms": 36.8,
+            "cpuMs": 8.6,
+            "timerMs": 0.4,
+            "gpuMs": 23.78,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 409,
+            "triangles": 749405,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [-1.6, 1.6, 38.5]
+          },
+          {
+            "second": 8.23,
+            "ms": 36.1,
+            "cpuMs": 8,
+            "timerMs": 0.3,
+            "gpuMs": 21.99,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 396,
+            "triangles": 743455,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [-1.5, 1.6, 36.7]
+          },
+          {
+            "second": 7.28,
+            "ms": 36,
+            "cpuMs": 6.1,
+            "timerMs": 0.5,
+            "gpuMs": 22.14,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 420,
+            "triangles": 763653,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [-1.7, 1.6, 41.4]
+          },
+          {
+            "second": 7.81,
+            "ms": 35.3,
+            "cpuMs": 5.8,
+            "timerMs": 0.3,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 409,
+            "triangles": 749405,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [-1.6, 1.6, 38.8]
+          },
+          {
+            "second": 11.43,
+            "ms": 35.2,
+            "cpuMs": 6.2,
+            "timerMs": 0.3,
+            "gpuMs": 22.9,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 301,
+            "triangles": 512305,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [-0.6, 1.6, 20.7]
+          },
+          {
+            "second": 8.04,
+            "ms": 34.8,
+            "cpuMs": 9.4,
+            "timerMs": 0.3,
+            "gpuMs": 23.39,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 402,
+            "triangles": 734605,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [-1.5, 1.6, 37.6]
+          },
+          {
+            "second": 8.26,
+            "ms": 34.5,
+            "cpuMs": 5.1,
+            "timerMs": 0.3,
+            "gpuMs": 21.6,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 393,
+            "triangles": 737754,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [-1.5, 1.6, 36.5]
+          },
+          {
+            "second": 12.31,
+            "ms": 33.7,
+            "cpuMs": 4.9,
+            "timerMs": 1.7,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 279,
+            "triangles": 471546,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [-0.4, 1.6, 16.3]
+          },
+          {
+            "second": 11.37,
+            "ms": 33.3,
+            "cpuMs": 5.9,
+            "timerMs": 0.2,
+            "gpuMs": 24.86,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 301,
+            "triangles": 512305,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [-0.6, 1.6, 21]
+          },
+          {
+            "second": 9.59,
+            "ms": 33.1,
+            "cpuMs": 6.8,
+            "timerMs": 0.2,
+            "gpuMs": 20.49,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 337,
+            "triangles": 624486,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [-1.1, 1.6, 29.9]
+          }
+        ],
+        "parts": [
+          {
+            "position": [-4, 2, 77],
+            "fps": 40.6,
+            "worstMs": 26.6,
+            "cpuMs": 4.5,
+            "gpuMs": 18.3,
+            "drawCalls": 479,
+            "triangles": 1032191
+          },
+          {
+            "position": [-4, 2, 75],
+            "fps": 42.5,
+            "worstMs": 25.5,
+            "cpuMs": 4.5,
+            "gpuMs": 17.73,
+            "drawCalls": 462,
+            "triangles": 997958
+          },
+          {
+            "position": [-3, 2, 73],
+            "fps": 41.5,
+            "worstMs": 26.7,
+            "cpuMs": 4.4,
+            "gpuMs": 18.21,
+            "drawCalls": 462,
+            "triangles": 961468
+          },
+          {
+            "position": [-3, 2, 71],
+            "fps": 41.5,
+            "worstMs": 27.3,
+            "cpuMs": 4.7,
+            "gpuMs": 18.23,
+            "drawCalls": 464,
+            "triangles": 966998
+          },
+          {
+            "position": [-3, 2, 69],
+            "fps": 42.2,
+            "worstMs": 27.1,
+            "cpuMs": 4.4,
+            "gpuMs": 18.26,
+            "drawCalls": 460,
+            "triangles": 962182
+          },
+          {
+            "position": [-3, 2, 67],
+            "fps": 39.6,
+            "worstMs": 27.7,
+            "cpuMs": 4.5,
+            "gpuMs": 18.85,
+            "drawCalls": 458,
+            "triangles": 956754
+          },
+          {
+            "position": [-3, 2, 66],
+            "fps": 40.3,
+            "worstMs": 29.5,
+            "cpuMs": 4.7,
+            "gpuMs": 18.23,
+            "drawCalls": 454,
+            "triangles": 941639
+          },
+          {
+            "position": [-3, 2, 64],
+            "fps": 41.4,
+            "worstMs": 26,
+            "cpuMs": 4.5,
+            "gpuMs": 18.35,
+            "drawCalls": 444,
+            "triangles": 898950
+          },
+          {
+            "position": [-3, 2, 62],
+            "fps": 41.7,
+            "worstMs": 28,
+            "cpuMs": 4.4,
+            "gpuMs": 18.43,
+            "drawCalls": 451,
+            "triangles": 914349
+          },
+          {
+            "position": [-3, 2, 60],
+            "fps": 40.8,
+            "worstMs": 28.6,
+            "cpuMs": 4.2,
+            "gpuMs": 18.73,
+            "drawCalls": 451,
+            "triangles": 913122
+          },
+          {
+            "position": [-3, 2, 58],
+            "fps": 40.5,
+            "worstMs": 28.3,
+            "cpuMs": 4.4,
+            "gpuMs": 18.45,
+            "drawCalls": 448,
+            "triangles": 910918
+          },
+          {
+            "position": [-3, 2, 56],
+            "fps": 37.1,
+            "worstMs": 31.8,
+            "cpuMs": 5.3,
+            "gpuMs": 21.5,
+            "drawCalls": 452,
+            "triangles": 913024
+          },
+          {
+            "position": [-2, 2, 54],
+            "fps": 37.6,
+            "worstMs": 31.3,
+            "cpuMs": 4.9,
+            "gpuMs": 18.78,
+            "drawCalls": 452,
+            "triangles": 909574
+          },
+          {
+            "position": [-2, 2, 52],
+            "fps": 40.4,
+            "worstMs": 27.5,
+            "cpuMs": 4.9,
+            "gpuMs": 18.7,
+            "drawCalls": 451,
+            "triangles": 871385
+          },
+          {
+            "position": [-2, 2, 51],
+            "fps": 40.1,
+            "worstMs": 27.1,
+            "cpuMs": 4.9,
+            "gpuMs": 18.56,
+            "drawCalls": 448,
+            "triangles": 836785
+          },
+          {
+            "position": [-2, 2, 49],
+            "fps": 38.6,
+            "worstMs": 27.8,
+            "cpuMs": 5.1,
+            "gpuMs": 19.66,
+            "drawCalls": 450,
+            "triangles": 821613
+          },
+          {
+            "position": [-2, 2, 47],
+            "fps": 39.2,
+            "worstMs": 28.6,
+            "cpuMs": 4.7,
+            "gpuMs": 18.93,
+            "drawCalls": 443,
+            "triangles": 791989
+          },
+          {
+            "position": [-2, 2, 45],
+            "fps": 40.8,
+            "worstMs": 26,
+            "cpuMs": 4.3,
+            "gpuMs": 18.77,
+            "drawCalls": 434,
+            "triangles": 780923
+          },
+          {
+            "position": [-2, 2, 43],
+            "fps": 41.5,
+            "worstMs": 25.5,
+            "cpuMs": 4.3,
+            "gpuMs": 18.48,
+            "drawCalls": 419,
+            "triangles": 761747
+          },
+          {
+            "position": [-2, 2, 41],
+            "fps": 36.6,
+            "worstMs": 36,
+            "cpuMs": 4.6,
+            "gpuMs": 21.8,
+            "drawCalls": 421,
+            "triangles": 765229
+          },
+          {
+            "position": [-2, 2, 39],
+            "fps": 35.7,
+            "worstMs": 36.8,
+            "cpuMs": 4.9,
+            "gpuMs": 22.59,
+            "drawCalls": 418,
+            "triangles": 759309
+          },
+          {
+            "position": [-1, 2, 38],
+            "fps": 30.9,
+            "worstMs": 39.1,
+            "cpuMs": 6.8,
+            "gpuMs": 24.29,
+            "drawCalls": 409,
+            "triangles": 749405
+          },
+          {
+            "position": [-1, 2, 36],
+            "fps": 36.9,
+            "worstMs": 34.5,
+            "cpuMs": 4.5,
+            "gpuMs": 19.64,
+            "drawCalls": 395,
+            "triangles": 738422
+          },
+          {
+            "position": [-1, 2, 34],
+            "fps": 37.1,
+            "worstMs": 31.3,
+            "cpuMs": 4.5,
+            "gpuMs": 21.2,
+            "drawCalls": 378,
+            "triangles": 701696
+          },
+          {
+            "position": [-1, 2, 32],
+            "fps": 38.4,
+            "worstMs": 28.2,
+            "cpuMs": 4.3,
+            "gpuMs": 19.31,
+            "drawCalls": 368,
+            "triangles": 679168
+          },
+          {
+            "position": [-1, 2, 30],
+            "fps": 36.7,
+            "worstMs": 33.1,
+            "cpuMs": 4.6,
+            "gpuMs": 21.73,
+            "drawCalls": 351,
+            "triangles": 643446
+          },
+          {
+            "position": [-1, 2, 28],
+            "fps": 37,
+            "worstMs": 31.1,
+            "cpuMs": 4.2,
+            "gpuMs": 19.36,
+            "drawCalls": 333,
+            "triangles": 622510
+          },
+          {
+            "position": [-1, 2, 26],
+            "fps": 40,
+            "worstMs": 27.5,
+            "cpuMs": 4.3,
+            "gpuMs": 19.09,
+            "drawCalls": 332,
+            "triangles": 605534
+          },
+          {
+            "position": [-1, 2, 24],
+            "fps": 39.1,
+            "worstMs": 32.3,
+            "cpuMs": 4.5,
+            "gpuMs": 18.37,
+            "drawCalls": 325,
+            "triangles": 576733
+          },
+          {
+            "position": [-1, 2, 23],
+            "fps": 39.9,
+            "worstMs": 31.5,
+            "cpuMs": 4.6,
+            "gpuMs": 18.71,
+            "drawCalls": 317,
+            "triangles": 548409
+          },
+          {
+            "position": [-1, 2, 21],
+            "fps": 32.1,
+            "worstMs": 35.2,
+            "cpuMs": 5.5,
+            "gpuMs": 22.9,
+            "drawCalls": 305,
+            "triangles": 518225
+          },
+          {
+            "position": [0, 2, 19],
+            "fps": 36.3,
+            "worstMs": 33.1,
+            "cpuMs": 5.1,
+            "gpuMs": 18.8,
+            "drawCalls": 297,
+            "triangles": 510841
+          },
+          {
+            "position": [0, 2, 17],
+            "fps": 38.8,
+            "worstMs": 33.7,
+            "cpuMs": 5.2,
+            "gpuMs": 18.43,
+            "drawCalls": 289,
+            "triangles": 487338
+          },
+          {
+            "position": [0, 2, 15],
+            "fps": 39.8,
+            "worstMs": 28.1,
+            "cpuMs": 4.3,
+            "gpuMs": 18.07,
+            "drawCalls": 279,
+            "triangles": 471546
+          },
+          {
+            "position": [0, 2, 13],
+            "fps": 40.8,
+            "worstMs": 30.2,
+            "cpuMs": 4,
+            "gpuMs": 18.32,
+            "drawCalls": 277,
+            "triangles": 470182
+          },
+          {
+            "position": [0, 2, 11],
+            "fps": 38.2,
+            "worstMs": 93.4,
+            "cpuMs": 4.8,
+            "gpuMs": 19.42,
+            "drawCalls": 363,
+            "triangles": 699266
+          },
+          {
+            "position": [-2, 2, 11],
+            "fps": 38,
+            "worstMs": 30.4,
+            "cpuMs": 4.9,
+            "gpuMs": 19.09,
+            "drawCalls": 377,
+            "triangles": 734885
+          },
+          {
+            "position": [-4, 2, 11],
+            "fps": 39.1,
+            "worstMs": 27.3,
+            "cpuMs": 4.8,
+            "gpuMs": 19.3,
+            "drawCalls": 377,
+            "triangles": 746325
+          },
+          {
+            "position": [-5, 2, 11],
+            "fps": 39.2,
+            "worstMs": 27.2,
+            "cpuMs": 4.5,
+            "gpuMs": 19.55,
+            "drawCalls": 375,
+            "triangles": 768055
+          },
+          {
+            "position": [-5, 2, 11],
+            "fps": 39.9,
+            "worstMs": 27.1,
+            "cpuMs": 4.2,
+            "gpuMs": 19.5,
+            "drawCalls": 374,
+            "triangles": 768055
+          }
+        ]
+      },
+      {
+        "date": "2026-12-27T18:05:43.974Z",
+        "synced": true,
+        "camera": "player",
+        "seconds": 15.01,
+        "frames": 596,
+        "averageFps": 39.7,
+        "low1PctFps": 23.1,
+        "low01PctFps": null,
+        "frameMs": {
+          "median": 25.3,
+          "p95": 27.8,
+          "p99": 29.8,
+          "worst": 88.2
+        },
+        "slowFrames": {
+          "over20ms": 579,
+          "over34ms": 2,
+          "over50ms": 1
+        },
+        "cpuMs": {
+          "median": 4.3,
+          "p95": 5.9,
+          "p99": 7.3,
+          "worst": 67.3
+        },
+        "timerMs": {
+          "median": 0.2,
+          "p95": 1,
+          "p99": 1.6,
+          "worst": 2.8
+        },
+        "gpuMs": {
+          "median": 19.52,
+          "p95": 20.65,
+          "p99": 21.32,
+          "worst": 22.08,
+          "samples": 586
+        },
+        "costMs": {
+          "median": 19.5,
+          "p95": 20.66,
+          "p99": 21.44,
+          "worst": 67.4
+        },
+        "drawCalls": {
+          "median": 414,
+          "p95": 462,
+          "p99": 476,
+          "worst": 478
+        },
+        "triangles": {
+          "median": 763653,
+          "p95": 961468,
+          "p99": 1028559,
+          "worst": 1032191
+        },
+        "instances": {
+          "median": 7724,
+          "p95": 7774,
+          "p99": 7801,
+          "worst": 7803
+        },
+        "programsLinked": 0,
+        "textureUploads": 0,
+        "bufferMiB": 2.14,
+        "programs": 29,
+        "materials": {
+          "visible": 72,
+          "total": 115
+        },
+        "geometries": 972,
+        "textures": 205,
+        "heapMiB": [323.6, 309.7],
+        "longTasks": {
+          "count": 1,
+          "totalMs": 68,
+          "worstMs": 68
+        },
+        "gc": {
+          "count": 5,
+          "major": 0,
+          "totalMs": 4.52,
+          "worstMs": 1.38
+        },
+        "worst": [
+          {
+            "second": 13.37,
+            "ms": 88.2,
+            "cpuMs": 67.3,
+            "timerMs": 0.1,
+            "gpuMs": 19.6,
+            "gcMs": 0,
+            "longTaskMs": 68,
+            "drawCalls": 283,
+            "triangles": 465442,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 20,
+            "position": [-0.1, 1.6, 11.3]
+          },
+          {
+            "second": 10.83,
+            "ms": 34.3,
+            "cpuMs": 4.2,
+            "timerMs": 0.2,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 318,
+            "triangles": 548437,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [-0.7, 1.6, 23.6]
+          },
+          {
+            "second": 11.95,
+            "ms": 32.7,
+            "cpuMs": 4.4,
+            "timerMs": 0.5,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 290,
+            "triangles": 496065,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [-0.4, 1.6, 18.1]
+          },
+          {
+            "second": 4.78,
+            "ms": 30.8,
+            "cpuMs": 6.2,
+            "timerMs": 0.3,
+            "gpuMs": 20.58,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 447,
+            "triangles": 890068,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [-2.4, 1.6, 53.8]
+          },
+          {
+            "second": 4.73,
+            "ms": 30.3,
+            "cpuMs": 6.2,
+            "timerMs": 0.5,
+            "gpuMs": 21.11,
+            "gcMs": 1.38,
+            "longTaskMs": 0,
+            "drawCalls": 451,
+            "triangles": 897796,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [-2.4, 1.6, 54.1]
+          },
+          {
+            "second": 4.59,
+            "ms": 29.8,
+            "cpuMs": 5.2,
+            "timerMs": 0.3,
+            "gpuMs": 20.6,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 451,
+            "triangles": 909574,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [-2.4, 1.6, 54.8]
+          },
+          {
+            "second": 5.25,
+            "ms": 29.8,
+            "cpuMs": 5.1,
+            "timerMs": 0.4,
+            "gpuMs": 19.43,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 448,
+            "triangles": 836785,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [-2.3, 1.6, 51.5]
+          },
+          {
+            "second": 4.95,
+            "ms": 29.5,
+            "cpuMs": 7.3,
+            "timerMs": 0.6,
+            "gpuMs": 20.98,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 451,
+            "triangles": 871385,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [-2.4, 1.6, 53]
+          },
+          {
+            "second": 9.3,
+            "ms": 29.4,
+            "cpuMs": 3.9,
+            "timerMs": 0.2,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 352,
+            "triangles": 666726,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [-1.2, 1.6, 31.3]
+          },
+          {
+            "second": 0.68,
+            "ms": 29,
+            "cpuMs": 4.3,
+            "timerMs": 0.2,
+            "gpuMs": 19.65,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 458,
+            "triangles": 941924,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [-3.5, 1.6, 74.3]
+          },
+          {
+            "second": 5.17,
+            "ms": 29,
+            "cpuMs": 4.8,
+            "timerMs": 0.2,
+            "gpuMs": 18.75,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 447,
+            "triangles": 836689,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [-2.3, 1.6, 51.9]
+          },
+          {
+            "second": 11.69,
+            "ms": 28.8,
+            "cpuMs": 4.9,
+            "timerMs": 0.2,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 296,
+            "triangles": 505081,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [-0.5, 1.6, 19.3]
+          }
+        ],
+        "parts": [
+          {
+            "position": [-4, 2, 77],
+            "fps": 39.2,
+            "worstMs": 28.2,
+            "cpuMs": 4.9,
+            "gpuMs": 19.13,
+            "drawCalls": 478,
+            "triangles": 1032191
+          },
+          {
+            "position": [-4, 2, 75],
+            "fps": 40.2,
+            "worstMs": 29,
+            "cpuMs": 4.5,
+            "gpuMs": 19.03,
+            "drawCalls": 462,
+            "triangles": 997958
+          },
+          {
+            "position": [-3, 2, 73],
+            "fps": 39.2,
+            "worstMs": 27.2,
+            "cpuMs": 4.9,
+            "gpuMs": 19.09,
+            "drawCalls": 464,
+            "triangles": 965130
+          },
+          {
+            "position": [-3, 2, 71],
+            "fps": 39.5,
+            "worstMs": 27.3,
+            "cpuMs": 4.6,
+            "gpuMs": 19.19,
+            "drawCalls": 464,
+            "triangles": 966998
+          },
+          {
+            "position": [-3, 2, 69],
+            "fps": 40,
+            "worstMs": 26.4,
+            "cpuMs": 4.1,
+            "gpuMs": 19.19,
+            "drawCalls": 460,
+            "triangles": 962182
+          },
+          {
+            "position": [-3, 2, 67],
+            "fps": 39.5,
+            "worstMs": 26.6,
+            "cpuMs": 4.5,
+            "gpuMs": 19.29,
+            "drawCalls": 459,
+            "triangles": 957033
+          },
+          {
+            "position": [-3, 2, 65],
+            "fps": 39.7,
+            "worstMs": 27.2,
+            "cpuMs": 4.3,
+            "gpuMs": 19.21,
+            "drawCalls": 453,
+            "triangles": 938349
+          },
+          {
+            "position": [-3, 2, 64],
+            "fps": 39.8,
+            "worstMs": 26.5,
+            "cpuMs": 4.4,
+            "gpuMs": 19.47,
+            "drawCalls": 444,
+            "triangles": 898950
+          },
+          {
+            "position": [-3, 2, 62],
+            "fps": 38.8,
+            "worstMs": 26.8,
+            "cpuMs": 4.6,
+            "gpuMs": 19.57,
+            "drawCalls": 451,
+            "triangles": 914349
+          },
+          {
+            "position": [-3, 2, 60],
+            "fps": 38.7,
+            "worstMs": 27.1,
+            "cpuMs": 4.7,
+            "gpuMs": 19.46,
+            "drawCalls": 451,
+            "triangles": 913122
+          },
+          {
+            "position": [-3, 2, 58],
+            "fps": 38.5,
+            "worstMs": 27,
+            "cpuMs": 4.6,
+            "gpuMs": 20.08,
+            "drawCalls": 448,
+            "triangles": 910918
+          },
+          {
+            "position": [-3, 2, 56],
+            "fps": 38,
+            "worstMs": 27.4,
+            "cpuMs": 4.4,
+            "gpuMs": 20.08,
+            "drawCalls": 451,
+            "triangles": 911408
+          },
+          {
+            "position": [-2, 2, 54],
+            "fps": 36.7,
+            "worstMs": 30.8,
+            "cpuMs": 5.9,
+            "gpuMs": 20.77,
+            "drawCalls": 451,
+            "triangles": 909574
+          },
+          {
+            "position": [-2, 2, 52],
+            "fps": 36.7,
+            "worstMs": 29.8,
+            "cpuMs": 5.1,
+            "gpuMs": 20.98,
+            "drawCalls": 451,
+            "triangles": 871385
+          },
+          {
+            "position": [-2, 2, 51],
+            "fps": 39.3,
+            "worstMs": 27.7,
+            "cpuMs": 4.5,
+            "gpuMs": 19.74,
+            "drawCalls": 448,
+            "triangles": 836785
+          },
+          {
+            "position": [-2, 2, 49],
+            "fps": 39.3,
+            "worstMs": 26.9,
+            "cpuMs": 4.4,
+            "gpuMs": 19.29,
+            "drawCalls": 450,
+            "triangles": 819265
+          },
+          {
+            "position": [-2, 2, 47],
+            "fps": 39.7,
+            "worstMs": 26.4,
+            "cpuMs": 4.5,
+            "gpuMs": 19.28,
+            "drawCalls": 443,
+            "triangles": 791989
+          },
+          {
+            "position": [-2, 2, 45],
+            "fps": 39.3,
+            "worstMs": 27.3,
+            "cpuMs": 4.2,
+            "gpuMs": 19.79,
+            "drawCalls": 433,
+            "triangles": 775593
+          },
+          {
+            "position": [-2, 2, 43],
+            "fps": 39.5,
+            "worstMs": 28.1,
+            "cpuMs": 4.4,
+            "gpuMs": 19.74,
+            "drawCalls": 419,
+            "triangles": 761747
+          },
+          {
+            "position": [-2, 2, 41],
+            "fps": 38.8,
+            "worstMs": 26.5,
+            "cpuMs": 4.5,
+            "gpuMs": 19.57,
+            "drawCalls": 421,
+            "triangles": 765229
+          },
+          {
+            "position": [-2, 2, 39],
+            "fps": 39.2,
+            "worstMs": 27.1,
+            "cpuMs": 4.2,
+            "gpuMs": 19.65,
+            "drawCalls": 418,
+            "triangles": 759309
+          },
+          {
+            "position": [-1, 2, 37],
+            "fps": 39.1,
+            "worstMs": 26.6,
+            "cpuMs": 4.3,
+            "gpuMs": 19.64,
+            "drawCalls": 407,
+            "triangles": 746217
+          },
+          {
+            "position": [-1, 2, 35],
+            "fps": 38.9,
+            "worstMs": 26.4,
+            "cpuMs": 4.1,
+            "gpuMs": 20.06,
+            "drawCalls": 395,
+            "triangles": 738422
+          },
+          {
+            "position": [-1, 2, 34],
+            "fps": 39.1,
+            "worstMs": 27.4,
+            "cpuMs": 4,
+            "gpuMs": 20.36,
+            "drawCalls": 376,
+            "triangles": 698659
+          },
+          {
+            "position": [-1, 2, 32],
+            "fps": 39.6,
+            "worstMs": 29.4,
+            "cpuMs": 3.9,
+            "gpuMs": 20.2,
+            "drawCalls": 366,
+            "triangles": 678128
+          },
+          {
+            "position": [-1, 2, 30],
+            "fps": 39.8,
+            "worstMs": 27.8,
+            "cpuMs": 4,
+            "gpuMs": 19.89,
+            "drawCalls": 349,
+            "triangles": 643234
+          },
+          {
+            "position": [-1, 2, 28],
+            "fps": 40.1,
+            "worstMs": 25.7,
+            "cpuMs": 3.8,
+            "gpuMs": 19.58,
+            "drawCalls": 333,
+            "triangles": 622510
+          },
+          {
+            "position": [-1, 2, 26],
+            "fps": 40,
+            "worstMs": 26.6,
+            "cpuMs": 3.8,
+            "gpuMs": 20.02,
+            "drawCalls": 332,
+            "triangles": 605534
+          },
+          {
+            "position": [-1, 2, 24],
+            "fps": 41.9,
+            "worstMs": 34.3,
+            "cpuMs": 3.9,
+            "gpuMs": 18.96,
+            "drawCalls": 327,
+            "triangles": 574545
+          },
+          {
+            "position": [-1, 2, 22],
+            "fps": 41.3,
+            "worstMs": 26.1,
+            "cpuMs": 3.8,
+            "gpuMs": 18.91,
+            "drawCalls": 314,
+            "triangles": 539237
+          },
+          {
+            "position": [-1, 2, 21],
+            "fps": 42.5,
+            "worstMs": 25.6,
+            "cpuMs": 3.9,
+            "gpuMs": 18.78,
+            "drawCalls": 305,
+            "triangles": 518225
+          },
+          {
+            "position": [0, 2, 19],
+            "fps": 42.5,
+            "worstMs": 32.7,
+            "cpuMs": 4.4,
+            "gpuMs": 18.85,
+            "drawCalls": 297,
+            "triangles": 510841
+          },
+          {
+            "position": [0, 2, 17],
+            "fps": 42.5,
+            "worstMs": 24.4,
+            "cpuMs": 3.8,
+            "gpuMs": 18.69,
+            "drawCalls": 289,
+            "triangles": 487338
+          },
+          {
+            "position": [0, 2, 15],
+            "fps": 42.4,
+            "worstMs": 25.3,
+            "cpuMs": 3.7,
+            "gpuMs": 18.3,
+            "drawCalls": 279,
+            "triangles": 471546
+          },
+          {
+            "position": [0, 2, 13],
+            "fps": 43.2,
+            "worstMs": 25.2,
+            "cpuMs": 3.6,
+            "gpuMs": 18.33,
+            "drawCalls": 277,
+            "triangles": 470182
+          },
+          {
+            "position": [0, 2, 11],
+            "fps": 41.2,
+            "worstMs": 88.2,
+            "cpuMs": 5.1,
+            "gpuMs": 19.34,
+            "drawCalls": 373,
+            "triangles": 724146
+          },
+          {
+            "position": [-2, 2, 11],
+            "fps": 39.2,
+            "worstMs": 28.4,
+            "cpuMs": 4.5,
+            "gpuMs": 20.01,
+            "drawCalls": 380,
+            "triangles": 738304
+          },
+          {
+            "position": [-4, 2, 11],
+            "fps": 38.7,
+            "worstMs": 28.1,
+            "cpuMs": 4.5,
+            "gpuMs": 20.17,
+            "drawCalls": 376,
+            "triangles": 766499
+          },
+          {
+            "position": [-5, 2, 11],
+            "fps": 38.5,
+            "worstMs": 28.8,
+            "cpuMs": 4.5,
+            "gpuMs": 20.44,
+            "drawCalls": 374,
+            "triangles": 768055
+          },
+          {
+            "position": [-5, 2, 11],
+            "fps": 38.1,
+            "worstMs": 27.7,
+            "cpuMs": 4.5,
+            "gpuMs": 20.42,
+            "drawCalls": 374,
+            "triangles": 768055
+          }
+        ]
+      }
+    ],
+    "machinery": [
+      {
+        "date": "2026-12-27T18:01:54.989Z",
+        "synced": true,
+        "camera": "review",
+        "seconds": 15.01,
+        "frames": 599,
+        "averageFps": 39.9,
+        "low1PctFps": 28.8,
+        "low01PctFps": null,
+        "frameMs": {
+          "median": 25,
+          "p95": 29.7,
+          "p99": 33.7,
+          "worst": 36.8
+        },
+        "slowFrames": {
+          "over20ms": 569,
+          "over34ms": 3,
+          "over50ms": 0
+        },
+        "cpuMs": {
+          "median": 4.4,
+          "p95": 7.3,
+          "p99": 10,
+          "worst": 12.3
+        },
+        "timerMs": {
+          "median": 0.2,
+          "p95": 0.5,
+          "p99": 0.7,
+          "worst": 0.9
+        },
+        "gpuMs": {
+          "median": 19.23,
+          "p95": 21.44,
+          "p99": 23.04,
+          "worst": 23.73,
+          "samples": 579
+        },
+        "costMs": {
+          "median": 19.15,
+          "p95": 21.42,
+          "p99": 23.04,
+          "worst": 23.73
+        },
+        "drawCalls": {
+          "median": 325,
+          "p95": 451,
+          "p99": 459,
+          "worst": 460
+        },
+        "triangles": {
+          "median": 635297,
+          "p95": 816039,
+          "p99": 828916,
+          "worst": 841804
+        },
+        "instances": {
+          "median": 7618,
+          "p95": 7755,
+          "p99": 7763,
+          "worst": 7764
+        },
+        "programsLinked": 0,
+        "textureUploads": 0,
+        "bufferMiB": 2.11,
+        "programs": 29,
+        "materials": {
+          "visible": 61,
+          "total": 115
+        },
+        "geometries": 972,
+        "textures": 205,
+        "heapMiB": [322.9, 315.4],
+        "longTasks": {
+          "count": 0,
+          "totalMs": 0,
+          "worstMs": 0
+        },
+        "gc": {
+          "count": 5,
+          "major": 0,
+          "totalMs": 6.08,
+          "worstMs": 2.33
+        },
+        "worst": [
+          {
+            "second": 6.04,
+            "ms": 36.8,
+            "cpuMs": 11.5,
+            "timerMs": 0.4,
+            "gpuMs": 23.04,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 324,
+            "triangles": 591924,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [7.2, 1.6, -188.3]
+          },
+          {
+            "second": 3.73,
+            "ms": 35.1,
+            "cpuMs": 3.7,
+            "timerMs": 0.3,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 354,
+            "triangles": 678191,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [11.6, 1.6, -202]
+          },
+          {
+            "second": 10.09,
+            "ms": 34.1,
+            "cpuMs": 11.3,
+            "timerMs": 0.3,
+            "gpuMs": 18.79,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 460,
+            "triangles": 813139,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [6, 1.6, -160.8]
+          },
+          {
+            "second": 10,
+            "ms": 34,
+            "cpuMs": 9.2,
+            "timerMs": 0.2,
+            "gpuMs": 19.47,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 459,
+            "triangles": 816503,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [6.2, 1.6, -161.4]
+          },
+          {
+            "second": 3.98,
+            "ms": 33.9,
+            "cpuMs": 11.4,
+            "timerMs": 0.5,
+            "gpuMs": 18.77,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 323,
+            "triangles": 664356,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [10.5, 1.6, -201]
+          },
+          {
+            "second": 5,
+            "ms": 33.7,
+            "cpuMs": 9.7,
+            "timerMs": 0.6,
+            "gpuMs": 19.54,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 293,
+            "triangles": 601349,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [10, 1.6, -193.9]
+          },
+          {
+            "second": 5.16,
+            "ms": 33.3,
+            "cpuMs": 4.3,
+            "timerMs": 0.6,
+            "gpuMs": 20.64,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 294,
+            "triangles": 598267,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [10, 1.6, -192.9]
+          },
+          {
+            "second": 10.19,
+            "ms": 33.3,
+            "cpuMs": 12.3,
+            "timerMs": 0.2,
+            "gpuMs": 18.45,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 459,
+            "triangles": 811981,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [6, 1.6, -160.1]
+          },
+          {
+            "second": 4.12,
+            "ms": 32,
+            "cpuMs": 8.6,
+            "timerMs": 0.3,
+            "gpuMs": 19.27,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 309,
+            "triangles": 640404,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [10.1, 1.6, -200.1]
+          },
+          {
+            "second": 4.83,
+            "ms": 31.6,
+            "cpuMs": 6.9,
+            "timerMs": 0.6,
+            "gpuMs": 19.86,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 294,
+            "triangles": 603936,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [10, 1.6, -195.2]
+          },
+          {
+            "second": 6.18,
+            "ms": 31.4,
+            "cpuMs": 5.4,
+            "timerMs": 0.3,
+            "gpuMs": 22.32,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 332,
+            "triangles": 604520,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [7.1, 1.6, -187.3]
+          },
+          {
+            "second": 4.97,
+            "ms": 31.3,
+            "cpuMs": 6.1,
+            "timerMs": 0.9,
+            "gpuMs": 19.4,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 292,
+            "triangles": 598440,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [10, 1.6, -194.2]
+          }
+        ],
+        "parts": [
+          {
+            "position": [28, 2, -215],
+            "fps": 36.7,
+            "worstMs": 28.3,
+            "cpuMs": 4.3,
+            "gpuMs": 21.49,
+            "drawCalls": 387,
+            "triangles": 841804
+          },
+          {
+            "position": [28, 2, -212],
+            "fps": 37.9,
+            "worstMs": 28.7,
+            "cpuMs": 4.1,
+            "gpuMs": 20.6,
+            "drawCalls": 387,
+            "triangles": 828916
+          },
+          {
+            "position": [27, 2, -210],
+            "fps": 39.4,
+            "worstMs": 28.1,
+            "cpuMs": 4.2,
+            "gpuMs": 19.96,
+            "drawCalls": 396,
+            "triangles": 811210
+          },
+          {
+            "position": [26, 2, -207],
+            "fps": 40.5,
+            "worstMs": 26.7,
+            "cpuMs": 4.1,
+            "gpuMs": 19.76,
+            "drawCalls": 376,
+            "triangles": 770962
+          },
+          {
+            "position": [24, 2, -205],
+            "fps": 40.1,
+            "worstMs": 27.6,
+            "cpuMs": 3.8,
+            "gpuMs": 19.57,
+            "drawCalls": 263,
+            "triangles": 573474
+          },
+          {
+            "position": [23, 2, -204],
+            "fps": 42.2,
+            "worstMs": 30.7,
+            "cpuMs": 3.7,
+            "gpuMs": 19.39,
+            "drawCalls": 230,
+            "triangles": 479660
+          },
+          {
+            "position": [21, 2, -202],
+            "fps": 43.3,
+            "worstMs": 25,
+            "cpuMs": 3.4,
+            "gpuMs": 17.85,
+            "drawCalls": 213,
+            "triangles": 391026
+          },
+          {
+            "position": [18, 2, -202],
+            "fps": 45.1,
+            "worstMs": 29.9,
+            "cpuMs": 3.7,
+            "gpuMs": 17.96,
+            "drawCalls": 215,
+            "triangles": 400618
+          },
+          {
+            "position": [15, 2, -202],
+            "fps": 44.7,
+            "worstMs": 27.3,
+            "cpuMs": 4.3,
+            "gpuMs": 17.75,
+            "drawCalls": 273,
+            "triangles": 538286
+          },
+          {
+            "position": [13, 2, -202],
+            "fps": 42.3,
+            "worstMs": 35.1,
+            "cpuMs": 4.5,
+            "gpuMs": 18.82,
+            "drawCalls": 354,
+            "triangles": 678191
+          },
+          {
+            "position": [11, 2, -201],
+            "fps": 36.2,
+            "worstMs": 33.9,
+            "cpuMs": 6.1,
+            "gpuMs": 19.35,
+            "drawCalls": 351,
+            "triangles": 701817
+          },
+          {
+            "position": [10, 2, -199],
+            "fps": 37,
+            "worstMs": 29.8,
+            "cpuMs": 6.9,
+            "gpuMs": 19.42,
+            "drawCalls": 305,
+            "triangles": 636036
+          },
+          {
+            "position": [10, 2, -196],
+            "fps": 36.4,
+            "worstMs": 31.6,
+            "cpuMs": 5.5,
+            "gpuMs": 20.13,
+            "drawCalls": 297,
+            "triangles": 604980
+          },
+          {
+            "position": [10, 2, -193],
+            "fps": 36.4,
+            "worstMs": 33.7,
+            "cpuMs": 6.1,
+            "gpuMs": 20.64,
+            "drawCalls": 297,
+            "triangles": 608904
+          },
+          {
+            "position": [10, 2, -191],
+            "fps": 36.1,
+            "worstMs": 30.5,
+            "cpuMs": 5.5,
+            "gpuMs": 19.64,
+            "drawCalls": 302,
+            "triangles": 614177
+          },
+          {
+            "position": [8, 2, -189],
+            "fps": 37.3,
+            "worstMs": 31.1,
+            "cpuMs": 5.3,
+            "gpuMs": 21.12,
+            "drawCalls": 318,
+            "triangles": 628272
+          },
+          {
+            "position": [7, 2, -187],
+            "fps": 34.5,
+            "worstMs": 36.8,
+            "cpuMs": 5.5,
+            "gpuMs": 21.25,
+            "drawCalls": 347,
+            "triangles": 643358
+          },
+          {
+            "position": [7, 2, -185],
+            "fps": 39.3,
+            "worstMs": 29.1,
+            "cpuMs": 4.9,
+            "gpuMs": 19.5,
+            "drawCalls": 356,
+            "triangles": 668536
+          },
+          {
+            "position": [8, 2, -182],
+            "fps": 39.6,
+            "worstMs": 30.4,
+            "cpuMs": 5.4,
+            "gpuMs": 19.86,
+            "drawCalls": 366,
+            "triangles": 689129
+          },
+          {
+            "position": [8, 2, -179],
+            "fps": 38.9,
+            "worstMs": 28.7,
+            "cpuMs": 5.3,
+            "gpuMs": 19.34,
+            "drawCalls": 405,
+            "triangles": 750999
+          },
+          {
+            "position": [8, 2, -177],
+            "fps": 38.6,
+            "worstMs": 28,
+            "cpuMs": 5.4,
+            "gpuMs": 19.78,
+            "drawCalls": 412,
+            "triangles": 755163
+          },
+          {
+            "position": [8, 2, -174],
+            "fps": 37.9,
+            "worstMs": 27.7,
+            "cpuMs": 5.2,
+            "gpuMs": 20.03,
+            "drawCalls": 412,
+            "triangles": 753200
+          },
+          {
+            "position": [9, 2, -172],
+            "fps": 39.7,
+            "worstMs": 29,
+            "cpuMs": 4.3,
+            "gpuMs": 19.99,
+            "drawCalls": 436,
+            "triangles": 803196
+          },
+          {
+            "position": [9, 2, -169],
+            "fps": 37.5,
+            "worstMs": 29.3,
+            "cpuMs": 4.5,
+            "gpuMs": 20.7,
+            "drawCalls": 434,
+            "triangles": 803582
+          },
+          {
+            "position": [9, 2, -166],
+            "fps": 37.8,
+            "worstMs": 29.5,
+            "cpuMs": 4.8,
+            "gpuMs": 19.95,
+            "drawCalls": 432,
+            "triangles": 807029
+          },
+          {
+            "position": [7, 2, -164],
+            "fps": 41.1,
+            "worstMs": 25.7,
+            "cpuMs": 4.5,
+            "gpuMs": 18.43,
+            "drawCalls": 448,
+            "triangles": 819717
+          },
+          {
+            "position": [6, 2, -162],
+            "fps": 38.7,
+            "worstMs": 34.1,
+            "cpuMs": 5.6,
+            "gpuMs": 18.94,
+            "drawCalls": 460,
+            "triangles": 828017
+          },
+          {
+            "position": [6, 2, -159],
+            "fps": 40.8,
+            "worstMs": 33.3,
+            "cpuMs": 4.7,
+            "gpuMs": 18.56,
+            "drawCalls": 459,
+            "triangles": 819227
+          },
+          {
+            "position": [6, 2, -156],
+            "fps": 41.9,
+            "worstMs": 25.7,
+            "cpuMs": 4.3,
+            "gpuMs": 18.56,
+            "drawCalls": 453,
+            "triangles": 814968
+          },
+          {
+            "position": [6, 2, -154],
+            "fps": 41.3,
+            "worstMs": 26.5,
+            "cpuMs": 4.2,
+            "gpuMs": 18.84,
+            "drawCalls": 397,
+            "triangles": 736723
+          },
+          {
+            "position": [6, 2, -151],
+            "fps": 40.4,
+            "worstMs": 26.9,
+            "cpuMs": 4.1,
+            "gpuMs": 19.29,
+            "drawCalls": 384,
+            "triangles": 735733
+          },
+          {
+            "position": [6, 2, -148],
+            "fps": 41.2,
+            "worstMs": 26.9,
+            "cpuMs": 4,
+            "gpuMs": 18.44,
+            "drawCalls": 374,
+            "triangles": 706546
+          },
+          {
+            "position": [6, 2, -146],
+            "fps": 42.9,
+            "worstMs": 26.2,
+            "cpuMs": 4.2,
+            "gpuMs": 18.58,
+            "drawCalls": 286,
+            "triangles": 530170
+          },
+          {
+            "position": [5, 2, -143],
+            "fps": 43.3,
+            "worstMs": 27.3,
+            "cpuMs": 3.7,
+            "gpuMs": 18.55,
+            "drawCalls": 317,
+            "triangles": 552306
+          },
+          {
+            "position": [4, 2, -141],
+            "fps": 42.3,
+            "worstMs": 29.3,
+            "cpuMs": 4.2,
+            "gpuMs": 18.67,
+            "drawCalls": 331,
+            "triangles": 565434
+          },
+          {
+            "position": [2, 2, -140],
+            "fps": 41.4,
+            "worstMs": 25.4,
+            "cpuMs": 4.2,
+            "gpuMs": 18.72,
+            "drawCalls": 316,
+            "triangles": 512190
+          },
+          {
+            "position": [-1, 2, -139],
+            "fps": 41.9,
+            "worstMs": 26.2,
+            "cpuMs": 3.9,
+            "gpuMs": 18.82,
+            "drawCalls": 320,
+            "triangles": 523738
+          },
+          {
+            "position": [-3, 2, -140],
+            "fps": 41.3,
+            "worstMs": 26.7,
+            "cpuMs": 4.1,
+            "gpuMs": 18.86,
+            "drawCalls": 331,
+            "triangles": 550393
+          },
+          {
+            "position": [-6, 2, -140],
+            "fps": 40.4,
+            "worstMs": 25.9,
+            "cpuMs": 4.1,
+            "gpuMs": 19.32,
+            "drawCalls": 325,
+            "triangles": 532756
+          },
+          {
+            "position": [-8, 2, -141],
+            "fps": 41.8,
+            "worstMs": 28.1,
+            "cpuMs": 4.1,
+            "gpuMs": 18.54,
+            "drawCalls": 323,
+            "triangles": 533282
+          }
+        ]
+      },
+      {
+        "date": "2026-12-27T18:06:01.568Z",
+        "synced": true,
+        "camera": "review",
+        "seconds": 15.01,
+        "frames": 609,
+        "averageFps": 40.6,
+        "low1PctFps": 28.7,
+        "low01PctFps": null,
+        "frameMs": {
+          "median": 24.7,
+          "p95": 28.2,
+          "p99": 31.8,
+          "worst": 38
+        },
+        "slowFrames": {
+          "over20ms": 578,
+          "over34ms": 3,
+          "over50ms": 0
+        },
+        "cpuMs": {
+          "median": 4.1,
+          "p95": 5.8,
+          "p99": 7.1,
+          "worst": 7.7
+        },
+        "timerMs": {
+          "median": 0.2,
+          "p95": 0.5,
+          "p99": 0.6,
+          "worst": 0.7
+        },
+        "gpuMs": {
+          "median": 19.26,
+          "p95": 21.73,
+          "p99": 23.3,
+          "worst": 24.27,
+          "samples": 584
+        },
+        "costMs": {
+          "median": 19.21,
+          "p95": 21.73,
+          "p99": 23.26,
+          "worst": 24.27
+        },
+        "drawCalls": {
+          "median": 325,
+          "p95": 451,
+          "p99": 459,
+          "worst": 460
+        },
+        "triangles": {
+          "median": 635297,
+          "p95": 816039,
+          "p99": 828916,
+          "worst": 841804
+        },
+        "instances": {
+          "median": 7617,
+          "p95": 7755,
+          "p99": 7763,
+          "worst": 7764
+        },
+        "programsLinked": 0,
+        "textureUploads": 0,
+        "bufferMiB": 2.15,
+        "programs": 29,
+        "materials": {
+          "visible": 61,
+          "total": 115
+        },
+        "geometries": 972,
+        "textures": 205,
+        "heapMiB": [324.2, 304.1],
+        "longTasks": {
+          "count": 0,
+          "totalMs": 0,
+          "worstMs": 0
+        },
+        "gc": {
+          "count": 5,
+          "major": 1,
+          "totalMs": 31.08,
+          "worstMs": 27.08
+        },
+        "worst": [
+          {
+            "second": 5.88,
+            "ms": 38,
+            "cpuMs": 4.3,
+            "timerMs": 0.3,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 316,
+            "triangles": 581384,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [7.7, 1.6, -189.4]
+          },
+          {
+            "second": 15.01,
+            "ms": 36.8,
+            "cpuMs": 7.7,
+            "timerMs": 0,
+            "gpuMs": 17.97,
+            "gcMs": 27.08,
+            "longTaskMs": 0,
+            "drawCalls": 314,
+            "triangles": 519522,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [-9.5, 1.6, -141]
+          },
+          {
+            "second": 2.24,
+            "ms": 34.8,
+            "cpuMs": 4,
+            "timerMs": 0.6,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 209,
+            "triangles": 389556,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [21.7, 1.6, -202.7]
+          },
+          {
+            "second": 4.37,
+            "ms": 33.9,
+            "cpuMs": 4,
+            "timerMs": 0.3,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 295,
+            "triangles": 602222,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [10, 1.6, -198.4]
+          },
+          {
+            "second": 2.62,
+            "ms": 33,
+            "cpuMs": 3.1,
+            "timerMs": 0.3,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 206,
+            "triangles": 375533,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [19.4, 1.6, -202]
+          },
+          {
+            "second": 12.44,
+            "ms": 32.5,
+            "cpuMs": 3.5,
+            "timerMs": 0.3,
+            "gpuMs": 17.94,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 264,
+            "triangles": 493786,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [5.7, 1.6, -144.4]
+          },
+          {
+            "second": 1.8,
+            "ms": 31.8,
+            "cpuMs": 4.1,
+            "timerMs": 0.3,
+            "gpuMs": 20.43,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 234,
+            "triangles": 489256,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [23.9, 1.6, -204.9]
+          },
+          {
+            "second": 6.24,
+            "ms": 31.7,
+            "cpuMs": 3.5,
+            "timerMs": 0.4,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 336,
+            "triangles": 610342,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [7.1, 1.6, -186.9]
+          },
+          {
+            "second": 3.27,
+            "ms": 31.3,
+            "cpuMs": 3.6,
+            "timerMs": 0.2,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 243,
+            "triangles": 471620,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [14.8, 1.6, -202]
+          },
+          {
+            "second": 7.18,
+            "ms": 31.3,
+            "cpuMs": 5.5,
+            "timerMs": 0.4,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 379,
+            "triangles": 698341,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [7.7, 1.6, -180.3]
+          },
+          {
+            "second": 6.13,
+            "ms": 30.8,
+            "cpuMs": 5.5,
+            "timerMs": 0.5,
+            "gpuMs": 23.26,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 328,
+            "triangles": 600052,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [7, 1.6, -187.7]
+          },
+          {
+            "second": 0.08,
+            "ms": 30.6,
+            "cpuMs": 3.9,
+            "timerMs": 0.2,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 375,
+            "triangles": 823528,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [28, 1.6, -215.7]
+          }
+        ],
+        "parts": [
+          {
+            "position": [28, 2, -215],
+            "fps": 36.3,
+            "worstMs": 30.6,
+            "cpuMs": 4,
+            "gpuMs": 22.42,
+            "drawCalls": 387,
+            "triangles": 841804
+          },
+          {
+            "position": [28, 2, -212],
+            "fps": 37.7,
+            "worstMs": 28.8,
+            "cpuMs": 4.3,
+            "gpuMs": 21.24,
+            "drawCalls": 387,
+            "triangles": 828916
+          },
+          {
+            "position": [27, 2, -210],
+            "fps": 37.6,
+            "worstMs": 30,
+            "cpuMs": 4.4,
+            "gpuMs": 20.75,
+            "drawCalls": 397,
+            "triangles": 814670
+          },
+          {
+            "position": [26, 2, -208],
+            "fps": 39.5,
+            "worstMs": 26.7,
+            "cpuMs": 4,
+            "gpuMs": 19.99,
+            "drawCalls": 376,
+            "triangles": 770962
+          },
+          {
+            "position": [24, 2, -205],
+            "fps": 40.3,
+            "worstMs": 31.8,
+            "cpuMs": 4.2,
+            "gpuMs": 20.43,
+            "drawCalls": 263,
+            "triangles": 573474
+          },
+          {
+            "position": [23, 2, -204],
+            "fps": 41.5,
+            "worstMs": 34.8,
+            "cpuMs": 3.6,
+            "gpuMs": 19.71,
+            "drawCalls": 231,
+            "triangles": 480372
+          },
+          {
+            "position": [20, 2, -202],
+            "fps": 42.2,
+            "worstMs": 33,
+            "cpuMs": 3.3,
+            "gpuMs": 19.42,
+            "drawCalls": 213,
+            "triangles": 390372
+          },
+          {
+            "position": [18, 2, -202],
+            "fps": 43.2,
+            "worstMs": 24.9,
+            "cpuMs": 3.5,
+            "gpuMs": 18.18,
+            "drawCalls": 215,
+            "triangles": 400326
+          },
+          {
+            "position": [15, 2, -202],
+            "fps": 46.1,
+            "worstMs": 31.3,
+            "cpuMs": 3.4,
+            "gpuMs": 17.54,
+            "drawCalls": 269,
+            "triangles": 527710
+          },
+          {
+            "position": [13, 2, -202],
+            "fps": 43.2,
+            "worstMs": 25.8,
+            "cpuMs": 3.8,
+            "gpuMs": 18.73,
+            "drawCalls": 358,
+            "triangles": 687461
+          },
+          {
+            "position": [11, 2, -201],
+            "fps": 41.6,
+            "worstMs": 27,
+            "cpuMs": 3.8,
+            "gpuMs": 19.18,
+            "drawCalls": 348,
+            "triangles": 699289
+          },
+          {
+            "position": [10, 2, -199],
+            "fps": 42.5,
+            "worstMs": 33.9,
+            "cpuMs": 3.8,
+            "gpuMs": 19.26,
+            "drawCalls": 305,
+            "triangles": 636036
+          },
+          {
+            "position": [10, 2, -196],
+            "fps": 39.9,
+            "worstMs": 25.9,
+            "cpuMs": 3.7,
+            "gpuMs": 19.81,
+            "drawCalls": 297,
+            "triangles": 604980
+          },
+          {
+            "position": [10, 2, -193],
+            "fps": 39.1,
+            "worstMs": 27.9,
+            "cpuMs": 4,
+            "gpuMs": 20.87,
+            "drawCalls": 297,
+            "triangles": 608904
+          },
+          {
+            "position": [10, 2, -191],
+            "fps": 37.4,
+            "worstMs": 28.1,
+            "cpuMs": 4.2,
+            "gpuMs": 20.99,
+            "drawCalls": 302,
+            "triangles": 614177
+          },
+          {
+            "position": [8, 2, -190],
+            "fps": 38.3,
+            "worstMs": 38,
+            "cpuMs": 4.2,
+            "gpuMs": 21.63,
+            "drawCalls": 318,
+            "triangles": 626532
+          },
+          {
+            "position": [7, 2, -187],
+            "fps": 36.4,
+            "worstMs": 31.7,
+            "cpuMs": 3.9,
+            "gpuMs": 22.88,
+            "drawCalls": 347,
+            "triangles": 643358
+          },
+          {
+            "position": [7, 2, -185],
+            "fps": 40.9,
+            "worstMs": 27.7,
+            "cpuMs": 4,
+            "gpuMs": 19.49,
+            "drawCalls": 356,
+            "triangles": 668536
+          },
+          {
+            "position": [8, 2, -182],
+            "fps": 40.5,
+            "worstMs": 26.1,
+            "cpuMs": 3.9,
+            "gpuMs": 19.1,
+            "drawCalls": 366,
+            "triangles": 689129
+          },
+          {
+            "position": [8, 2, -179],
+            "fps": 40.6,
+            "worstMs": 31.3,
+            "cpuMs": 4.4,
+            "gpuMs": 19.16,
+            "drawCalls": 405,
+            "triangles": 750999
+          },
+          {
+            "position": [8, 2, -177],
+            "fps": 38.9,
+            "worstMs": 28.5,
+            "cpuMs": 4.2,
+            "gpuMs": 20.18,
+            "drawCalls": 412,
+            "triangles": 755163
+          },
+          {
+            "position": [8, 2, -174],
+            "fps": 39.5,
+            "worstMs": 27,
+            "cpuMs": 4.1,
+            "gpuMs": 19.63,
+            "drawCalls": 411,
+            "triangles": 749628
+          },
+          {
+            "position": [9, 2, -172],
+            "fps": 39.5,
+            "worstMs": 28.5,
+            "cpuMs": 4.4,
+            "gpuMs": 20.01,
+            "drawCalls": 436,
+            "triangles": 802058
+          },
+          {
+            "position": [9, 2, -169],
+            "fps": 37.4,
+            "worstMs": 29.1,
+            "cpuMs": 4.3,
+            "gpuMs": 21.09,
+            "drawCalls": 434,
+            "triangles": 804662
+          },
+          {
+            "position": [9, 2, -166],
+            "fps": 39.3,
+            "worstMs": 26.8,
+            "cpuMs": 4.3,
+            "gpuMs": 19.24,
+            "drawCalls": 432,
+            "triangles": 807029
+          },
+          {
+            "position": [7, 2, -164],
+            "fps": 40.8,
+            "worstMs": 25.6,
+            "cpuMs": 4.4,
+            "gpuMs": 18.65,
+            "drawCalls": 448,
+            "triangles": 819717
+          },
+          {
+            "position": [6, 2, -162],
+            "fps": 41.4,
+            "worstMs": 26.7,
+            "cpuMs": 4.5,
+            "gpuMs": 18.54,
+            "drawCalls": 460,
+            "triangles": 827473
+          },
+          {
+            "position": [6, 2, -159],
+            "fps": 41.3,
+            "worstMs": 25.3,
+            "cpuMs": 4.4,
+            "gpuMs": 18.63,
+            "drawCalls": 459,
+            "triangles": 819227
+          },
+          {
+            "position": [6, 2, -156],
+            "fps": 41.6,
+            "worstMs": 28.2,
+            "cpuMs": 4.5,
+            "gpuMs": 18.71,
+            "drawCalls": 451,
+            "triangles": 814604
+          },
+          {
+            "position": [6, 2, -154],
+            "fps": 41.3,
+            "worstMs": 25.4,
+            "cpuMs": 4,
+            "gpuMs": 18.72,
+            "drawCalls": 397,
+            "triangles": 736723
+          },
+          {
+            "position": [6, 2, -151],
+            "fps": 40.1,
+            "worstMs": 26.3,
+            "cpuMs": 4,
+            "gpuMs": 19.16,
+            "drawCalls": 385,
+            "triangles": 739471
+          },
+          {
+            "position": [6, 2, -149],
+            "fps": 42.3,
+            "worstMs": 26.2,
+            "cpuMs": 4.1,
+            "gpuMs": 18.46,
+            "drawCalls": 374,
+            "triangles": 706546
+          },
+          {
+            "position": [6, 2, -146],
+            "fps": 43.7,
+            "worstMs": 26.6,
+            "cpuMs": 3.9,
+            "gpuMs": 18.57,
+            "drawCalls": 287,
+            "triangles": 582768
+          },
+          {
+            "position": [5, 2, -143],
+            "fps": 43.1,
+            "worstMs": 32.5,
+            "cpuMs": 3.7,
+            "gpuMs": 18.44,
+            "drawCalls": 316,
+            "triangles": 551250
+          },
+          {
+            "position": [4, 2, -141],
+            "fps": 41.2,
+            "worstMs": 26.7,
+            "cpuMs": 4,
+            "gpuMs": 19.23,
+            "drawCalls": 333,
+            "triangles": 565566
+          },
+          {
+            "position": [2, 2, -140],
+            "fps": 42.9,
+            "worstMs": 25.2,
+            "cpuMs": 4,
+            "gpuMs": 18.76,
+            "drawCalls": 316,
+            "triangles": 516034
+          },
+          {
+            "position": [-1, 2, -139],
+            "fps": 41.1,
+            "worstMs": 27.3,
+            "cpuMs": 4.1,
+            "gpuMs": 18.96,
+            "drawCalls": 322,
+            "triangles": 530842
+          },
+          {
+            "position": [-3, 2, -140],
+            "fps": 41.2,
+            "worstMs": 26.3,
+            "cpuMs": 4,
+            "gpuMs": 18.96,
+            "drawCalls": 331,
+            "triangles": 550393
+          },
+          {
+            "position": [-6, 2, -140],
+            "fps": 41.1,
+            "worstMs": 26.9,
+            "cpuMs": 4,
+            "gpuMs": 19.34,
+            "drawCalls": 325,
+            "triangles": 532756
+          },
+          {
+            "position": [-8, 2, -141],
+            "fps": 39.8,
+            "worstMs": 36.8,
+            "cpuMs": 4.1,
+            "gpuMs": 18.47,
+            "drawCalls": 323,
+            "triangles": 533282
+          }
+        ]
+      }
+    ],
+    "interior": [
+      {
+        "date": "2026-12-27T18:02:12.838Z",
+        "synced": true,
+        "camera": "review",
+        "seconds": 15,
+        "frames": 600,
+        "averageFps": 40,
+        "low1PctFps": 31.5,
+        "low01PctFps": null,
+        "frameMs": {
+          "median": 25.1,
+          "p95": 27.7,
+          "p99": 30.1,
+          "worst": 34.7
+        },
+        "slowFrames": {
+          "over20ms": 574,
+          "over34ms": 1,
+          "over50ms": 0
+        },
+        "cpuMs": {
+          "median": 4.1,
+          "p95": 5.9,
+          "p99": 7,
+          "worst": 9.2
+        },
+        "timerMs": {
+          "median": 0.2,
+          "p95": 0.4,
+          "p99": 0.6,
+          "worst": 1.2
+        },
+        "gpuMs": {
+          "median": 19.73,
+          "p95": 21.2,
+          "p99": 22.15,
+          "worst": 22.69,
+          "samples": 576
+        },
+        "costMs": {
+          "median": 19.69,
+          "p95": 21.19,
+          "p99": 22.15,
+          "worst": 22.69
+        },
+        "drawCalls": {
+          "median": 336,
+          "p95": 381,
+          "p99": 384,
+          "worst": 385
+        },
+        "triangles": {
+          "median": 671561,
+          "p95": 759575,
+          "p99": 766941,
+          "worst": 769901
+        },
+        "instances": {
+          "median": 7641,
+          "p95": 7688,
+          "p99": 7692,
+          "worst": 7694
+        },
+        "programsLinked": 0,
+        "textureUploads": 0,
+        "bufferMiB": 2.14,
+        "programs": 29,
+        "materials": {
+          "visible": 53,
+          "total": 115
+        },
+        "geometries": 972,
+        "textures": 205,
+        "heapMiB": [332.2, 325.6],
+        "longTasks": {
+          "count": 0,
+          "totalMs": 0,
+          "worstMs": 0
+        },
+        "gc": {
+          "count": 4,
+          "major": 0,
+          "totalMs": 3.7,
+          "worstMs": 1.25
+        },
+        "worst": [
+          {
+            "second": 4.32,
+            "ms": 34.7,
+            "cpuMs": 4.2,
+            "timerMs": 0.3,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 306,
+            "triangles": 622867,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [108, 1.6, -177.7]
+          },
+          {
+            "second": 4.56,
+            "ms": 33.4,
+            "cpuMs": 4,
+            "timerMs": 0.3,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 304,
+            "triangles": 611851,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [108, 1.6, -176.7]
+          },
+          {
+            "second": 3.25,
+            "ms": 31.4,
+            "cpuMs": 6.5,
+            "timerMs": 0.4,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 325,
+            "triangles": 658312,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [108, 1.6, -182.3]
+          },
+          {
+            "second": 10.48,
+            "ms": 30.7,
+            "cpuMs": 5.4,
+            "timerMs": 0.1,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 381,
+            "triangles": 759575,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [108, 1.6, -151.4]
+          },
+          {
+            "second": 2.81,
+            "ms": 30.3,
+            "cpuMs": 3.9,
+            "timerMs": 0.3,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 335,
+            "triangles": 686532,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [108, 1.6, -184.1]
+          },
+          {
+            "second": 7.45,
+            "ms": 30.1,
+            "cpuMs": 6.5,
+            "timerMs": 0.4,
+            "gpuMs": 19.65,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 332,
+            "triangles": 650302,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [108, 1.6, -164.4]
+          },
+          {
+            "second": 1.59,
+            "ms": 30,
+            "cpuMs": 4.2,
+            "timerMs": 0.3,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 336,
+            "triangles": 671561,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [108, 1.6, -189.3]
+          },
+          {
+            "second": 12.34,
+            "ms": 29.8,
+            "cpuMs": 4.1,
+            "timerMs": 0.1,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 332,
+            "triangles": 639727,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [108, 1.6, -143.5]
+          },
+          {
+            "second": 6.47,
+            "ms": 29.5,
+            "cpuMs": 3.9,
+            "timerMs": 0.4,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 310,
+            "triangles": 586868,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [108, 1.6, -168.5]
+          },
+          {
+            "second": 7.88,
+            "ms": 29.5,
+            "cpuMs": 5.8,
+            "timerMs": 0.3,
+            "gpuMs": 20.93,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 354,
+            "triangles": 682548,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [108, 1.6, -162.5]
+          },
+          {
+            "second": 0.89,
+            "ms": 29.4,
+            "cpuMs": 4.7,
+            "timerMs": 1.2,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 336,
+            "triangles": 642243,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [108, 1.6, -192.3]
+          },
+          {
+            "second": 3.39,
+            "ms": 29.3,
+            "cpuMs": 4.4,
+            "timerMs": 0.2,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 323,
+            "triangles": 656296,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [108, 1.6, -181.6]
+          }
+        ],
+        "parts": [
+          {
+            "position": [108, 2, -195],
+            "fps": 39,
+            "worstMs": 27.8,
+            "cpuMs": 4.5,
+            "gpuMs": 20.12,
+            "drawCalls": 352,
+            "triangles": 751831
+          },
+          {
+            "position": [108, 2, -194],
+            "fps": 39,
+            "worstMs": 27.6,
+            "cpuMs": 4.3,
+            "gpuMs": 19.77,
+            "drawCalls": 352,
+            "triangles": 741665
+          },
+          {
+            "position": [108, 2, -192],
+            "fps": 40.3,
+            "worstMs": 29.4,
+            "cpuMs": 4.4,
+            "gpuMs": 19.86,
+            "drawCalls": 342,
+            "triangles": 709600
+          },
+          {
+            "position": [108, 2, -190],
+            "fps": 39.6,
+            "worstMs": 27.6,
+            "cpuMs": 4.7,
+            "gpuMs": 19.4,
+            "drawCalls": 344,
+            "triangles": 720616
+          },
+          {
+            "position": [108, 2, -189],
+            "fps": 40.9,
+            "worstMs": 30,
+            "cpuMs": 4.2,
+            "gpuMs": 18.97,
+            "drawCalls": 339,
+            "triangles": 705723
+          },
+          {
+            "position": [108, 2, -187],
+            "fps": 40.4,
+            "worstMs": 28.8,
+            "cpuMs": 4.4,
+            "gpuMs": 19.47,
+            "drawCalls": 334,
+            "triangles": 700639
+          },
+          {
+            "position": [108, 2, -186],
+            "fps": 40.3,
+            "worstMs": 28.2,
+            "cpuMs": 4.5,
+            "gpuMs": 19.65,
+            "drawCalls": 335,
+            "triangles": 699098
+          },
+          {
+            "position": [108, 2, -184],
+            "fps": 39.1,
+            "worstMs": 30.3,
+            "cpuMs": 4.2,
+            "gpuMs": 20.03,
+            "drawCalls": 335,
+            "triangles": 687640
+          },
+          {
+            "position": [108, 2, -182],
+            "fps": 40.1,
+            "worstMs": 31.4,
+            "cpuMs": 4.1,
+            "gpuMs": 20.05,
+            "drawCalls": 330,
+            "triangles": 674090
+          },
+          {
+            "position": [108, 2, -181],
+            "fps": 39,
+            "worstMs": 29.3,
+            "cpuMs": 4.1,
+            "gpuMs": 20.12,
+            "drawCalls": 323,
+            "triangles": 660042
+          },
+          {
+            "position": [108, 2, -179],
+            "fps": 40.2,
+            "worstMs": 26.1,
+            "cpuMs": 4,
+            "gpuMs": 19.69,
+            "drawCalls": 313,
+            "triangles": 631100
+          },
+          {
+            "position": [108, 2, -178],
+            "fps": 40.1,
+            "worstMs": 34.7,
+            "cpuMs": 4.1,
+            "gpuMs": 20.17,
+            "drawCalls": 307,
+            "triangles": 625776
+          },
+          {
+            "position": [108, 2, -176],
+            "fps": 41.2,
+            "worstMs": 33.4,
+            "cpuMs": 4,
+            "gpuMs": 19.33,
+            "drawCalls": 304,
+            "triangles": 611851
+          },
+          {
+            "position": [108, 2, -175],
+            "fps": 40.7,
+            "worstMs": 27.4,
+            "cpuMs": 4,
+            "gpuMs": 19.72,
+            "drawCalls": 308,
+            "triangles": 617533
+          },
+          {
+            "position": [108, 2, -173],
+            "fps": 39.3,
+            "worstMs": 29.1,
+            "cpuMs": 4,
+            "gpuMs": 20.5,
+            "drawCalls": 309,
+            "triangles": 628881
+          },
+          {
+            "position": [108, 2, -171],
+            "fps": 40.4,
+            "worstMs": 28.1,
+            "cpuMs": 3.8,
+            "gpuMs": 19.53,
+            "drawCalls": 307,
+            "triangles": 632313
+          },
+          {
+            "position": [108, 2, -170],
+            "fps": 40.5,
+            "worstMs": 27.6,
+            "cpuMs": 3.8,
+            "gpuMs": 19.57,
+            "drawCalls": 309,
+            "triangles": 586306
+          },
+          {
+            "position": [108, 2, -168],
+            "fps": 41,
+            "worstMs": 29.5,
+            "cpuMs": 3.9,
+            "gpuMs": 19.62,
+            "drawCalls": 312,
+            "triangles": 590385
+          },
+          {
+            "position": [108, 2, -166],
+            "fps": 40.3,
+            "worstMs": 26.3,
+            "cpuMs": 4.2,
+            "gpuMs": 19.62,
+            "drawCalls": 320,
+            "triangles": 605669
+          },
+          {
+            "position": [108, 2, -165],
+            "fps": 39.1,
+            "worstMs": 30.1,
+            "cpuMs": 4.6,
+            "gpuMs": 20.22,
+            "drawCalls": 335,
+            "triangles": 653684
+          },
+          {
+            "position": [108, 2, -163],
+            "fps": 40,
+            "worstMs": 29,
+            "cpuMs": 4.3,
+            "gpuMs": 20.71,
+            "drawCalls": 353,
+            "triangles": 679668
+          },
+          {
+            "position": [108, 2, -162],
+            "fps": 38.1,
+            "worstMs": 29.5,
+            "cpuMs": 4.2,
+            "gpuMs": 19.49,
+            "drawCalls": 355,
+            "triangles": 685230
+          },
+          {
+            "position": [108, 2, -160],
+            "fps": 40.5,
+            "worstMs": 28.5,
+            "cpuMs": 4.1,
+            "gpuMs": 19.8,
+            "drawCalls": 361,
+            "triangles": 684157
+          },
+          {
+            "position": [108, 2, -158],
+            "fps": 38.7,
+            "worstMs": 27.5,
+            "cpuMs": 3.9,
+            "gpuMs": 21.01,
+            "drawCalls": 365,
+            "triangles": 711038
+          },
+          {
+            "position": [108, 2, -157],
+            "fps": 39,
+            "worstMs": 28.5,
+            "cpuMs": 4,
+            "gpuMs": 20.36,
+            "drawCalls": 371,
+            "triangles": 716205
+          },
+          {
+            "position": [108, 2, -155],
+            "fps": 39.3,
+            "worstMs": 27.6,
+            "cpuMs": 4.1,
+            "gpuMs": 20.39,
+            "drawCalls": 385,
+            "triangles": 769491
+          },
+          {
+            "position": [108, 2, -154],
+            "fps": 39.2,
+            "worstMs": 27.5,
+            "cpuMs": 4.1,
+            "gpuMs": 20.08,
+            "drawCalls": 385,
+            "triangles": 769587
+          },
+          {
+            "position": [108, 2, -152],
+            "fps": 39,
+            "worstMs": 30.7,
+            "cpuMs": 4.1,
+            "gpuMs": 20.92,
+            "drawCalls": 385,
+            "triangles": 769901
+          },
+          {
+            "position": [108, 2, -150],
+            "fps": 39.7,
+            "worstMs": 28.1,
+            "cpuMs": 4,
+            "gpuMs": 19.48,
+            "drawCalls": 381,
+            "triangles": 759575
+          },
+          {
+            "position": [108, 2, -149],
+            "fps": 39.9,
+            "worstMs": 28.9,
+            "cpuMs": 4.1,
+            "gpuMs": 20.03,
+            "drawCalls": 369,
+            "triangles": 749740
+          },
+          {
+            "position": [108, 2, -147],
+            "fps": 40.2,
+            "worstMs": 27.6,
+            "cpuMs": 4.1,
+            "gpuMs": 19.61,
+            "drawCalls": 366,
+            "triangles": 752241
+          },
+          {
+            "position": [108, 2, -146],
+            "fps": 39.8,
+            "worstMs": 28.2,
+            "cpuMs": 4,
+            "gpuMs": 20.18,
+            "drawCalls": 359,
+            "triangles": 740823
+          },
+          {
+            "position": [108, 2, -144],
+            "fps": 39.1,
+            "worstMs": 29.8,
+            "cpuMs": 4,
+            "gpuMs": 20.41,
+            "drawCalls": 336,
+            "triangles": 657885
+          },
+          {
+            "position": [108, 2, -142],
+            "fps": 40.1,
+            "worstMs": 27.7,
+            "cpuMs": 4,
+            "gpuMs": 19.16,
+            "drawCalls": 341,
+            "triangles": 655953
+          },
+          {
+            "position": [108, 2, -141],
+            "fps": 41.4,
+            "worstMs": 28.3,
+            "cpuMs": 4,
+            "gpuMs": 19.33,
+            "drawCalls": 343,
+            "triangles": 625966
+          },
+          {
+            "position": [108, 2, -139],
+            "fps": 41.3,
+            "worstMs": 26.1,
+            "cpuMs": 3.8,
+            "gpuMs": 18.6,
+            "drawCalls": 330,
+            "triangles": 596362
+          },
+          {
+            "position": [108, 2, -138],
+            "fps": 42.8,
+            "worstMs": 25.4,
+            "cpuMs": 3.8,
+            "gpuMs": 18.25,
+            "drawCalls": 318,
+            "triangles": 557553
+          },
+          {
+            "position": [108, 2, -136],
+            "fps": 41.8,
+            "worstMs": 25.3,
+            "cpuMs": 3.9,
+            "gpuMs": 19.21,
+            "drawCalls": 367,
+            "triangles": 682528
+          },
+          {
+            "position": [108, 2, -134],
+            "fps": 40.4,
+            "worstMs": 27.3,
+            "cpuMs": 4.1,
+            "gpuMs": 19.46,
+            "drawCalls": 382,
+            "triangles": 722995
+          },
+          {
+            "position": [108, 2, -133],
+            "fps": 39.5,
+            "worstMs": 26.4,
+            "cpuMs": 4.2,
+            "gpuMs": 19.65,
+            "drawCalls": 384,
+            "triangles": 733663
+          }
+        ]
+      },
+      {
+        "date": "2026-12-27T18:06:19.449Z",
+        "synced": true,
+        "camera": "review",
+        "seconds": 15.02,
+        "frames": 591,
+        "averageFps": 39.3,
+        "low1PctFps": 30.3,
+        "low01PctFps": null,
+        "frameMs": {
+          "median": 25.6,
+          "p95": 28.6,
+          "p99": 30.5,
+          "worst": 37.4
+        },
+        "slowFrames": {
+          "over20ms": 566,
+          "over34ms": 1,
+          "over50ms": 0
+        },
+        "cpuMs": {
+          "median": 4.2,
+          "p95": 6.2,
+          "p99": 7.4,
+          "worst": 7.9
+        },
+        "timerMs": {
+          "median": 0.2,
+          "p95": 0.5,
+          "p99": 0.6,
+          "worst": 0.8
+        },
+        "gpuMs": {
+          "median": 20.07,
+          "p95": 21.81,
+          "p99": 22.62,
+          "worst": 23.21,
+          "samples": 572
+        },
+        "costMs": {
+          "median": 20.05,
+          "p95": 21.79,
+          "p99": 22.62,
+          "worst": 23.21
+        },
+        "drawCalls": {
+          "median": 332,
+          "p95": 379,
+          "p99": 384,
+          "worst": 385
+        },
+        "triangles": {
+          "median": 664409,
+          "p95": 758763,
+          "p99": 766383,
+          "worst": 769491
+        },
+        "instances": {
+          "median": 7638,
+          "p95": 7687,
+          "p99": 7692,
+          "worst": 7694
+        },
+        "programsLinked": 0,
+        "textureUploads": 0,
+        "bufferMiB": 2.11,
+        "programs": 29,
+        "materials": {
+          "visible": 53,
+          "total": 115
+        },
+        "geometries": 972,
+        "textures": 205,
+        "heapMiB": [320.6, 311.1],
+        "longTasks": {
+          "count": 0,
+          "totalMs": 0,
+          "worstMs": 0
+        },
+        "gc": {
+          "count": 5,
+          "major": 1,
+          "totalMs": 10.72,
+          "worstMs": 6.06
+        },
+        "worst": [
+          {
+            "second": 14.03,
+            "ms": 37.4,
+            "cpuMs": 7.7,
+            "timerMs": 0.3,
+            "gpuMs": 19.05,
+            "gcMs": 6.06,
+            "longTaskMs": 0,
+            "drawCalls": 321,
+            "triangles": 566844,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [108, 1.6, -136.3]
+          },
+          {
+            "second": 6.26,
+            "ms": 34,
+            "cpuMs": 4.1,
+            "timerMs": 0.2,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 305,
+            "triangles": 579982,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [108, 1.6, -169.4]
+          },
+          {
+            "second": 11.11,
+            "ms": 31.7,
+            "cpuMs": 6.1,
+            "timerMs": 0.2,
+            "gpuMs": 18.5,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 359,
+            "triangles": 722318,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [108, 1.6, -148.7]
+          },
+          {
+            "second": 5.79,
+            "ms": 31.2,
+            "cpuMs": 4.3,
+            "timerMs": 0.3,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 296,
+            "triangles": 549060,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [108, 1.6, -171.4]
+          },
+          {
+            "second": 7.44,
+            "ms": 30.5,
+            "cpuMs": 4.8,
+            "timerMs": 0.7,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 329,
+            "triangles": 643444,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [108, 1.6, -164.4]
+          },
+          {
+            "second": 8.04,
+            "ms": 30.5,
+            "cpuMs": 6.3,
+            "timerMs": 0.4,
+            "gpuMs": 21.29,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 352,
+            "triangles": 674776,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [108, 1.6, -161.8]
+          },
+          {
+            "second": 2.07,
+            "ms": 30.2,
+            "cpuMs": 4,
+            "timerMs": 0.2,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 331,
+            "triangles": 698329,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [108, 1.6, -187.3]
+          },
+          {
+            "second": 4.76,
+            "ms": 30.2,
+            "cpuMs": 3.9,
+            "timerMs": 0.3,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 299,
+            "triangles": 602949,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [108, 1.6, -175.8]
+          },
+          {
+            "second": 3.38,
+            "ms": 30,
+            "cpuMs": 4,
+            "timerMs": 0.1,
+            "gpuMs": 19.8,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 322,
+            "triangles": 653386,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [108, 1.6, -181.7]
+          },
+          {
+            "second": 7.87,
+            "ms": 30,
+            "cpuMs": 4.4,
+            "timerMs": 0.3,
+            "gpuMs": -1,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 349,
+            "triangles": 671604,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [108, 1.6, -162.5]
+          },
+          {
+            "second": 7.99,
+            "ms": 30,
+            "cpuMs": 6,
+            "timerMs": 0.2,
+            "gpuMs": 22.01,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 351,
+            "triangles": 677166,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [108, 1.6, -162.1]
+          },
+          {
+            "second": 1.78,
+            "ms": 29.9,
+            "cpuMs": 6.1,
+            "timerMs": 0.2,
+            "gpuMs": 19.61,
+            "gcMs": 0,
+            "longTaskMs": 0,
+            "drawCalls": 335,
+            "triangles": 700001,
+            "programsLinked": 0,
+            "textureUploads": 0,
+            "bufferKiB": 4,
+            "position": [108, 1.6, -188.5]
+          }
+        ],
+        "parts": [
+          {
+            "position": [108, 2, -195],
+            "fps": 38.8,
+            "worstMs": 28.9,
+            "cpuMs": 4.5,
+            "gpuMs": 20.14,
+            "drawCalls": 350,
+            "triangles": 751831
+          },
+          {
+            "position": [108, 2, -194],
+            "fps": 39.9,
+            "worstMs": 27.6,
+            "cpuMs": 4.4,
+            "gpuMs": 19.07,
+            "drawCalls": 348,
+            "triangles": 736529
+          },
+          {
+            "position": [108, 2, -192],
+            "fps": 41.3,
+            "worstMs": 28.7,
+            "cpuMs": 4.3,
+            "gpuMs": 19.15,
+            "drawCalls": 336,
+            "triangles": 698312
+          },
+          {
+            "position": [108, 2, -190],
+            "fps": 40.1,
+            "worstMs": 27,
+            "cpuMs": 4.3,
+            "gpuMs": 19.48,
+            "drawCalls": 334,
+            "triangles": 701384
+          },
+          {
+            "position": [108, 2, -189],
+            "fps": 39.8,
+            "worstMs": 29.9,
+            "cpuMs": 4.3,
+            "gpuMs": 19.7,
+            "drawCalls": 335,
+            "triangles": 700001
+          },
+          {
+            "position": [108, 2, -187],
+            "fps": 39.4,
+            "worstMs": 30.2,
+            "cpuMs": 4.3,
+            "gpuMs": 20.12,
+            "drawCalls": 333,
+            "triangles": 699229
+          },
+          {
+            "position": [108, 2, -186],
+            "fps": 38.2,
+            "worstMs": 27.7,
+            "cpuMs": 4.2,
+            "gpuMs": 20.56,
+            "drawCalls": 334,
+            "triangles": 697688
+          },
+          {
+            "position": [108, 2, -184],
+            "fps": 37.7,
+            "worstMs": 29.5,
+            "cpuMs": 4.7,
+            "gpuMs": 20.36,
+            "drawCalls": 334,
+            "triangles": 686230
+          },
+          {
+            "position": [108, 2, -182],
+            "fps": 39.2,
+            "worstMs": 30,
+            "cpuMs": 4.2,
+            "gpuMs": 20.12,
+            "drawCalls": 328,
+            "triangles": 671252
+          },
+          {
+            "position": [108, 2, -181],
+            "fps": 39.8,
+            "worstMs": 27.1,
+            "cpuMs": 4,
+            "gpuMs": 19.94,
+            "drawCalls": 321,
+            "triangles": 657132
+          },
+          {
+            "position": [108, 2, -179],
+            "fps": 38.9,
+            "worstMs": 29.6,
+            "cpuMs": 3.9,
+            "gpuMs": 20.83,
+            "drawCalls": 312,
+            "triangles": 628190
+          },
+          {
+            "position": [108, 2, -178],
+            "fps": 39,
+            "worstMs": 27.5,
+            "cpuMs": 3.8,
+            "gpuMs": 20.64,
+            "drawCalls": 305,
+            "triangles": 623952
+          },
+          {
+            "position": [108, 2, -176],
+            "fps": 39.5,
+            "worstMs": 30.2,
+            "cpuMs": 4.1,
+            "gpuMs": 19.99,
+            "drawCalls": 302,
+            "triangles": 610027
+          },
+          {
+            "position": [108, 2, -174],
+            "fps": 39.8,
+            "worstMs": 26.5,
+            "cpuMs": 4,
+            "gpuMs": 20.08,
+            "drawCalls": 304,
+            "triangles": 623841
+          },
+          {
+            "position": [108, 2, -173],
+            "fps": 39.1,
+            "worstMs": 28.5,
+            "cpuMs": 4.3,
+            "gpuMs": 20.02,
+            "drawCalls": 303,
+            "triangles": 623841
+          },
+          {
+            "position": [108, 2, -171],
+            "fps": 39.5,
+            "worstMs": 31.2,
+            "cpuMs": 4.1,
+            "gpuMs": 20.3,
+            "drawCalls": 298,
+            "triangles": 554581
+          },
+          {
+            "position": [108, 2, -170],
+            "fps": 40.8,
+            "worstMs": 34,
+            "cpuMs": 4.2,
+            "gpuMs": 19.97,
+            "drawCalls": 309,
+            "triangles": 586306
+          },
+          {
+            "position": [108, 2, -168],
+            "fps": 38.8,
+            "worstMs": 29,
+            "cpuMs": 4.9,
+            "gpuMs": 20.07,
+            "drawCalls": 309,
+            "triangles": 586306
+          },
+          {
+            "position": [108, 2, -166],
+            "fps": 38.7,
+            "worstMs": 28.1,
+            "cpuMs": 4.1,
+            "gpuMs": 20.16,
+            "drawCalls": 317,
+            "triangles": 604605
+          },
+          {
+            "position": [108, 2, -165],
+            "fps": 39.4,
+            "worstMs": 30.5,
+            "cpuMs": 4.6,
+            "gpuMs": 20.11,
+            "drawCalls": 333,
+            "triangles": 652644
+          },
+          {
+            "position": [108, 2, -163],
+            "fps": 39.3,
+            "worstMs": 30,
+            "cpuMs": 4.5,
+            "gpuMs": 20.57,
+            "drawCalls": 351,
+            "triangles": 678628
+          },
+          {
+            "position": [108, 2, -162],
+            "fps": 36.7,
+            "worstMs": 30.5,
+            "cpuMs": 4.8,
+            "gpuMs": 21.27,
+            "drawCalls": 353,
+            "triangles": 677166
+          },
+          {
+            "position": [108, 2, -160],
+            "fps": 38.2,
+            "worstMs": 27.9,
+            "cpuMs": 4.4,
+            "gpuMs": 20.48,
+            "drawCalls": 361,
+            "triangles": 684157
+          },
+          {
+            "position": [108, 2, -158],
+            "fps": 39.5,
+            "worstMs": 29.8,
+            "cpuMs": 4.1,
+            "gpuMs": 20.54,
+            "drawCalls": 363,
+            "triangles": 707668
+          },
+          {
+            "position": [108, 2, -157],
+            "fps": 39.7,
+            "worstMs": 27.7,
+            "cpuMs": 4.1,
+            "gpuMs": 19.75,
+            "drawCalls": 370,
+            "triangles": 719735
+          },
+          {
+            "position": [108, 2, -155],
+            "fps": 39,
+            "worstMs": 29.1,
+            "cpuMs": 4.6,
+            "gpuMs": 20.48,
+            "drawCalls": 385,
+            "triangles": 769491
+          },
+          {
+            "position": [108, 2, -154],
+            "fps": 38,
+            "worstMs": 29,
+            "cpuMs": 4.5,
+            "gpuMs": 21,
+            "drawCalls": 385,
+            "triangles": 769491
+          },
+          {
+            "position": [108, 2, -152],
+            "fps": 38.6,
+            "worstMs": 28.1,
+            "cpuMs": 4.1,
+            "gpuMs": 19.96,
+            "drawCalls": 383,
+            "triangles": 766129
+          },
+          {
+            "position": [108, 2, -150],
+            "fps": 39.2,
+            "worstMs": 27.5,
+            "cpuMs": 4.2,
+            "gpuMs": 19.98,
+            "drawCalls": 380,
+            "triangles": 758763
+          },
+          {
+            "position": [108, 2, -149],
+            "fps": 39.2,
+            "worstMs": 31.7,
+            "cpuMs": 4.2,
+            "gpuMs": 20.42,
+            "drawCalls": 368,
+            "triangles": 739488
+          },
+          {
+            "position": [108, 2, -147],
+            "fps": 38.5,
+            "worstMs": 28.4,
+            "cpuMs": 4.1,
+            "gpuMs": 20.41,
+            "drawCalls": 366,
+            "triangles": 752241
+          },
+          {
+            "position": [108, 2, -146],
+            "fps": 39.1,
+            "worstMs": 26.8,
+            "cpuMs": 3.8,
+            "gpuMs": 20.65,
+            "drawCalls": 355,
+            "triangles": 718303
+          },
+          {
+            "position": [108, 2, -144],
+            "fps": 39.5,
+            "worstMs": 28.7,
+            "cpuMs": 3.8,
+            "gpuMs": 20.2,
+            "drawCalls": 332,
+            "triangles": 640579
+          },
+          {
+            "position": [108, 2, -142],
+            "fps": 40.3,
+            "worstMs": 26.6,
+            "cpuMs": 3.9,
+            "gpuMs": 19.55,
+            "drawCalls": 337,
+            "triangles": 639077
+          },
+          {
+            "position": [108, 2, -141],
+            "fps": 41.1,
+            "worstMs": 25.6,
+            "cpuMs": 3.9,
+            "gpuMs": 19.14,
+            "drawCalls": 339,
+            "triangles": 620752
+          },
+          {
+            "position": [108, 2, -139],
+            "fps": 42,
+            "worstMs": 26.5,
+            "cpuMs": 3.6,
+            "gpuMs": 19.29,
+            "drawCalls": 320,
+            "triangles": 579970
+          },
+          {
+            "position": [108, 2, -138],
+            "fps": 41.2,
+            "worstMs": 26.4,
+            "cpuMs": 3.8,
+            "gpuMs": 18.95,
+            "drawCalls": 309,
+            "triangles": 547339
+          },
+          {
+            "position": [108, 2, -136],
+            "fps": 40.1,
+            "worstMs": 37.4,
+            "cpuMs": 4.8,
+            "gpuMs": 19.39,
+            "drawCalls": 363,
+            "triangles": 679644
+          },
+          {
+            "position": [108, 2, -134],
+            "fps": 38.2,
+            "worstMs": 28.3,
+            "cpuMs": 3.9,
+            "gpuMs": 19.6,
+            "drawCalls": 372,
+            "triangles": 706475
+          },
+          {
+            "position": [108, 2, -133],
+            "fps": 39.2,
+            "worstMs": 27.6,
+            "cpuMs": 4.2,
+            "gpuMs": 20.15,
+            "drawCalls": 370,
+            "triangles": 707518
+          }
+        ]
+      }
+    ]
+  },
+  "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}

@@ -129,8 +129,6 @@ export class WorldView {
   /** Merged architecture of the shared layout levels. */
   arch?: ArchLayer;
   private warmed = false;
-  /** Renders the puddles' mirror image. */
-  private mirror: (camera: T.PerspectiveCamera) => void;
   private propInstances = new Map<
     string,
     { mesh: T.InstancedMesh; index: number }[]
@@ -250,34 +248,21 @@ export class WorldView {
     this.reflection.position.y = 0.012;
     this.reflection.renderOrder = 1;
     // The mirror image is blurred by ripples: shade it with the LOW branches.
-    const draw = this.reflection.onBeforeRender,
-      below = new T.Vector3();
-    // Drawn ahead of the main image: nested inside it, three.js gives the mirror
-    // its own light state and rebuilds every material's program key twice a frame.
-    this.mirror = (camera) => {
+    const mirror = this.reflection.onBeforeRender;
+    const below = new T.Vector3();
+    this.reflection.onBeforeRender = (...args) => {
       const quality = lighting.uQuality.value;
       lighting.uQuality.value = 0;
-      camera.updateMatrixWorld();
-      this.reflection.updateMatrixWorld();
-      if (this.arch && this.warmed) {
+      if (this.arch) {
         // What the mirror sees from below the street, without the small parts
-        // its ripples hide.
-        below.copy(camera.position).setY(-camera.position.y);
+        // its ripples hide. The main image has drawn its own set by now.
+        below.copy(args[2].position).setY(-args[2].position.y);
         this.arch.cull(below, MIRROR_RANGE, 0);
         this.props.cull(below, 'LOW', this.arch.occluders);
       }
-      draw.call(
-        this.reflection,
-        renderer,
-        scene,
-        camera,
-        waterGeo,
-        reflective,
-        this.root,
-      );
+      mirror.apply(this.reflection, args);
       lighting.uQuality.value = quality;
     };
-    this.reflection.onBeforeRender = () => {};
     this.root.add(this.reflection);
     this.reflection.visible = false;
     this.root.add(this.spawnGroup);
@@ -1120,7 +1105,6 @@ export class WorldView {
     this.lamps.update(now, dt, camera, this.post.target.height);
     this.renderer.info.reset();
     this.gpu.begin();
-    if (this.reflection.visible) this.mirror(camera);
     // The loading warm-up frame draws every prop and hidden effect, so each
     // one's program compiles behind the loading screen, not on first sight.
     const hide = this.warmed ? undefined : showHidden(this.scene, this.root);
