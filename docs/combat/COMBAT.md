@@ -1,3 +1,5 @@
+> Superseded by Prompt 7: this describes the Prompt 4 combat. The current documents start at [ARCHITECTURE.md](ARCHITECTURE.md).
+
 # Weapons and combat core (Prompt 4) — 2026-10-25
 
 Five weapon tiers, an oil/fire mechanic, Fingers of God, ammo pickups and dev tools, all server-authoritative with client prediction and lag compensation. Nothing is committed or pushed; this work sits on top of the uncommitted Prompt 3.7 changes.

@@ -1,0 +1,446 @@
+{
+  "mode": "cycles",
+  "server": "production bundle",
+  "node": "v24.18.0",
+  "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+  "unit": "MiB unless named otherwise",
+  "pass": true,
+  "lateGrowth": 0.07,
+  "start": {
+    "seconds": 2,
+    "rss": 257.93,
+    "heapUsed": 24.09,
+    "heapTotal": 153.24,
+    "external": 7.02,
+    "arrayBuffers": 0.14,
+    "young": 128,
+    "scavenges": 66,
+    "resources": {
+      "TCPServerWrap": 1,
+      "PipeWrap": 1,
+      "Timeout": 2
+    }
+  },
+  "cycles": [
+    {
+      "cycle": 1,
+      "playing": {
+        "seconds": 8,
+        "rss": 259.15,
+        "heapUsed": 26.7,
+        "heapTotal": 156.5,
+        "external": 7.21,
+        "arrayBuffers": 0.33,
+        "young": 128,
+        "scavenges": 67,
+        "resources": {
+          "TCPServerWrap": 1,
+          "PipeWrap": 1,
+          "TCPSocketWrap": 8,
+          "Timeout": 2
+        }
+      },
+      "empty": {
+        "seconds": 10,
+        "rss": 261.29,
+        "heapUsed": 26.9,
+        "heapTotal": 157.15,
+        "external": 7.2,
+        "arrayBuffers": 0.33,
+        "young": 128,
+        "scavenges": 67,
+        "resources": {
+          "TCPServerWrap": 1,
+          "PipeWrap": 1,
+          "TCPSocketWrap": 1,
+          "Timeout": 2
+        }
+      }
+    },
+    {
+      "cycle": 2,
+      "playing": {
+        "seconds": 16,
+        "rss": 260.14,
+        "heapUsed": 27.25,
+        "heapTotal": 156.9,
+        "external": 7.21,
+        "arrayBuffers": 0.33,
+        "young": 128,
+        "scavenges": 67,
+        "resources": {
+          "TCPServerWrap": 1,
+          "PipeWrap": 1,
+          "TCPSocketWrap": 8,
+          "Timeout": 2
+        }
+      },
+      "empty": {
+        "seconds": 18,
+        "rss": 260.19,
+        "heapUsed": 27.06,
+        "heapTotal": 156.9,
+        "external": 7.2,
+        "arrayBuffers": 0.33,
+        "young": 128,
+        "scavenges": 67,
+        "resources": {
+          "TCPServerWrap": 1,
+          "PipeWrap": 1,
+          "TCPSocketWrap": 1,
+          "Timeout": 2
+        }
+      }
+    },
+    {
+      "cycle": 3,
+      "playing": {
+        "seconds": 24,
+        "rss": 259.94,
+        "heapUsed": 27.23,
+        "heapTotal": 157.15,
+        "external": 7.21,
+        "arrayBuffers": 0.33,
+        "young": 128,
+        "scavenges": 67,
+        "resources": {
+          "TCPServerWrap": 1,
+          "PipeWrap": 1,
+          "TCPSocketWrap": 8,
+          "Timeout": 2
+        }
+      },
+      "empty": {
+        "seconds": 26,
+        "rss": 259.36,
+        "heapUsed": 27.1,
+        "heapTotal": 156.9,
+        "external": 7.2,
+        "arrayBuffers": 0.33,
+        "young": 128,
+        "scavenges": 67,
+        "resources": {
+          "TCPServerWrap": 1,
+          "PipeWrap": 1,
+          "TCPSocketWrap": 1,
+          "Timeout": 2
+        }
+      }
+    },
+    {
+      "cycle": 4,
+      "playing": {
+        "seconds": 32,
+        "rss": 260.14,
+        "heapUsed": 27.34,
+        "heapTotal": 157.15,
+        "external": 7.21,
+        "arrayBuffers": 0.33,
+        "young": 128,
+        "scavenges": 68,
+        "resources": {
+          "TCPServerWrap": 1,
+          "PipeWrap": 1,
+          "TCPSocketWrap": 8,
+          "Timeout": 2
+        }
+      },
+      "empty": {
+        "seconds": 34,
+        "rss": 260.17,
+        "heapUsed": 27.14,
+        "heapTotal": 156.65,
+        "external": 7.2,
+        "arrayBuffers": 0.33,
+        "young": 128,
+        "scavenges": 68,
+        "resources": {
+          "TCPServerWrap": 1,
+          "PipeWrap": 1,
+          "TCPSocketWrap": 1,
+          "Timeout": 2
+        }
+      }
+    },
+    {
+      "cycle": 5,
+      "playing": {
+        "seconds": 40,
+        "rss": 260.11,
+        "heapUsed": 27.34,
+        "heapTotal": 156.9,
+        "external": 7.27,
+        "arrayBuffers": 0.39,
+        "young": 128,
+        "scavenges": 69,
+        "resources": {
+          "TCPServerWrap": 1,
+          "PipeWrap": 1,
+          "TCPSocketWrap": 8,
+          "Timeout": 2
+        }
+      },
+      "empty": {
+        "seconds": 42,
+        "rss": 260.29,
+        "heapUsed": 27.15,
+        "heapTotal": 156.9,
+        "external": 7.27,
+        "arrayBuffers": 0.39,
+        "young": 128,
+        "scavenges": 69,
+        "resources": {
+          "TCPServerWrap": 1,
+          "PipeWrap": 1,
+          "TCPSocketWrap": 1,
+          "Timeout": 2
+        }
+      }
+    },
+    {
+      "cycle": 6,
+      "playing": {
+        "seconds": 48,
+        "rss": 260.7,
+        "heapUsed": 27.32,
+        "heapTotal": 157.15,
+        "external": 7.27,
+        "arrayBuffers": 0.39,
+        "young": 128,
+        "scavenges": 70,
+        "resources": {
+          "TCPServerWrap": 1,
+          "PipeWrap": 1,
+          "TCPSocketWrap": 8,
+          "Timeout": 2
+        }
+      },
+      "empty": {
+        "seconds": 50,
+        "rss": 260.29,
+        "heapUsed": 27.17,
+        "heapTotal": 156.65,
+        "external": 7.27,
+        "arrayBuffers": 0.39,
+        "young": 128,
+        "scavenges": 70,
+        "resources": {
+          "TCPServerWrap": 1,
+          "PipeWrap": 1,
+          "TCPSocketWrap": 1,
+          "Timeout": 2
+        }
+      }
+    },
+    {
+      "cycle": 7,
+      "playing": {
+        "seconds": 56,
+        "rss": 260.29,
+        "heapUsed": 27.46,
+        "heapTotal": 156.9,
+        "external": 7.27,
+        "arrayBuffers": 0.39,
+        "young": 128,
+        "scavenges": 71,
+        "resources": {
+          "TCPServerWrap": 1,
+          "PipeWrap": 1,
+          "TCPSocketWrap": 8,
+          "Timeout": 2
+        }
+      },
+      "empty": {
+        "seconds": 58,
+        "rss": 260.55,
+        "heapUsed": 27.18,
+        "heapTotal": 156.9,
+        "external": 7.27,
+        "arrayBuffers": 0.39,
+        "young": 128,
+        "scavenges": 71,
+        "resources": {
+          "TCPServerWrap": 1,
+          "PipeWrap": 1,
+          "TCPSocketWrap": 1,
+          "Timeout": 2
+        }
+      }
+    },
+    {
+      "cycle": 8,
+      "playing": {
+        "seconds": 64,
+        "rss": 261.76,
+        "heapUsed": 27.43,
+        "heapTotal": 157.15,
+        "external": 7.27,
+        "arrayBuffers": 0.39,
+        "young": 128,
+        "scavenges": 72,
+        "resources": {
+          "TCPServerWrap": 1,
+          "PipeWrap": 1,
+          "TCPSocketWrap": 8,
+          "Timeout": 2
+        }
+      },
+      "empty": {
+        "seconds": 66,
+        "rss": 261.78,
+        "heapUsed": 27.2,
+        "heapTotal": 156.65,
+        "external": 7.27,
+        "arrayBuffers": 0.39,
+        "young": 128,
+        "scavenges": 72,
+        "resources": {
+          "TCPServerWrap": 1,
+          "PipeWrap": 1,
+          "TCPSocketWrap": 1,
+          "Timeout": 2
+        }
+      }
+    },
+    {
+      "cycle": 9,
+      "playing": {
+        "seconds": 72,
+        "rss": 260.39,
+        "heapUsed": 27.41,
+        "heapTotal": 156.9,
+        "external": 7.27,
+        "arrayBuffers": 0.39,
+        "young": 128,
+        "scavenges": 73,
+        "resources": {
+          "TCPServerWrap": 1,
+          "PipeWrap": 1,
+          "TCPSocketWrap": 8,
+          "Timeout": 2
+        }
+      },
+      "empty": {
+        "seconds": 74,
+        "rss": 260.54,
+        "heapUsed": 27.21,
+        "heapTotal": 156.9,
+        "external": 7.27,
+        "arrayBuffers": 0.39,
+        "young": 128,
+        "scavenges": 73,
+        "resources": {
+          "TCPServerWrap": 1,
+          "PipeWrap": 1,
+          "TCPSocketWrap": 1,
+          "Timeout": 2
+        }
+      }
+    },
+    {
+      "cycle": 10,
+      "playing": {
+        "seconds": 80,
+        "rss": 260.38,
+        "heapUsed": 27.47,
+        "heapTotal": 157.4,
+        "external": 7.27,
+        "arrayBuffers": 0.39,
+        "young": 128,
+        "scavenges": 74,
+        "resources": {
+          "TCPServerWrap": 1,
+          "PipeWrap": 1,
+          "TCPSocketWrap": 8,
+          "Timeout": 2
+        }
+      },
+      "empty": {
+        "seconds": 82,
+        "rss": 260.51,
+        "heapUsed": 27.24,
+        "heapTotal": 157.15,
+        "external": 7.27,
+        "arrayBuffers": 0.39,
+        "young": 128,
+        "scavenges": 74,
+        "resources": {
+          "TCPServerWrap": 1,
+          "PipeWrap": 1,
+          "TCPSocketWrap": 1,
+          "Timeout": 2
+        }
+      }
+    },
+    {
+      "cycle": 11,
+      "playing": {
+        "seconds": 88,
+        "rss": 260.44,
+        "heapUsed": 27.42,
+        "heapTotal": 157.4,
+        "external": 7.27,
+        "arrayBuffers": 0.39,
+        "young": 128,
+        "scavenges": 75,
+        "resources": {
+          "TCPServerWrap": 1,
+          "PipeWrap": 1,
+          "TCPSocketWrap": 8,
+          "Timeout": 2
+        }
+      },
+      "empty": {
+        "seconds": 90,
+        "rss": 260.48,
+        "heapUsed": 27.25,
+        "heapTotal": 156.9,
+        "external": 7.27,
+        "arrayBuffers": 0.39,
+        "young": 128,
+        "scavenges": 75,
+        "resources": {
+          "TCPServerWrap": 1,
+          "PipeWrap": 1,
+          "TCPSocketWrap": 1,
+          "Timeout": 2
+        }
+      }
+    },
+    {
+      "cycle": 12,
+      "playing": {
+        "seconds": 96,
+        "rss": 261.86,
+        "heapUsed": 27.43,
+        "heapTotal": 157.15,
+        "external": 7.27,
+        "arrayBuffers": 0.39,
+        "young": 128,
+        "scavenges": 76,
+        "resources": {
+          "TCPServerWrap": 1,
+          "PipeWrap": 1,
+          "TCPSocketWrap": 8,
+          "Timeout": 2
+        }
+      },
+      "empty": {
+        "seconds": 98,
+        "rss": 260.05,
+        "heapUsed": 27.25,
+        "heapTotal": 156.9,
+        "external": 7.27,
+        "arrayBuffers": 0.39,
+        "young": 128,
+        "scavenges": 76,
+        "resources": {
+          "TCPServerWrap": 1,
+          "PipeWrap": 1,
+          "TCPSocketWrap": 1,
+          "Timeout": 2
+        }
+      }
+    }
+  ]
+}

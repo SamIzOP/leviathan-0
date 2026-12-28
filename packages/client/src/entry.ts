@@ -1,6 +1,14 @@
-// The Movement Lab is development-only: production builds drop this branch entirely.
+// The Movement Lab and the firing range are development-only: production builds drop this
+// branch entirely.
 const labReady: Promise<unknown> = import.meta.env.DEV
-  ? import('../../shared/src/movement-lab').then((m) => m.registerMovementLab())
+  ? Promise.all([
+      import('../../shared/src/movement-lab').then((m) =>
+        m.registerMovementLab(),
+      ),
+      import('../../shared/src/firing-range').then((m) =>
+        m.registerFiringRange(),
+      ),
+    ])
   : Promise.resolve();
 // Gallery assets stay behind the server's existing development gate.
 if (new URLSearchParams(location.search).get('gallery') === '1') {

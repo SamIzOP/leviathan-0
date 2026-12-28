@@ -276,10 +276,9 @@ function roofStair(k: LevelKit) {
   // World-aligned frame on the tower origin; flights run along z.
   const a = new Arch(k, 'court-roof-access/frame', 'tenements', -112, -9);
   // The house stands along the west side; the roof link lies over the last
-  // landing and the head of its flight.
+  // landing.
   stairFrame(a, 6, (i) => (i === 5 ? ['west', 'end', 'inner'] : ['west']), {
     roof: 3.2,
-    railEnd: { y: 17.15, z: 2.6 },
   });
   railing(a, [5.1, 18, -4.08], [6.6, 18, -4.08], { post: 1.4, bars: 0.2 });
   // Roof over the top landing, carried by the north posts and the house wall.
@@ -296,6 +295,10 @@ function roofStair(k: LevelKit) {
     bars: 0.2,
   });
   railing(a, [-3.06, 18.35, -4.5], [-3.06, 18.35, -0.7], {
+    post: 1.4,
+    bars: 0.2,
+  });
+  railing(a, [-1.7, 18.35, 2.56], [2.14, 18.35, 2.56], {
     post: 1.4,
     bars: 0.2,
   });

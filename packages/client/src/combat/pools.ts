@@ -168,6 +168,8 @@ export class Decals {
   private info: THREE.InstancedBufferAttribute;
   private next = 0;
   active = 0;
+  /** Where each mark is. */
+  private at = new Float32Array(this.max * 3);
   private matrix = new THREE.Matrix4();
   private quat = new THREE.Quaternion();
   private spin = new THREE.Quaternion();
@@ -191,9 +193,14 @@ export class Decals {
       },
       transparent: true,
       depthWrite: false,
+      // Multiplies what is there (0.5 = unchanged), so a mark is lit, shaded and
+      // fogged exactly like the wall it is on.
+      blending: THREE.CustomBlending,
+      blendSrc: THREE.DstColorFactor,
+      blendDst: THREE.SrcColorFactor,
       polygonOffset: true,
       polygonOffsetFactor: -2,
-      polygonOffsetUnits: -2,
+      polygonOffsetUnits: -8,
       vertexShader: `
 attribute vec2 aDecal;
 uniform float uTime, uFogDensity;
@@ -201,18 +208,18 @@ varying vec2 vUv; varying float vFog, vAlpha;
 void main() {
   vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
   gl_Position = projectionMatrix * mv;
-  vUv = vec2((aDecal.x + uv.x) * 0.5, uv.y);
+  vUv = vec2(mod(aDecal.x, 4.0) + uv.x, 3.0 - floor(aDecal.x / 4.0 + 0.01) + uv.y) * 0.25;
   vAlpha = clamp((uTime - aDecal.y) * 30.0, 0.0, 1.0);
   ${FOG_VERTEX}
 }`,
       fragmentShader: `
-uniform sampler2D map; uniform vec3 uFogColor;
+uniform sampler2D map;
 varying vec2 vUv; varying float vFog, vAlpha;
 void main() {
   vec4 t = texture2D(map, vUv);
-  float a = t.a * vAlpha;
+  float a = t.a * vAlpha * (1.0 - vFog);
   if (a < 0.01) discard;
-  gl_FragColor = vec4(mix(t.rgb, uFogColor, vFog), a);
+  gl_FragColor = vec4(mix(vec3(0.5), t.rgb, a), 1.0);
 }`,
     });
     this.mesh = new THREE.InstancedMesh(geometry, material, this.max);
@@ -221,6 +228,8 @@ void main() {
     this.mesh.renderOrder = 1;
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   }
+  /** `face` is the box that was hit: a mark near its edge slides inwards instead of
+   * hanging over it. */
   add(
     now: number,
     point: { x: number; y: number; z: number },
@@ -228,17 +237,42 @@ void main() {
     size: number,
     cell: number,
     roll: number,
+    face?: {
+      min: { x: number; y: number; z: number };
+      max: { x: number; y: number; z: number };
+    },
   ) {
+    // Marks multiply the wall: a second one on the same spot would only wash it out.
+    for (let k = 0; k < this.active; k++)
+      if (
+        Math.hypot(
+          this.at[k * 3]! - point.x,
+          this.at[k * 3 + 1]! - point.y,
+          this.at[k * 3 + 2]! - point.z,
+        ) <
+        size * 0.3
+      )
+        return;
     const i = this.next;
+    this.at.set([point.x, point.y, point.z], i * 3);
     this.next = (this.next + 1) % this.limit;
     this.active = Math.min(this.limit, this.active + 1);
     this.n.set(normal.x, normal.y, normal.z).normalize();
     this.quat.setFromUnitVectors(this.z, this.n);
     this.spin.setFromAxisAngle(this.z, roll);
     this.quat.multiply(this.spin);
-    this.pos
-      .set(point.x, point.y, point.z)
-      .addScaledVector(this.n, 0.01 + (i % 8) * 0.0015);
+    this.pos.set(point.x, point.y, point.z);
+    if (face)
+      for (const k of ['x', 'y', 'z'] as const) {
+        const room = Math.min(size * 0.45, (face.max[k] - face.min[k]) / 2);
+        if (Math.abs(normal[k]) < 0.5)
+          this.pos[k] = Math.max(
+            face.min[k] + room,
+            Math.min(face.max[k] - room, point[k]),
+          );
+      }
+    // Overlapping marks sit at slightly different heights.
+    this.pos.addScaledVector(this.n, 0.004 + (i % 8) * 0.0008);
     this.scale.set(size, size, 1);
     this.matrix.compose(this.pos, this.quat, this.scale);
     this.mesh.setMatrixAt(i, this.matrix);
@@ -274,6 +308,8 @@ export interface ParticleSpec {
   cover: number;
   gravity: number;
   drag: number;
+  /** Round by default; a spinning flat chip, or a spark drawn along its path. */
+  shape?: 'chip' | 'streak';
 }
 /** Sparks and debris: one Points draw over a pooled, compacted buffer. */
 export class Particles {
@@ -286,43 +322,70 @@ export class Particles {
   private colors: Float32Array;
   private sizes: Float32Array;
   private geometry = new THREE.BufferGeometry();
-  uniforms = { uScale: { value: 600 } };
-  // Simulation record: px py pz vx vy vz age life size r g b cover gravity drag (15).
-  private static S = 15;
+  uniforms = { uScale: { value: 600 }, uTime: { value: 0 } };
+  // Simulation record: px py pz vx vy vz age life size r g b cover gravity drag
+  // shape ground (17).
+  private static S = 17;
+  /** Velocity, and shape + a random fraction. */
+  private motion: Float32Array;
   constructor() {
     this.sim = new Float32Array(this.max * Particles.S);
     this.positions = new Float32Array(this.max * 3);
     this.colors = new Float32Array(this.max * 4);
     this.sizes = new Float32Array(this.max);
+    this.motion = new Float32Array(this.max * 4);
     const attr = (array: Float32Array, size: number) =>
       new THREE.BufferAttribute(array, size).setUsage(THREE.DynamicDrawUsage);
     this.geometry.setAttribute('position', attr(this.positions, 3));
     this.geometry.setAttribute('aColor', attr(this.colors, 4));
     this.geometry.setAttribute('aSize', attr(this.sizes, 1));
+    this.geometry.setAttribute('aMotion', attr(this.motion, 4));
     this.geometry.setDrawRange(0, 0);
     const material = premultiplied(
       new THREE.ShaderMaterial({
         uniforms: { ...this.uniforms, ...fogUniforms },
         vertexShader: `
-attribute vec4 aColor; attribute float aSize;
-uniform float uScale, uFogDensity;
-varying vec4 vColor; varying float vFog;
+attribute vec4 aColor, aMotion; attribute float aSize;
+uniform float uScale, uFogDensity, uTime;
+varying vec4 vColor; varying float vFog, vShape; varying vec2 vDir;
 void main() {
   vec4 mv = viewMatrix * vec4(position, 1.0);
   gl_Position = projectionMatrix * mv;
-  gl_PointSize = clamp(aSize * uScale / max(-mv.z, 0.05), 1.5, 64.0);
+  vShape = floor(aMotion.w);
+  float size = aSize * uScale / max(-mv.z, 0.05);
+  if (vShape > 1.5) {
+    vec4 ahead = projectionMatrix * viewMatrix * vec4(position + aMotion.xyz * 0.01, 1.0);
+    vec2 d = ahead.xy / ahead.w - gl_Position.xy / gl_Position.w;
+    d.x *= projectionMatrix[1][1] / projectionMatrix[0][0];
+    vDir = normalize(d * vec2(1.0, -1.0) + vec2(0.0, 1e-6));
+    size = clamp(size * 5.0, 7.0, 64.0);
+  } else {
+    float a = 6.2832 * fract(aMotion.w) + uTime * (8.0 + 20.0 * fract(aMotion.w * 7.0));
+    vDir = vec2(cos(a), sin(a));
+    size = clamp(size, 1.5, 64.0);
+  }
+  gl_PointSize = size;
   vColor = aColor;
   ${FOG_VERTEX}
 }`,
         fragmentShader: `
 uniform vec3 uFogColor;
-varying vec4 vColor; varying float vFog;
+varying vec4 vColor; varying float vFog, vShape; varying vec2 vDir;
 void main() {
   vec2 c = gl_PointCoord - 0.5;
-  float m = clamp(1.0 - dot(c, c) * 4.0, 0.0, 1.0);
-  m *= m;
+  vec2 r = vec2(dot(c, vDir), dot(c, vec2(-vDir.y, vDir.x)));
+  float m;
+  if (vShape < 0.5) {
+    m = clamp(1.0 - dot(c, c) * 4.0, 0.0, 1.0);
+    m *= m;
+  } else if (vShape < 1.5) {
+    // A crooked flake whose two faces catch the light differently.
+    m = step(max(abs(r.x) * 1.1 + abs(r.y) * 0.8, abs(r.y) * 1.7), 0.42);
+  } else m = exp(-r.y * r.y * 1500.0) * clamp(1.0 - 4.0 * r.x * r.x, 0.0, 1.0);
   float a = vColor.a * m;
-  vec3 rgb = mix(vColor.rgb * m, uFogColor * a, vFog);
+  float shade = vShape > 0.5 && vShape < 1.5 ? (r.x > 0.0 ? 1.25 : 0.7) : 1.0;
+  vec3 rgb = mix(vColor.rgb * m * shade, uFogColor * a, vFog);
+  if (a + rgb.r + rgb.g + rgb.b < 0.004) discard;
   gl_FragColor = vec4(rgb, a);
 }`,
       }),
@@ -342,6 +405,8 @@ void main() {
     spec: ParticleSpec,
     lifeScale = 1,
     sizeScale = 1,
+    ground = -1e9,
+    light = 1,
   ) {
     let i = this.count;
     if (i >= this.limit) {
@@ -359,12 +424,18 @@ void main() {
     s[o + 6] = 0;
     s[o + 7] = spec.life * lifeScale;
     s[o + 8] = spec.size * sizeScale;
-    s[o + 9] = spec.color.r;
-    s[o + 10] = spec.color.g;
-    s[o + 11] = spec.color.b;
+    // Sparks glow by themselves; dust and chips need light.
+    const lit = spec.cover > 0 ? light : 1;
+    s[o + 9] = spec.color.r * lit;
+    s[o + 10] = spec.color.g * lit;
+    s[o + 11] = spec.color.b * lit;
     s[o + 12] = spec.cover;
     s[o + 13] = spec.gravity;
     s[o + 14] = spec.drag;
+    s[o + 15] =
+      (spec.shape === 'streak' ? 2 : spec.shape === 'chip' ? 1 : 0) +
+      Math.random() * 0.999;
+    s[o + 16] = ground;
   }
   setLimit(limit: number) {
     this.limit = Math.min(this.max, limit);
@@ -386,8 +457,9 @@ void main() {
       const x = s[o]! + vx * dt,
         z = s[o + 2]! + vz * dt;
       let y = s[o + 1]! + vy * dt;
-      if (y < floor && vy < 0) {
-        y = floor;
+      const low = Math.max(floor, s[o + 16]!);
+      if (y < low && vy < 0) {
+        y = low;
         vy *= -0.3;
         vx *= 0.5;
         vz *= 0.5;
@@ -412,13 +484,17 @@ void main() {
       this.colors[n * 4 + 1] = s[p + 10]! * fade;
       this.colors[n * 4 + 2] = s[p + 11]! * fade;
       this.colors[n * 4 + 3] = cover * fade;
+      this.motion[n * 4] = vx;
+      this.motion[n * 4 + 1] = vy;
+      this.motion[n * 4 + 2] = vz;
+      this.motion[n * 4 + 3] = s[p + 15]!;
       this.sizes[n] = s[p + 8]! * (cover > 0.5 ? 1 : 1 - t * 0.5);
       n++;
     }
     this.count = n;
     this.geometry.setDrawRange(0, n);
     if (n) {
-      for (const name of ['position', 'aColor', 'aSize']) {
+      for (const name of ['position', 'aColor', 'aSize', 'aMotion']) {
         const a = this.geometry.getAttribute(name) as THREE.BufferAttribute;
         a.clearUpdateRanges();
         a.addUpdateRange(0, n * a.itemSize);
@@ -497,7 +573,7 @@ void main() {
   }
   gl_Position = projectionMatrix * mv;
   float col = mod(iCell, 4.0), row = floor(iCell / 4.0 + 0.01);
-  vUv = vec2((col + q.x + 0.5) * 0.25, (1.0 - row + q.y + 0.5) * 0.5);
+  vUv = vec2(col + q.x + 0.5, 3.0 - row + q.y + 0.5) * 0.25;
   vColor = iColor;
   ${FOG_VERTEX}
 }`,
@@ -555,6 +631,12 @@ void main() {
     d[o + 10] = a;
     d[o + 11] = cell;
   }
+  /** Scale the light of every quad pushed since `from`. */
+  dim(from: number, light: number) {
+    if (light === 1) return;
+    for (let i = from; i < this.count; i++)
+      for (let k = 7; k < 10; k++) this.data[i * Quads.S + k]! *= light;
+  }
   end() {
     this.geometry.instanceCount = this.count;
     if (this.count) {
@@ -563,5 +645,77 @@ void main() {
       this.buffer.needsUpdate = true;
     }
     this.mesh.visible = this.count > 0;
+  }
+}
+// --- Puffs ---------------------------------------------------------------------
+export interface Puff {
+  x: number;
+  y: number;
+  z: number;
+  vx: number;
+  vy: number;
+  vz: number;
+  t0: number;
+  life: number;
+  /** Metres across at birth and at the end. */
+  from: number;
+  to: number;
+  color: THREE.Color;
+  alpha: number;
+  cell: number;
+  mode?: number;
+}
+/** Dust, muzzle smoke and splashes: slowing, growing, fading sprites that are drawn
+ * through Quads. Oldest first when full. */
+export class Puffs {
+  readonly max = 80;
+  limit = 48;
+  private items: (Puff & { roll: number })[] = [];
+  private next = 0;
+  add(p: Puff) {
+    const i = this.next;
+    this.next = (this.next + 1) % this.limit;
+    const slot = this.items[i];
+    if (slot) Object.assign(slot, { mode: MODE.face }, p);
+    else this.items[i] = { mode: MODE.face, ...p, roll: 0 };
+    this.items[i]!.roll = Math.random() * 6.28;
+  }
+  setLimit(limit: number) {
+    if (limit === this.limit) return;
+    this.limit = Math.min(this.max, limit);
+    this.items.length = Math.min(this.items.length, this.limit);
+    this.next %= this.limit;
+  }
+  draw(q: Quads, now: number, light: number) {
+    for (const p of this.items) {
+      const age = now - p.t0;
+      if (age < 0 || age > p.life) continue;
+      const t = age / p.life,
+        // Air stops it almost at once.
+        run = (1 - Math.exp(-5 * age)) / 5,
+        size = p.from + (p.to - p.from) * (1 - (1 - t) ** 3),
+        a = p.alpha * (1 - t) ** 1.5 * Math.min(1, age * 40 + 0.4),
+        flat = p.mode !== MODE.face;
+      q.push(
+        p.x + p.vx * run,
+        p.y + p.vy * run,
+        p.z + p.vz * run,
+        size,
+        size,
+        flat ? 0 : p.roll + age * 0.4,
+        p.mode!,
+        p.cell,
+        p.color.r * light * a,
+        p.color.g * light * a,
+        p.color.b * light * a,
+        a,
+      );
+    }
+  }
+  live(now: number) {
+    return this.items.filter((p) => now >= p.t0 && now - p.t0 <= p.life).length;
+  }
+  clear() {
+    for (const p of this.items) p.t0 = -1e9;
   }
 }

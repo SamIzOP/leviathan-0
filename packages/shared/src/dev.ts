@@ -50,6 +50,12 @@ export interface DevCombat {
   botsFire: boolean;
   lagCompensation: boolean;
   movingDummies: boolean;
+  /** Every shot leaves exactly along the aim (shared rule: the client predicts it). */
+  noSpread: boolean;
+  /** Targets report damage but keep their full health. */
+  isolatedDamage: boolean;
+  /** Pace of the level's scripted targets: 0 stops them, 1 is as designed. */
+  targetSpeed: number;
   weapons: WeaponOverrides;
 }
 export const DEFAULT_DEV_COMBAT: Readonly<DevCombat> = Object.freeze({
@@ -60,6 +66,9 @@ export const DEFAULT_DEV_COMBAT: Readonly<DevCombat> = Object.freeze({
   botsFire: false,
   lagCompensation: true,
   movingDummies: false,
+  noSpread: false,
+  isolatedDamage: false,
+  targetSpeed: 1,
   weapons: {},
 });
 export const DEV_ACTIONS = [
@@ -91,6 +100,15 @@ export const DEV_ACTIONS = [
   'fill-fingers',
   'refill-ammo',
   'hurt-self',
+  // Combat stage: payloads are listed in docs/development/COMBAT_CONTRACT.md.
+  'refill-magazine',
+  'refill-reserve',
+  'reset-weapon',
+  'no-spread',
+  'isolated-damage',
+  'reset-targets',
+  'target-speed',
+  'recover-self',
 ] as const;
 /** Deterministic six-second traversal routine for synthetic and harness bots:
  * sprint, slide, slide-jump, air jump, then a wandering walk; heading changes per cycle. */

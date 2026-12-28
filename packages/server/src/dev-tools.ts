@@ -1,11 +1,14 @@
 import { randomBytes } from 'node:crypto';
 import {
+  COMBAT,
   CONFIG,
   DEFAULT_DEV_COMBAT,
   DEFAULT_TUNING,
   FINGERS,
   FIRE_BUTTON,
+  MOTION,
   OIL,
+  RELOAD_KIND,
   STATUS,
   WEAPONS,
   clearLine,
@@ -13,9 +16,12 @@ import {
   eyeOf,
   makeEntity,
   spawnEntity,
+  targetPose,
   traversalInput,
+  type CombatState,
   type Entity,
   type Input,
+  type Level,
   type Vec3,
 } from '@leviathan/shared';
 import { ALL_WEAPONS, makeDummy } from './combat-server';
@@ -32,17 +38,34 @@ export function devState(room: Room): DevState {
   });
 }
 /** Server-side weapon state edit for the host (reconciled by client prediction). */
-function editCombat(
-  player: Player,
-  edit: (c: NonNullable<Entity['combat']>) => void,
-) {
+function editCombat(player: Player, edit: (c: CombatState) => void) {
   if (!player.entity.combat) return;
   const c = cloneCombat(player.entity.combat);
   edit(c);
   player.entity = { ...player.entity, combat: c, slot: c.slot };
 }
+/** The scripted targets of a development level, at the start of their script. */
+export function levelTargets(level: Level): Entity[] {
+  return (level.targets ?? []).map((t) => {
+    const { position, velocity, yaw } = targetPose(t, 0);
+    return {
+      ...makeDummy(t.id, position, yaw),
+      velocity,
+      motion: t.crouched ? MOTION.crouch : 0,
+    };
+  });
+}
+/** Leaves no half-finished reload behind when a command changes the ammunition. */
+function endReload(c: CombatState) {
+  c.reload = c.reloadTotal = 0;
+  c.reloadKind = RELOAD_KIND.none;
+  c.inserted = false;
+}
+/** Hand-spawned robots are limited; the level's own targets do not count. */
+const crowded = (game: Game, room: Room) =>
+  room.robots.length - (game.level(room).targets?.length ?? 0) >= 16;
 /** Static range dummies along the host facing, pulled in until in clear sight. */
-function spawnRange(room: Room, player: Player, count: number) {
+function spawnRange(game: Game, room: Room, player: Player, count: number) {
   const combat = room.combat;
   if (!combat) return;
   const yaw = player.entity.yaw,
@@ -52,7 +75,7 @@ function spawnRange(room: Room, player: Player, count: number) {
   const distances = count === 1 ? [8] : [8, 15, 25, 40, 60].slice(0, count);
   const eye = eyeOf(player.entity);
   distances.forEach((distance, i) => {
-    if (room.robots.length >= 16) return;
+    if (crowded(game, room)) return;
     const side = count === 1 ? 0 : (i - (distances.length - 1) / 2) * 1.6;
     for (let d = distance; d >= 4; d -= 2) {
       const p: Vec3 = combat.ground({
@@ -94,7 +117,8 @@ export function handleDev(
   message: Extract<ClientMessage, { type: 'dev' }>,
 ) {
   const room = peer.room!,
-    player = peer.player!;
+    player = peer.player!,
+    table = room.combat?.rules().table ?? WEAPONS;
   if (room.hostId !== player.id)
     throw new Error('Developer controls require the room host.');
   const state = devState(room),
@@ -145,7 +169,6 @@ export function handleDev(
           name: `BOT ${String(number).padStart(2, '0')}`,
           token: randomBytes(32).toString('hex'),
           ready: true,
-          ping: 0,
           vote: null,
           expires: 0,
           entity: spawnEntity(
@@ -177,20 +200,18 @@ export function handleDev(
       break;
     }
     case 'spawn-dummies':
-      for (
-        let i = 0;
-        i < (message.count ?? 1) && room.robots.length < 16;
-        i++
-      ) {
+      for (let i = 0; i < (message.count ?? 1) && !crowded(game, room); i++) {
         const entity = makeEntity(randomBytes(8).toString('hex'));
         entity.type = 'robot';
         entity.position = { ...player.entity.position };
         room.robots.push(entity);
       }
       break;
-    case 'clear-dummies':
-      room.robots = [];
+    case 'clear-dummies': {
+      const own = new Set(game.level(room).targets?.map((t) => t.id));
+      room.robots = room.robots.filter((e) => own.has(e.id));
       break;
+    }
     case 'teleport':
     case 'reset-player': {
       const spawn = spawnEntity(
@@ -222,7 +243,7 @@ export function handleDev(
       break;
     case 'give-weapon': {
       const slot = message.weapon ?? 0,
-        w = WEAPONS[slot]!;
+        w = table[slot]!;
       editCombat(player, (c) => {
         c.owned |= 1 << slot;
         c.ammo[slot] = { mag: w.magazine, reserve: w.reserveMax };
@@ -236,12 +257,60 @@ export function handleDev(
       break;
     case 'refill-ammo':
       editCombat(player, (c) => {
-        const table = room.combat?.rules().table ?? [...WEAPONS];
         c.ammo = table.map((w) => ({ mag: w.magazine, reserve: w.reserveMax }));
         c.oil = OIL.flaskMax;
-        c.reload = 0;
+        endReload(c);
       });
       break;
+    case 'refill-magazine':
+      editCombat(player, (c) => {
+        c.ammo[c.slot]!.mag = table[c.slot]!.magazine;
+        endReload(c);
+      });
+      break;
+    case 'refill-reserve':
+      editCombat(player, (c) => {
+        c.ammo[c.slot]!.reserve = table[c.slot]!.reserveMax;
+      });
+      break;
+    case 'reset-weapon':
+      editCombat(player, (c) => {
+        const w = table[c.slot]!;
+        c.ammo[c.slot] = { mag: w.magazine, reserve: w.reserveStart };
+        c.cooldown = c.bloom = c.burst = 0;
+        endReload(c);
+      });
+      break;
+    case 'no-spread':
+      state.combat.noSpread = message.enabled ?? !state.combat.noSpread;
+      break;
+    case 'isolated-damage':
+      state.combat.isolatedDamage =
+        message.enabled ?? !state.combat.isolatedDamage;
+      break;
+    case 'target-speed':
+      state.combat.targetSpeed = Math.min(3, message.value ?? 1);
+      break;
+    case 'reset-targets':
+      room.robots = room.robots.map((e) => {
+        if (!((e.status ?? 0) & STATUS.dummy)) return e;
+        room.combat?.status.delete(e.id);
+        return {
+          ...e,
+          position: {
+            ...(room.combat?.anchors.get(e.id)?.position ?? e.position),
+          },
+          health: COMBAT.dummyHealth,
+          status: STATUS.dummy,
+        };
+      });
+      break;
+    case 'recover-self': {
+      // The normal respawn, due at the next tick instead of after the delay.
+      const s = room.combat?.status.get(player.id);
+      if (s && (player.entity.status ?? 0) & STATUS.dead) s.deadUntil = 0;
+      break;
+    }
     case 'fill-fingers':
       editCombat(player, (c) => {
         c.fingers = FINGERS.charge;
@@ -271,7 +340,7 @@ export function handleDev(
       state.combat.damageScale = Math.max(0, Math.min(10, message.value ?? 1));
       break;
     case 'spawn-range':
-      spawnRange(room, player, message.count ?? 5);
+      spawnRange(game, room, player, message.count ?? 5);
       break;
     case 'weapon-tune': {
       const id = message.weaponId;
@@ -325,8 +394,20 @@ export function devTick(game: Game, room: Room) {
       room.deadline = game.now() + state.remainingMs;
     else state.remainingMs = Math.max(0, room.deadline - game.now());
   }
+  // Level targets follow their script even while folded down, so they never jump. They
+  // run on their own clock, so a change of speed does not move them either.
+  const combat = room.combat,
+    speed = state?.combat.targetSpeed ?? 1;
+  if (combat) combat.targetClock += speed;
+  for (const t of game.level(room).targets ?? []) {
+    if (!t.path || !combat) continue;
+    const i = room.robots.findIndex((e) => e.id === t.id);
+    if (i < 0) continue;
+    const pose = targetPose(t, combat.targetClock);
+    pose.velocity[t.path.axis] *= speed;
+    room.robots[i] = { ...room.robots[i]!, ...pose };
+  }
   // Strafing range dummies (fixed sine path, not AI) exercise lag compensation.
-  const combat = room.combat;
   if (combat && state?.combat.movingDummies)
     room.robots = room.robots.map((e) => {
       const a = combat.anchors.get(e.id);
@@ -368,7 +449,7 @@ export function devTick(game: Game, room: Room) {
     p.received = input.seq;
   });
 }
-const botTargets = new Map<string, string | undefined>();
+const botTargets = new WeakMap<Player, string | undefined>();
 /** Firefight test load: bots fire in bursts at the nearest robot/dummy in sight,
  * else straight ahead, each with its own weapon tier. A dev harness, not robot AI. */
 function aimBot(
@@ -394,9 +475,9 @@ function aimBot(
         bestD = d;
       }
     }
-    botTargets.set(p.id, best?.id);
+    botTargets.set(p, best?.id);
   }
-  const target = room.robots.find((r) => r.id === botTargets.get(p.id));
+  const target = room.robots.find((r) => r.id === botTargets.get(p));
   if (target && !((target.status ?? 0) & STATUS.dead)) {
     const dx = target.position.x - eye.x,
       dy = target.position.y + 1.1 - eye.y,

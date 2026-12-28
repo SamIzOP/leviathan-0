@@ -1,6 +1,6 @@
 {
   "pass": true,
-  "probes": 1188,
+  "probes": 1194,
   "modes": ["GROUND", "SLIDE", "AIR", "CROUCH", "WALLRUN", "MANTLE"],
   "failures": [],
   "flood": {

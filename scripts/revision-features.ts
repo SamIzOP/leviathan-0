@@ -1,6 +1,9 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { FORGE_CATALOG } from '../packages/shared/src/forge-data';
+import { getLevel } from '../packages/shared/src/level';
+import { facing, nearest, stairs, STEERING, type Point } from './level-nav';
 const base = process.env.TEST_URL ?? 'http://localhost:5173';
 const browser = await chromium.launch({
   headless: true,
@@ -13,6 +16,8 @@ const browser = await chromium.launch({
 const context = await browser.newContext({
   viewport: { width: 1920, height: 1080 },
 });
+// The gallery offers three variants of every forge asset.
+const variants = FORGE_CATALOG.length * 3;
 const page = await context.newPage(),
   errors: string[] = [];
 page.on('pageerror', (e) => errors.push(e.message));
@@ -52,43 +57,60 @@ try {
   await page.waitForFunction(() => !!document.querySelector('.input-mode'));
   const state = () =>
     page.evaluate(() => Reflect.get(window, 'leviathan').predicted);
-  const move = async (axis: 'x' | 'z', target: number) => {
-    const before = await state(),
-      positive = target > before.position[axis];
-    const key =
-      axis === 'x' ? (positive ? 'KeyD' : 'KeyA') : positive ? 'KeyS' : 'KeyW';
-    await page.keyboard.down(key);
-    try {
-      const until = Date.now() + 35000;
-      while (Date.now() < until) {
-        const p = (await state()).position[axis];
-        if (positive ? p >= target : p <= target) return;
-        await page.waitForTimeout(50);
-      }
-      throw new Error(
-        `Blocked moving ${axis} to ${target}: ${JSON.stringify(await state())}`,
+  await page.addScriptTag({ content: STEERING });
+  const flight = nearest(
+    getLevel(),
+    (await state()).position,
+    stairs(getLevel(), 4.5),
+  );
+  await page.evaluate(
+    ({ route, yaw }) => Reflect.get(window, 'follow')(route, yaw),
+    { route: flight.route, yaw: 0 },
+  );
+  /** Faces each point in turn and holds the real W key until it is reached. */
+  const hold = async (points: Point[]) => {
+    for (const [x, z] of points) {
+      const { position } = await state(),
+        yaw = facing(x - position.x, z - position.z);
+      await page.evaluate(
+        (yaw) =>
+          Reflect.get(window, 'leviathanTest').inject([
+            { ticks: 2, z: 0, yaw },
+          ]),
+        yaw,
       );
-    } finally {
-      await page.keyboard.up(key);
+      await page.keyboard.down('KeyW');
+      try {
+        await page.waitForFunction(
+          ({ x, z, yaw }) => {
+            const p = Reflect.get(window, 'leviathan').predicted.position;
+            return (p.x - x) * Math.sin(yaw) + (p.z - z) * Math.cos(yaw) < 0.3;
+          },
+          { x, z, yaw },
+          { timeout: 35000 },
+        );
+      } catch {
+        throw new Error(
+          `Blocked on ${flight.id} to ${x}, ${z}: ${JSON.stringify(await state())}`,
+        );
+      } finally {
+        await page.keyboard.up('KeyW');
+      }
+      await page.waitForTimeout(300);
     }
   };
-  await move('x', 42);
-  await move('z', -18);
-  await move('x', 0);
-  await move('z', -26);
-  await move('x', 42);
   await page.screenshot({
     path: 'docs/screens/revision/stair-climb-before.png',
   });
   const before = await state();
-  await move('z', -35);
+  await hold(flight.climb);
   const after = await state();
   assert(after.position.y - before.position.y > 4, 'stair climb without jump');
   assert(after.flags & 1, 'grounded on stairs');
   await page.screenshot({
     path: 'docs/screens/revision/stair-climb-after.png',
   });
-  await move('z', -26);
+  await hold([...flight.climb].reverse());
   assert((await state()).position.y < 0.2, 'walked down stairs');
   await page.goto(base + '/?gallery=1');
   await page.waitForFunction(
@@ -97,7 +119,7 @@ try {
     { timeout: 90000 },
   );
   const select = page.getByLabel('Forge asset and variant');
-  assert.equal(await select.locator('option').count(), 189);
+  assert.equal(await select.locator('option').count(), variants);
   await select.selectOption('sedan:1');
   await page.getByLabel('Turntable', { exact: true }).uncheck();
   await page.getByLabel('Forge seed').fill('42');
@@ -123,7 +145,7 @@ try {
         timeoutFallback: true,
         noticeDismissible: true,
         stairClimb: { before, after },
-        galleryVariants: 189,
+        galleryVariants: variants,
         seedControl: true,
         errors,
       },

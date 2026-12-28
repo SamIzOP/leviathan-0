@@ -4,6 +4,15 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { getLevel } from '../packages/shared/src/level';
+import {
+  nearest,
+  STEERING,
+  vaults,
+  wallChain,
+  wallRuns,
+  type Point,
+} from './level-nav';
 const base = process.env.TEST_URL ?? 'http://localhost:5173';
 const out = 'docs/screens/movement';
 const browser = await chromium.launch({
@@ -88,23 +97,9 @@ async function frameWhen(name: string, predicate: string, timeout = 20000) {
   await page.screenshot({ path: `${out}/${name}.png` });
   return camera;
 }
-/** In-page helpers: closed-loop steering and a predicate-driven, tick-accurate chain. */
+/** In-page helpers: closed-loop steering (level-nav.ts) and a predicate-driven, tick-accurate chain. */
 const PAGE_HELPERS = `
-window.sleepMs = (ms) => new Promise((r) => setTimeout(r, ms));
-window.testHook = () => window.leviathanTest;
-window.selfState = () => window.leviathan.predicted;
-window.goTo = async (x, z, face) => {
-  for (let i = 0; i < 600; i++) {
-    const p = selfState().position, dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz);
-    if (d < 0.35) break;
-    testHook().inject([{ ticks: 3, z: Math.min(1, d / 1.2 + 0.15), yaw: Math.atan2(-dx, -dz), buttons: d > 4 ? 2 : 0 }]);
-    await sleepMs(50);
-  }
-  testHook().clear();
-  testHook().inject([Object.assign({ ticks: 30, z: 0 }, face === undefined ? {} : { yaw: face })]);
-  await sleepMs(600);
-};
-window.transitions = [];
+${STEERING}window.transitions = [];
 window.lastMode = '';
 setInterval(() => {
   const s = window.leviathan && window.leviathan.predicted;
@@ -140,49 +135,7 @@ window.chain = async (plan) => {
 };
 `;
 const J = 1,
-  S = 2,
-  C = 4;
-// Lab chain: from the long wall's approach run through to the chain ledge mantle.
-const LAB_CHAIN = [
-  { until: 'false', input: { z: 1, yaw: 0, buttons: S }, max: 32 },
-  {
-    until: "m.mode === 'SLIDE' && m.slideTicks > 10",
-    input: { z: 1, yaw: 0, buttons: S | C },
-    max: 40,
-  },
-  {
-    until: "m.mode === 'AIR'",
-    input: { z: 1, yaw: 0, buttons: S | J },
-    max: 4,
-  },
-  {
-    until: 's.velocity.y <= 1.5',
-    input: { z: 1, yaw: 0, buttons: S },
-    max: 60,
-  },
-  // Air jump while steering in: the latch happens on the way up, as a player would.
-  {
-    until: 'm.airJumps === 0',
-    input: { z: 1, x: 1, yaw: 0, buttons: S | J },
-    max: 4,
-  },
-  {
-    until: "m.mode === 'WALLRUN'",
-    input: { z: 1, x: 1, yaw: 0, buttons: S },
-    max: 90,
-  },
-  {
-    until: "m.mode === 'WALLRUN' && m.wall.ticks > 30",
-    input: { z: 1, yaw: 0, buttons: S },
-    max: 90,
-  },
-  {
-    until: "m.mode === 'AIR' && s.velocity.y > 4",
-    input: { z: 1, yaw: 0, buttons: S | J },
-    max: 4,
-  },
-  { until: "m.mode !== 'AIR'", input: { z: 1, yaw: 0, buttons: S }, max: 120 },
-];
+  S = 2;
 /** Jump and air jump in place: the camera frame at the air jump's apex. */
 const APEX = [
   { until: "m.mode === 'AIR'", input: { buttons: J }, max: 4 },
@@ -231,7 +184,7 @@ async function labChain(capture: boolean) {
       (window as unknown as { chain: (p: unknown) => Promise<string[]> }).chain(
         plan,
       ),
-    LAB_CHAIN,
+    wallChain(0, 1),
   );
   if (capture) {
     frames.slide = await frameWhen(
@@ -329,18 +282,28 @@ try {
   );
   assert((lab.movement.audio?.counts.doublejump ?? 0) >= 1, 'air jump fired');
   report.lab = lab;
-  // 2. Foundry Row: sidewalk run, slide-jump, air jump into the right-hand facade,
-  // wall-run, wall-jump into the street, then mantle onto a parked car.
+  // 2. Foundry Row: walk to the nearest wall made for running, slide-jump, air jump
+  // into it, wall-run, wall-jump off, then mantle onto the nearest climbable prop.
   await enter('/?solo=1', 'foundry-row');
   await page.evaluate(() => Reflect.get(window, 'leviathanTest').resetStats());
-  await page.evaluate(() =>
-    (
-      window as unknown as {
-        goTo: (x: number, z: number, f: number) => Promise<void>;
-      }
-    ).goTo(9.2, 74, 0),
-  );
-  const foundry: Record<string, unknown> = {};
+  const level = getLevel(),
+    here = async () =>
+      (await page.evaluate(
+        () => Reflect.get(window, 'leviathan').predicted.position,
+      )) as { x: number; y: number; z: number },
+    follow = (points: Point[], face: number) =>
+      page.evaluate(
+        ({ points, face }) =>
+          (
+            window as unknown as {
+              follow: (p: Point[], f: number) => Promise<void>;
+            }
+          ).follow(points, face),
+        { points, face },
+      );
+  const wall = nearest(level, await here(), wallRuns(level));
+  await follow(wall.route, wall.yaw);
+  const foundry: Record<string, unknown> = { wall };
   const hop = page.evaluate(
     (plan) =>
       (window as unknown as { chain: (p: unknown) => Promise<string[]> }).chain(
@@ -358,7 +321,7 @@ try {
       (window as unknown as { chain: (p: unknown) => Promise<string[]> }).chain(
         plan,
       ),
-    LAB_CHAIN,
+    wallChain(wall.yaw, wall.side),
   );
   foundry.slide = await frameWhen(
     'foundry-slide',
@@ -369,13 +332,9 @@ try {
     "m.mode === 'WALLRUN' && m.wall.ticks > 22 && Math.abs(c.rollDegrees) > 8",
   );
   foundry.log = await street;
-  await page.evaluate(() =>
-    (
-      window as unknown as {
-        goTo: (x: number, z: number, f: number) => Promise<void>;
-      }
-    ).goTo(0.2, 57, Math.PI / 2),
-  );
+  const vault = nearest(level, await here(), vaults(level));
+  foundry.vault = vault;
+  await follow(vault.route, vault.yaw);
   const climb = page.evaluate(
     (plan) =>
       (window as unknown as { chain: (p: unknown) => Promise<string[]> }).chain(
@@ -383,18 +342,19 @@ try {
       ),
     [
       {
-        until: 's.position.x < -2.9',
-        input: { z: 1, yaw: Math.PI / 2, buttons: S },
+        // About 1.3 m before the face, as a player would jump.
+        until: `(s.position.${vault.axis} - ${vault.face}) * ${vault.dir} > -1.3`,
+        input: { z: 1, yaw: vault.yaw, buttons: S },
         max: 90,
       },
       {
         until: "m.mode === 'MANTLE'",
-        input: { z: 1, yaw: Math.PI / 2, buttons: S | J },
+        input: { z: 1, yaw: vault.yaw, buttons: S | J },
         max: 30,
       },
       {
         until: "m.mode !== 'MANTLE'",
-        input: { z: 1, yaw: Math.PI / 2, buttons: 0 },
+        input: { z: 1, yaw: vault.yaw, buttons: 0 },
         max: 60,
       },
     ],

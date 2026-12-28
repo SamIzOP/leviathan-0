@@ -1,5 +1,5 @@
 export const CONFIG = {
-  protocol: 3,
+  protocol: 4,
   tickRate: 60,
   snapshotRate: 30,
   maxPlayers: 8,

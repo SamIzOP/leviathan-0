@@ -9,7 +9,6 @@ export interface PresetSettings {
    * programs, so LOW and MEDIUM share one) and baked sun shadow map size. */
   environment: number;
   shadow: number;
-  packedHdr: boolean;
   msaa: number;
   aoSamples: number;
   shaftSteps: number;
@@ -26,7 +25,6 @@ export const PRESETS: Record<Preset, PresetSettings> = {
     smoke: 36,
     environment: 128,
     shadow: 2048,
-    packedHdr: true,
     msaa: 0,
     aoSamples: 0,
     shaftSteps: 0,
@@ -41,7 +39,6 @@ export const PRESETS: Record<Preset, PresetSettings> = {
     smoke: 48,
     environment: 128,
     shadow: 4096,
-    packedHdr: true,
     msaa: 0,
     aoSamples: 7,
     shaftSteps: 8,
@@ -56,7 +53,6 @@ export const PRESETS: Record<Preset, PresetSettings> = {
     smoke: 108,
     environment: 256,
     shadow: 4096,
-    packedHdr: false,
     msaa: 2,
     aoSamples: 10,
     shaftSteps: 14,

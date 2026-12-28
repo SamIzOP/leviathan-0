@@ -56,6 +56,8 @@ The game runs with no files in `packages/client/public/assets`. Its procedural w
 
 Model keys use `prop.<kind>`. Each matching authored collider instance is replaced only after successful loading. The renderer scales the model independently on all three axes to the collider AABB, centres X/Z and snaps its minimum Y to the collider bottom. Author a matching silhouette to avoid distortion or collision mismatch. Imported geometry is visual only; it never changes shared collision. Global cold grading and grime still apply. Geometry with missing/invalid files remains procedural. A key with no authored instances (currently barrel) is supported for future level data but does not create objects by itself.
 
+Weapons are code too. An optional `weapon.<id>` model entry (`kestrel`, `riveter`, `breaker`, `longline`, `slag`) replaces parts of the first-person model: each node named like a part (`body`, `magazine`, ...; the list is `PART_NAMES` in `packages/client/src/combat/weapon-parts.ts`) takes that part's place and keeps its animation. Use metres and the part's own pivot as origin; `npm run forge:export` writes the built-in weapons as a template. Missing files and parts stay procedural. Other players' weapons are not replaced. No weapon file ships today.
+
 Draco decoding uses `/decoders/draco/`; KTX2/Basis uses `/decoders/basis/`; Meshopt is bundled in the client. These files ship locally from the installed Three.js distribution. Decoder READMEs include upstream license references; Three.js and Meshopt use MIT, Draco and Basis Universal use Apache-2.0. Preserve the bundled notices when redistributing. Compressed payload formats are wired to their loaders; the acceptance fixture exercises uncompressed glTF replacement and AABB fitting.
 
 ## Credits record

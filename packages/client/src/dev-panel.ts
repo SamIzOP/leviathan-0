@@ -11,6 +11,11 @@ import type {
   DevTuning,
   RoomView,
 } from '@leviathan/shared';
+/** Development levels by level id, for the loading screen and the room bar. */
+export const DEV_LEVEL_NAMES: Record<string, string> = {
+  'movement-lab': 'MOVEMENT LAB',
+  'firing-range': 'FIRING RANGE',
+};
 export interface DrawFlags {
   colliders: boolean;
   ghost: boolean;
@@ -21,6 +26,10 @@ export interface DrawFlags {
   inputDiagnostics: boolean;
   hitboxes: boolean;
   hitRays: boolean;
+  hitPoints: boolean;
+  history: boolean;
+  muzzle: boolean;
+  effectiveRange: boolean;
 }
 /** Tuning sliders grouped for the service terminal; every MOVE constant appears once. */
 const TUNING_GROUPS: [string, (keyof DevTuning)[]][] = [
@@ -105,11 +114,14 @@ interface Preferences {
   jitter?: number;
   editWeapon?: string;
   sections: Record<string, boolean>;
+  combat?: { diagnostics?: boolean; damage?: boolean; noRecoil?: boolean };
   timer?: boolean;
   frozen?: boolean;
 }
 export class DevPanel {
   extend?: () => void;
+  /** Adds the COMBAT section. */
+  combat?: () => void;
   root = document.createElement('aside');
   open = false;
   enabled = false;
@@ -125,6 +137,10 @@ export class DevPanel {
       inputDiagnostics: false,
       hitboxes: false,
       hitRays: false,
+      hitPoints: false,
+      history: false,
+      muzzle: false,
+      effectiveRange: false,
     },
     lag: 0,
     loss: 0,
@@ -426,6 +442,7 @@ export class DevPanel {
       ),
     );
     this.weapons();
+    this.combat?.();
     const movement = this.section('MOVEMENT TUNING');
     const presets = document.createElement('div');
     presets.className = 'dev-presets';
@@ -477,8 +494,12 @@ export class DevPanel {
       movement: 'MOVEMENT STATE / PROBES',
       speedGraph: 'SPEED GRAPH (10 S)',
       inputDiagnostics: 'INPUT DIAGNOSTICS',
-      hitboxes: 'HITBOXES',
-      hitRays: 'HIT RAYS + REWIND (SERVER)',
+      hitboxes: 'TARGET HIT VOLUMES',
+      hitRays: 'SHOT RAYS / PELLET DIRECTIONS (SERVER)',
+      hitPoints: 'HIT POINTS / SURFACE NORMALS',
+      history: 'HISTORICAL TARGET VOLUMES (SERVER)',
+      muzzle: 'MUZZLE OBSTRUCTION',
+      effectiveRange: 'EFFECTIVE RANGE',
     }))
       this.checkbox(
         draw,
@@ -489,8 +510,12 @@ export class DevPanel {
         (v) => {
           this.preferences.draw[key as keyof DrawFlags] = v;
           this.save();
-          // Server-side hit debug events are only sent while the ray overlay is on.
-          if (key === 'hitRays') this.command('hit-debug', { enabled: v });
+          // Server-side hit debug events are only sent while an overlay needs them.
+          if (key === 'hitRays' || key === 'history')
+            this.command('hit-debug', {
+              enabled:
+                this.preferences.draw.hitRays || this.preferences.draw.history,
+            });
         },
       );
     const foot = document.createElement('footer');
@@ -566,7 +591,7 @@ export class DevPanel {
       [
         'lag-compensation',
         'LAG COMPENSATION',
-        'Rewind targets by the shooter view (300 ms cap).',
+        'Rewind targets by the shooter view (200 ms cap).',
       ],
     ] as const) {
       const initial =

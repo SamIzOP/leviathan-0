@@ -28,6 +28,9 @@ interface Bed {
   gain: number;
 }
 export interface Soundscape {
+  /** Brings every district to a like loudness; set from measurements
+   * (docs/optimization/AMBIENCE.md). */
+  level: number;
   /** Bands of moving air, water and rain. */
   beds: readonly Bed[];
   /** Steady machine tones. */
@@ -38,11 +41,12 @@ export interface Soundscape {
 }
 export const SOUNDSCAPES: Record<string, Soundscape> = {
   entrance: {
+    level: 1.3,
     beds: [
       { hz: 2600, q: 0.5, gain: 0.05 }, // rain on paving
       { hz: 420, q: 2.4, gain: 0.07 }, // wind in the gate steelwork
     ],
-    hums: [{ hz: 55, gain: 0.006 }],
+    hums: [{ hz: 55, gain: 0.004 }],
     cues: [
       { voice: 'clank', every: [7, 19], gain: 0.05, hz: 520, at: [10, 30] },
       { voice: 'creak', every: [11, 26], gain: 0.04, hz: 610, at: [8, 25] },
@@ -52,6 +56,7 @@ export const SOUNDSCAPES: Record<string, Soundscape> = {
     echo: 0.12,
   },
   tenements: {
+    level: 2.6,
     beds: [
       { hz: 300, q: 3.2, gain: 0.09 }, // wind between the blocks
       { hz: 1500, q: 0.6, gain: 0.03 },
@@ -66,6 +71,7 @@ export const SOUNDSCAPES: Record<string, Soundscape> = {
     echo: 0.18,
   },
   rail: {
+    level: 1.4,
     beds: [
       { hz: 3600, q: 0.8, gain: 0.05 }, // rain on sheet iron
       { hz: 190, q: 3.5, gain: 0.09 }, // wind across open containers
@@ -80,13 +86,14 @@ export const SOUNDSCAPES: Record<string, Soundscape> = {
     echo: 0.1,
   },
   pumps: {
+    level: 1.4,
     beds: [
       { hz: 900, q: 0.7, gain: 0.07 }, // running water
       { hz: 5200, q: 1.1, gain: 0.02 }, // leaking steam
     ],
     hums: [
-      { hz: 50, gain: 0.018, beat: 1.7 },
-      { hz: 147, gain: 0.006, beat: 0.4 },
+      { hz: 50, gain: 0.009, beat: 1.7 },
+      { hz: 147, gain: 0.008, beat: 0.4 },
     ],
     cues: [
       { voice: 'release', every: [7, 18], gain: 0.05, hz: 4200, at: [10, 32] },
@@ -96,11 +103,12 @@ export const SOUNDSCAPES: Record<string, Soundscape> = {
     echo: 0.22,
   },
   slag: {
+    level: 2,
     beds: [
-      { hz: 62, q: 1.2, gain: 0.2 }, // rumble under the breakers
-      { hz: 240, q: 5, gain: 0.08 }, // wind over the stacks
+      { hz: 95, q: 1.2, gain: 0.08 }, // rumble under the breakers
+      { hz: 240, q: 5, gain: 0.2 }, // wind over the stacks
     ],
-    hums: [{ hz: 31, gain: 0.02, beat: 0.23 }],
+    hums: [{ hz: 62, gain: 0.005, beat: 0.23 }],
     cues: [
       { voice: 'clank', every: [6, 16], gain: 0.04, hz: 780, at: [6, 24] },
       { voice: 'debris', every: [8, 22], gain: 0.07, hz: 420, at: [12, 40] },
@@ -109,11 +117,12 @@ export const SOUNDSCAPES: Record<string, Soundscape> = {
     echo: 0.08,
   },
   hall: {
+    level: 2.4,
     beds: [
       { hz: 130, q: 1.6, gain: 0.1 }, // air moving in the great shed
-      { hz: 1900, q: 0.5, gain: 0.018 },
+      { hz: 1300, q: 0.7, gain: 0.022 },
     ],
-    hums: [{ hz: 41, gain: 0.01, beat: 0.15 }],
+    hums: [{ hz: 82, gain: 0.004, beat: 0.15 }],
     cues: [
       { voice: 'chain', every: [7, 19], gain: 0.05, hz: 1300, at: [10, 34] },
       { voice: 'creak', every: [9, 23], gain: 0.08, hz: 120, at: [15, 45] },
@@ -123,12 +132,13 @@ export const SOUNDSCAPES: Record<string, Soundscape> = {
     echo: 0.75,
   },
   core: {
+    level: 1.7,
     beds: [
-      { hz: 85, q: 3, gain: 0.17 }, // the furnace throat
-      { hz: 640, q: 1.5, gain: 0.03 }, // cooling water
+      { hz: 105, q: 3, gain: 0.15 }, // the furnace throat
+      { hz: 640, q: 1.5, gain: 0.045 }, // cooling water
     ],
     hums: [
-      { hz: 36, gain: 0.024, beat: 0.11 },
+      { hz: 72, gain: 0.008, beat: 0.11 },
       { hz: 100, gain: 0.009, beat: 0.9 }, // busbars
       { hz: 200, gain: 0.004 },
     ],
@@ -183,48 +193,82 @@ export class CueClock {
   }
 }
 const MAX_VOICES = 12,
-  FADE = 1.6;
+  FADE = 1.6,
+  /** After this long a district left behind is inaudible (-52 dB). */
+  FADED = FADE * 6;
+/** Fade a graph out, then stop its sources, then take it apart. Sources that are
+ * unplugged while playing never end, and the browser keeps them for the life of
+ * the context, so the nodes go only when the last source has ended. */
+export function retire(
+  c: BaseAudioContext,
+  outputs: GainNode[],
+  sources: AudioScheduledSourceNode[],
+  nodes: AudioNode[],
+) {
+  const now = c.currentTime;
+  for (const o of outputs) o.gain.setTargetAtTime(0, now, 0.03);
+  let left = sources.length;
+  const ended = () => {
+    if (--left <= 0) nodes.forEach((n) => n.disconnect());
+  };
+  for (const s of sources) {
+    s.addEventListener('ended', ended, { once: true });
+    s.stop(now + 0.2);
+  }
+  if (!left) ended();
+}
 /** Plays the soundscape of the district the player is in. */
 export class Ambience {
   zone = '';
   voices = 0;
+  /** One-shot sources still sounding. */
+  private live = new Set<AudioScheduledSourceNode>();
   private nodes: AudioNode[] = [];
   private sources: (AudioBufferSourceNode | OscillatorNode)[] = [];
   private zones = new Map<string, GainNode>();
+  /** Districts plugged into the bus, and when a district left may be unplugged. */
+  private plugged = new Map<string, number>();
+  private master: GainNode;
   private bus: BiquadFilterNode;
   private echo: ConvolverNode;
-  private noise: AudioBuffer;
   private clock: CueClock;
   private rng: () => number;
   constructor(
     private c: AudioContext,
     output: AudioNode,
     private level: Level,
+    /** Long white noise, shared with the rest of the world's sound. Read at
+     * different speeds, its loops never line up audibly. */
+    private noise: AudioBuffer,
   ) {
     this.rng = randomSeed(level.seed + 811);
     this.clock = new CueClock(level.seed + 812);
-    // Coprime-length loops, read at different speeds, never line up audibly.
-    this.noise = this.buffer(11);
+    this.master = c.createGain();
+    this.master.connect(output);
     this.bus = c.createBiquadFilter();
     this.bus.type = 'lowpass';
     this.bus.frequency.value = 16_000;
-    this.bus.connect(output);
+    // Below this it is only cone travel, taken from the weapons' low end.
+    const rumble = c.createBiquadFilter();
+    rumble.type = 'highpass';
+    rumble.frequency.value = 45;
+    this.bus.connect(rumble);
+    rumble.connect(this.master);
     this.echo = c.createConvolver();
-    this.echo.buffer = this.buffer(2.8, 2.6);
+    this.echo.buffer = this.room(2.8, 2.6);
     this.echo.connect(this.bus);
-    this.nodes.push(this.bus, this.echo);
+    this.nodes.push(this.master, rumble, this.bus, this.echo);
     for (const [zone, scape] of Object.entries(SOUNDSCAPES)) {
       const out = c.createGain();
       out.gain.value = 0;
-      out.connect(this.bus);
       this.zones.set(zone, out);
       this.nodes.push(out);
-      scape.beds.forEach((bed, i) => this.bed(bed, i, out));
-      for (const hum of scape.hums) this.hum(hum, out);
+      scape.beds.forEach((bed, i) => this.bed(bed, i, out, scape.level));
+      for (const hum of scape.hums) this.hum(hum, out, scape.level);
     }
   }
-  /** Noise, optionally dying away over `decay` seconds (a room's echo). */
-  private buffer(seconds: number, decay = 0) {
+  /** Noise dying away over `decay` seconds: a great hall's echo. */
+  private room(seconds: number, decay: number) {
     const b = this.c.createBuffer(
         1,
         Math.floor(this.c.sampleRate * seconds),
@@ -233,8 +277,7 @@ export class Ambience {
       data = b.getChannelData(0);
     for (let i = 0; i < data.length; i++)
       data[i] =
-        (this.rng() * 2 - 1) *
-        (decay ? Math.exp((-6.9 * i) / this.c.sampleRate / decay) : 0.6);
+        (this.rng() * 2 - 1) * Math.exp((-6.9 * i) / this.c.sampleRate / decay);
     return b;
   }
   private wobble(target: AudioParam, hz: number, depth: number) {
@@ -248,7 +291,7 @@ export class Ambience {
     this.sources.push(lfo);
     this.nodes.push(lfo, amount);
   }
-  private bed(bed: Bed, i: number, out: AudioNode) {
+  private bed(bed: Bed, i: number, out: AudioNode, level: number) {
     const source = this.c.createBufferSource(),
       filter = this.c.createBiquadFilter(),
       gain = this.c.createGain();
@@ -258,29 +301,30 @@ export class Ambience {
     filter.type = 'bandpass';
     filter.frequency.value = bed.hz;
     filter.Q.value = bed.q;
-    gain.gain.value = bed.gain;
+    gain.gain.value = bed.gain * level;
     source.connect(filter);
     filter.connect(gain);
     gain.connect(out);
     // Slow, unrelated swells keep it from sounding like a loop.
     this.wobble(filter.frequency, 0.031 + this.rng() * 0.05, bed.hz * 0.22);
-    this.wobble(gain.gain, 0.017 + this.rng() * 0.04, bed.gain * 0.4);
-    source.start(0, this.rng() * 10);
+    this.wobble(gain.gain, 0.017 + this.rng() * 0.04, bed.gain * level * 0.4);
+    source.start(0, this.rng() * this.noise.duration);
     this.sources.push(source);
     this.nodes.push(source, filter, gain);
   }
   private hum(
     { hz, gain, beat }: { hz: number; gain: number; beat?: number },
     out: AudioNode,
+    level: number,
   ) {
     const source = this.c.createOscillator(),
       volume = this.c.createGain();
     source.type = 'triangle';
     source.frequency.value = hz;
-    volume.gain.value = gain;
+    volume.gain.value = gain * level;
     source.connect(volume);
     volume.connect(out);
-    if (beat) this.wobble(volume.gain, beat, gain * 0.35);
+    if (beat) this.wobble(volume.gain, beat, gain * level * 0.35);
     source.start();
     this.sources.push(source);
     this.nodes.push(source, volume);
@@ -298,16 +342,32 @@ export class Ambience {
         )?.id ?? this.zone;
     if (zone !== this.zone) {
       this.zone = zone;
-      for (const [id, out] of this.zones)
+      for (const [id, out] of this.zones) {
+        if (id === zone && !this.plugged.has(id)) out.connect(this.bus);
+        if (id === zone) this.plugged.set(id, Infinity);
+        else if (this.plugged.get(id) === Infinity)
+          this.plugged.set(id, now + FADED);
         out.gain.setTargetAtTime(id === zone ? 1 : 0, now, FADE);
+      }
     }
+    // The browser skips whatever is unplugged: only this district costs time.
+    for (const [id, until] of this.plugged)
+      if (now > until) {
+        this.zones.get(id)!.disconnect();
+        this.plugged.delete(id);
+      }
     // Walls take the top off everything outside.
     this.bus.frequency.setTargetAtTime(interior ? 1400 : 16_000, now, 0.4);
     for (const cue of this.clock.poll(zone, now))
       if (this.voices < MAX_VOICES)
-        this.play(cue, position, SOUNDSCAPES[zone]!.echo, interior);
+        this.play(cue, position, SOUNDSCAPES[zone]!, interior);
   }
-  private play(cue: Sounding, from: Vec3, echo: number, interior: boolean) {
+  private play(
+    cue: Sounding,
+    from: Vec3,
+    { echo, level }: Soundscape,
+    interior: boolean,
+  ) {
     const { c } = this,
       t = c.currentTime,
       out = c.createGain(),
@@ -327,6 +387,7 @@ export class Ambience {
     send.gain.value = Math.min(1, echo + (interior ? 0.2 : 0)) * 0.5;
     pan.connect(send);
     send.connect(this.echo);
+    const sounding: AudioScheduledSourceNode[] = [];
     let last: AudioScheduledSourceNode | undefined,
       end = 0;
     /** One partial or noise band with a sharp or slow start. */
@@ -368,13 +429,15 @@ export class Ambience {
       volume.gain.exponentialRampToValueAtTime(0.0001, stop);
       volume.connect(out);
       source.stop(stop);
+      sounding.push(source);
+      this.live.add(source);
       made.push(source, volume);
       if (stop > end) {
         end = stop;
         last = source;
       }
     };
-    const g = cue.gain;
+    const g = cue.gain * level;
     switch (cue.voice) {
       case 'clank': // stiff-bar partials
         for (const [ratio, level, ring] of [
@@ -433,14 +496,15 @@ export class Ambience {
     this.voices++;
     const done = () => {
       this.voices--;
+      for (const s of sounding) this.live.delete(s);
       made.forEach((n) => n.disconnect());
     };
     if (last) last.onended = done;
     else done();
   }
   dispose() {
-    for (const s of this.sources) s.stop();
-    this.nodes.forEach((n) => n.disconnect());
+    for (const out of this.zones.values()) out.connect(this.bus);
+    retire(this.c, [this.master], [...this.sources, ...this.live], this.nodes);
     this.sources = [];
     this.nodes = [];
   }

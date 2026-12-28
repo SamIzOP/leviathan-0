@@ -1,0 +1,1203 @@
+{
+  "passed": 52,
+  "failed": 0,
+  "tickRate": 60,
+  "checks": [
+    {
+      "name": "kestrel: shot count is the same at 30, 60, 120, 144, 240 fps",
+      "ok": true,
+      "detail": "65"
+    },
+    {
+      "name": "kestrel: cadence is the same at 30, 60, 120, 144, 240 fps",
+      "ok": true,
+      "detail": "[10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,1"
+    },
+    {
+      "name": "kestrel: ammunition is the same at 30, 60, 120, 144, 240 fps",
+      "ok": true,
+      "detail": "{\"mag\":2,\"reserve\":38}"
+    },
+    {
+      "name": "kestrel: reload length (ticks) is the same at 30, 60, 120, 144, 240 fps",
+      "ok": true,
+      "detail": "[81,100,100,100]"
+    },
+    {
+      "name": "kestrel: damage accepted by the server is the same at 30, 60, 120, 144, 240 fps",
+      "ok": true,
+      "detail": "2080"
+    },
+    {
+      "name": "kestrel: the server accepts every predicted shot and agrees on the state",
+      "ok": true,
+      "detail": "30: 65/65, 60: 65/65, 120: 65/65, 144: 65/65, 240: 65/65"
+    },
+    {
+      "name": "kestrel: the first shot leaves within two frames or ticks of the press",
+      "ok": true,
+      "detail": "30: 0 ms, 60: 0 ms, 120: 0 ms, 144: 0 ms, 240: 0 ms"
+    },
+    {
+      "name": "riveter: shot count is the same at 30, 60, 120, 144, 240 fps",
+      "ok": true,
+      "detail": "103"
+    },
+    {
+      "name": "riveter: cadence is the same at 30, 60, 120, 144, 240 fps",
+      "ok": true,
+      "detail": "[5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5"
+    },
+    {
+      "name": "riveter: ammunition is the same at 30, 60, 120, 144, 240 fps",
+      "ok": true,
+      "detail": "{\"mag\":30,\"reserve\":77}"
+    },
+    {
+      "name": "riveter: reload length (ticks) is the same at 30, 60, 120, 144, 240 fps",
+      "ok": true,
+      "detail": "[111,136,136,136]"
+    },
+    {
+      "name": "riveter: damage accepted by the server is the same at 30, 60, 120, 144, 240 fps",
+      "ok": true,
+      "detail": "2163"
+    },
+    {
+      "name": "riveter: the server accepts every predicted shot and agrees on the state",
+      "ok": true,
+      "detail": "30: 103/103, 60: 103/103, 120: 103/103, 144: 103/103, 240: 103/103"
+    },
+    {
+      "name": "riveter: the first shot leaves within two frames or ticks of the press",
+      "ok": true,
+      "detail": "30: 0 ms, 60: 0 ms, 120: 0 ms, 144: 0 ms, 240: 0 ms"
+    },
+    {
+      "name": "breaker: shot count is the same at 30, 60, 120, 144, 240 fps",
+      "ok": true,
+      "detail": "18"
+    },
+    {
+      "name": "breaker: cadence is the same at 30, 60, 120, 144, 240 fps",
+      "ok": true,
+      "detail": "[40,40,40,40,40,40,40,40]"
+    },
+    {
+      "name": "breaker: ammunition is the same at 30, 60, 120, 144, 240 fps",
+      "ok": true,
+      "detail": "{\"mag\":8,\"reserve\":30}"
+    },
+    {
+      "name": "breaker: reload length (ticks) is the same at 30, 60, 120, 144, 240 fps",
+      "ok": true,
+      "detail": "[97,291]"
+    },
+    {
+      "name": "breaker: damage accepted by the server is the same at 30, 60, 120, 144, 240 fps",
+      "ok": true,
+      "detail": "2154"
+    },
+    {
+      "name": "breaker: the server accepts every predicted shot and agrees on the state",
+      "ok": true,
+      "detail": "30: 18/18, 60: 18/18, 120: 18/18, 144: 18/18, 240: 18/18"
+    },
+    {
+      "name": "breaker: the first shot leaves within two frames or ticks of the press",
+      "ok": true,
+      "detail": "30: 0 ms, 60: 0 ms, 120: 0 ms, 144: 0 ms, 240: 0 ms"
+    },
+    {
+      "name": "recoil climb over 20 rifle rounds agrees within 0.1 degrees",
+      "ok": true,
+      "detail": "30: 7.319, 60: 7.319, 120: 7.319, 144: 7.319, 240: 7.319"
+    },
+    {
+      "name": "recoil returns to the starting aim",
+      "ok": true,
+      "detail": "30: 0, 60: 0, 120: 0, 144: 0, 240: 0"
+    },
+    {
+      "name": "kestrel: fire rate over ten minutes",
+      "ok": true,
+      "detail": "360 rpm, data 360 rpm"
+    },
+    {
+      "name": "kestrel: tactical reload",
+      "ok": true,
+      "detail": "1.35 s, data 1.35 s"
+    },
+    {
+      "name": "kestrel: empty reload",
+      "ok": true,
+      "detail": "1.65 s, data 1.65 s"
+    },
+    {
+      "name": "kestrel: reload kinds",
+      "ok": true,
+      "detail": "1, 2"
+    },
+    {
+      "name": "kestrel: a full reload moves exactly one magazine",
+      "ok": true,
+      "detail": "{\"mag\":15,\"reserve\":75}"
+    },
+    {
+      "name": "kestrel: switch from riveter",
+      "ok": true,
+      "detail": "0.4333 s, data 0.44 s"
+    },
+    {
+      "name": "kestrel: switch from breaker",
+      "ok": true,
+      "detail": "0.5 s, data 0.5 s"
+    },
+    {
+      "name": "kestrel: aim transition",
+      "ok": true,
+      "detail": "0.15 s, data 0.15 s"
+    },
+    {
+      "name": "kestrel: aiming beats the hip at 30 m",
+      "ok": true,
+      "detail": "1 against 0.453"
+    },
+    {
+      "name": "kestrel: running and airborne hip fire stay useful at 10 m",
+      "ok": true,
+      "detail": "1, 0.973"
+    },
+    {
+      "name": "riveter: fire rate over ten minutes",
+      "ok": true,
+      "detail": "720 rpm, data 720 rpm"
+    },
+    {
+      "name": "riveter: tactical reload",
+      "ok": true,
+      "detail": "1.85 s, data 1.85 s"
+    },
+    {
+      "name": "riveter: empty reload",
+      "ok": true,
+      "detail": "2.25 s, data 2.25 s"
+    },
+    {
+      "name": "riveter: reload kinds",
+      "ok": true,
+      "detail": "1, 2"
+    },
+    {
+      "name": "riveter: a full reload moves exactly one magazine",
+      "ok": true,
+      "detail": "{\"mag\":30,\"reserve\":150}"
+    },
+    {
+      "name": "riveter: switch from kestrel",
+      "ok": true,
+      "detail": "0.4833 s, data 0.48 s"
+    },
+    {
+      "name": "riveter: switch from breaker",
+      "ok": true,
+      "detail": "0.6 s, data 0.6 s"
+    },
+    {
+      "name": "riveter: aim transition",
+      "ok": true,
+      "detail": "0.2 s, data 0.2 s"
+    },
+    {
+      "name": "riveter: aiming beats the hip at 30 m",
+      "ok": true,
+      "detail": "1 against 0.273"
+    },
+    {
+      "name": "riveter: running and airborne hip fire stay useful at 10 m",
+      "ok": true,
+      "detail": "0.84, 0.773"
+    },
+    {
+      "name": "breaker: fire rate over ten minutes",
+      "ok": true,
+      "detail": "90 rpm, data 90 rpm"
+    },
+    {
+      "name": "breaker: one shell",
+      "ok": true,
+      "detail": "0.4833 s, data 0.48 s"
+    },
+    {
+      "name": "breaker: full reload, shell by shell",
+      "ok": true,
+      "detail": "4.5167 s, data 4.49 s"
+    },
+    {
+      "name": "breaker: a full reload moves exactly one magazine",
+      "ok": true,
+      "detail": "{\"mag\":8,\"reserve\":40}"
+    },
+    {
+      "name": "breaker: switch from kestrel",
+      "ok": true,
+      "detail": "0.55 s, data 0.54 s"
+    },
+    {
+      "name": "breaker: switch from riveter",
+      "ok": true,
+      "detail": "0.6 s, data 0.6 s"
+    },
+    {
+      "name": "breaker: aim transition",
+      "ok": true,
+      "detail": "0.25 s, data 0.25 s"
+    },
+    {
+      "name": "breaker: aiming beats the hip at 30 m",
+      "ok": true,
+      "detail": "0.172 against 0.13"
+    },
+    {
+      "name": "breaker: running and airborne hip fire stay useful at 10 m",
+      "ok": true,
+      "detail": "0.568, 0.552"
+    }
+  ],
+  "weapons": {
+    "kestrel": {
+      "rpm": 360,
+      "reloadSeconds": {
+        "tactical": 1.35,
+        "empty": 1.65
+      },
+      "switchToSeconds": {
+        "riveter": 0.4333,
+        "breaker": 0.5
+      },
+      "aimSeconds": 0.15,
+      "damagePerShot": {
+        "torso": 32,
+        "head": 56
+      },
+      "damagePerSecond": {
+        "firing": 192,
+        "withReloads": 121.1
+      },
+      "shotsToStop100": 4,
+      "secondsToStop100": 0.5,
+      "byDistance": {
+        "5 m": {
+          "aimed": {
+            "hitRate": 1,
+            "damagePerShot": 32
+          },
+          "hip": {
+            "hitRate": 1,
+            "damagePerShot": 32
+          },
+          "running": {
+            "hitRate": 1,
+            "damagePerShot": 32
+          },
+          "airborne": {
+            "hitRate": 1,
+            "damagePerShot": 32
+          }
+        },
+        "10 m": {
+          "aimed": {
+            "hitRate": 1,
+            "damagePerShot": 32
+          },
+          "hip": {
+            "hitRate": 1,
+            "damagePerShot": 32
+          },
+          "running": {
+            "hitRate": 1,
+            "damagePerShot": 33.6
+          },
+          "airborne": {
+            "hitRate": 0.973,
+            "damagePerShot": 33.1
+          }
+        },
+        "20 m": {
+          "aimed": {
+            "hitRate": 1,
+            "damagePerShot": 32
+          },
+          "hip": {
+            "hitRate": 0.733,
+            "damagePerShot": 25.4
+          },
+          "running": {
+            "hitRate": 0.533,
+            "damagePerShot": 19
+          },
+          "airborne": {
+            "hitRate": 0.4,
+            "damagePerShot": 14.1
+          }
+        },
+        "30 m": {
+          "aimed": {
+            "hitRate": 1,
+            "damagePerShot": 32
+          },
+          "hip": {
+            "hitRate": 0.453,
+            "damagePerShot": 15.5
+          },
+          "running": {
+            "hitRate": 0.253,
+            "damagePerShot": 8.7
+          },
+          "airborne": {
+            "hitRate": 0.213,
+            "damagePerShot": 7.5
+          }
+        },
+        "50 m": {
+          "aimed": {
+            "hitRate": 0.987,
+            "damagePerShot": 29.3
+          },
+          "hip": {
+            "hitRate": 0.2,
+            "damagePerShot": 6.2
+          },
+          "running": {
+            "hitRate": 0.147,
+            "damagePerShot": 4.7
+          },
+          "airborne": {
+            "hitRate": 0.133,
+            "damagePerShot": 4.3
+          }
+        },
+        "75 m": {
+          "aimed": {
+            "hitRate": 0.76,
+            "damagePerShot": 17.7
+          },
+          "hip": {
+            "hitRate": 0.107,
+            "damagePerShot": 2.5
+          },
+          "running": {
+            "hitRate": 0.067,
+            "damagePerShot": 1.7
+          },
+          "airborne": {
+            "hitRate": 0.04,
+            "damagePerShot": 1.1
+          }
+        },
+        "100 m": {
+          "aimed": {
+            "hitRate": 0.613,
+            "damagePerShot": 12.7
+          },
+          "hip": {
+            "hitRate": 0.067,
+            "damagePerShot": 1.5
+          },
+          "running": {
+            "hitRate": 0.027,
+            "damagePerShot": 0.5
+          },
+          "airborne": {
+            "hitRate": 0.027,
+            "damagePerShot": 0.5
+          }
+        },
+        "150 m": {
+          "aimed": {
+            "hitRate": 0,
+            "damagePerShot": 0
+          },
+          "hip": {
+            "hitRate": 0,
+            "damagePerShot": 0
+          },
+          "running": {
+            "hitRate": 0,
+            "damagePerShot": 0
+          },
+          "airborne": {
+            "hitRate": 0,
+            "damagePerShot": 0
+          }
+        }
+      }
+    },
+    "riveter": {
+      "rpm": 720,
+      "reloadSeconds": {
+        "tactical": 1.85,
+        "empty": 2.25
+      },
+      "switchToSeconds": {
+        "kestrel": 0.4833,
+        "breaker": 0.6
+      },
+      "aimSeconds": 0.2,
+      "damagePerShot": {
+        "torso": 21,
+        "head": 33.6
+      },
+      "damagePerSecond": {
+        "firing": 252,
+        "withReloads": 136.5
+      },
+      "shotsToStop100": 5,
+      "secondsToStop100": 0.333,
+      "byDistance": {
+        "5 m": {
+          "aimed": {
+            "hitRate": 1,
+            "damagePerShot": 21
+          },
+          "hip": {
+            "hitRate": 1,
+            "damagePerShot": 21
+          },
+          "running": {
+            "hitRate": 1,
+            "damagePerShot": 21
+          },
+          "airborne": {
+            "hitRate": 1,
+            "damagePerShot": 21
+          }
+        },
+        "10 m": {
+          "aimed": {
+            "hitRate": 1,
+            "damagePerShot": 21
+          },
+          "hip": {
+            "hitRate": 0.993,
+            "damagePerShot": 21.4
+          },
+          "running": {
+            "hitRate": 0.84,
+            "damagePerShot": 18.5
+          },
+          "airborne": {
+            "hitRate": 0.773,
+            "damagePerShot": 17.5
+          }
+        },
+        "20 m": {
+          "aimed": {
+            "hitRate": 1,
+            "damagePerShot": 21
+          },
+          "hip": {
+            "hitRate": 0.5,
+            "damagePerShot": 11.5
+          },
+          "running": {
+            "hitRate": 0.333,
+            "damagePerShot": 7.4
+          },
+          "airborne": {
+            "hitRate": 0.28,
+            "damagePerShot": 6.2
+          }
+        },
+        "30 m": {
+          "aimed": {
+            "hitRate": 1,
+            "damagePerShot": 21
+          },
+          "hip": {
+            "hitRate": 0.273,
+            "damagePerShot": 6.2
+          },
+          "running": {
+            "hitRate": 0.167,
+            "damagePerShot": 3.8
+          },
+          "airborne": {
+            "hitRate": 0.133,
+            "damagePerShot": 3
+          }
+        },
+        "50 m": {
+          "aimed": {
+            "hitRate": 0.913,
+            "damagePerShot": 19.9
+          },
+          "hip": {
+            "hitRate": 0.113,
+            "damagePerShot": 2.5
+          },
+          "running": {
+            "hitRate": 0.08,
+            "damagePerShot": 1.8
+          },
+          "airborne": {
+            "hitRate": 0.06,
+            "damagePerShot": 1.3
+          }
+        },
+        "75 m": {
+          "aimed": {
+            "hitRate": 0.62,
+            "damagePerShot": 12.1
+          },
+          "hip": {
+            "hitRate": 0.04,
+            "damagePerShot": 0.8
+          },
+          "running": {
+            "hitRate": 0.033,
+            "damagePerShot": 0.7
+          },
+          "airborne": {
+            "hitRate": 0.027,
+            "damagePerShot": 0.6
+          }
+        },
+        "100 m": {
+          "aimed": {
+            "hitRate": 0.447,
+            "damagePerShot": 7
+          },
+          "hip": {
+            "hitRate": 0.027,
+            "damagePerShot": 0.5
+          },
+          "running": {
+            "hitRate": 0.02,
+            "damagePerShot": 0.3
+          },
+          "airborne": {
+            "hitRate": 0.02,
+            "damagePerShot": 0.3
+          }
+        },
+        "150 m": {
+          "aimed": {
+            "hitRate": 0.3,
+            "damagePerShot": 4.1
+          },
+          "hip": {
+            "hitRate": 0.02,
+            "damagePerShot": 0.3
+          },
+          "running": {
+            "hitRate": 0.007,
+            "damagePerShot": 0.1
+          },
+          "airborne": {
+            "hitRate": 0.007,
+            "damagePerShot": 0.1
+          }
+        }
+      }
+    },
+    "breaker": {
+      "rpm": 90,
+      "reloadSeconds": {
+        "oneShell": 0.4833,
+        "full": 4.5167
+      },
+      "switchToSeconds": {
+        "kestrel": 0.55,
+        "riveter": 0.6
+      },
+      "aimSeconds": 0.25,
+      "damagePerShot": {
+        "torso": 120,
+        "head": 150
+      },
+      "damagePerSecond": {
+        "firing": 180,
+        "withReloads": 112
+      },
+      "shotsToStop100": 1,
+      "secondsToStop100": 0,
+      "byDistance": {
+        "5 m": {
+          "aimed": {
+            "hitRate": 1,
+            "damagePerShot": 120
+          },
+          "hip": {
+            "hitRate": 1,
+            "damagePerShot": 120
+          },
+          "running": {
+            "hitRate": 1,
+            "damagePerShot": 120.8
+          },
+          "airborne": {
+            "hitRate": 1,
+            "damagePerShot": 121.8
+          }
+        },
+        "10 m": {
+          "aimed": {
+            "hitRate": 0.968,
+            "damagePerShot": 119.2
+          },
+          "hip": {
+            "hitRate": 0.598,
+            "damagePerShot": 74.6
+          },
+          "running": {
+            "hitRate": 0.568,
+            "damagePerShot": 71.4
+          },
+          "airborne": {
+            "hitRate": 0.552,
+            "damagePerShot": 69.4
+          }
+        },
+        "20 m": {
+          "aimed": {
+            "hitRate": 0.39,
+            "damagePerShot": 28.2
+          },
+          "hip": {
+            "hitRate": 0.225,
+            "damagePerShot": 16.2
+          },
+          "running": {
+            "hitRate": 0.182,
+            "damagePerShot": 12.9
+          },
+          "airborne": {
+            "hitRate": 0.158,
+            "damagePerShot": 11.2
+          }
+        },
+        "30 m": {
+          "aimed": {
+            "hitRate": 0.172,
+            "damagePerShot": 3.1
+          },
+          "hip": {
+            "hitRate": 0.13,
+            "damagePerShot": 2.3
+          },
+          "running": {
+            "hitRate": 0.12,
+            "damagePerShot": 2.2
+          },
+          "airborne": {
+            "hitRate": 0.117,
+            "damagePerShot": 2.1
+          }
+        },
+        "50 m": {
+          "aimed": {
+            "hitRate": 0.117,
+            "damagePerShot": 2.1
+          },
+          "hip": {
+            "hitRate": 0.1,
+            "damagePerShot": 1.8
+          },
+          "running": {
+            "hitRate": 0.1,
+            "damagePerShot": 1.8
+          },
+          "airborne": {
+            "hitRate": 0.098,
+            "damagePerShot": 1.8
+          }
+        },
+        "75 m": {
+          "aimed": {
+            "hitRate": 0,
+            "damagePerShot": 0
+          },
+          "hip": {
+            "hitRate": 0,
+            "damagePerShot": 0
+          },
+          "running": {
+            "hitRate": 0,
+            "damagePerShot": 0
+          },
+          "airborne": {
+            "hitRate": 0,
+            "damagePerShot": 0
+          }
+        },
+        "100 m": {
+          "aimed": {
+            "hitRate": 0,
+            "damagePerShot": 0
+          },
+          "hip": {
+            "hitRate": 0,
+            "damagePerShot": 0
+          },
+          "running": {
+            "hitRate": 0,
+            "damagePerShot": 0
+          },
+          "airborne": {
+            "hitRate": 0,
+            "damagePerShot": 0
+          }
+        },
+        "150 m": {
+          "aimed": {
+            "hitRate": 0,
+            "damagePerShot": 0
+          },
+          "hip": {
+            "hitRate": 0,
+            "damagePerShot": 0
+          },
+          "running": {
+            "hitRate": 0,
+            "damagePerShot": 0
+          },
+          "airborne": {
+            "hitRate": 0,
+            "damagePerShot": 0
+          }
+        }
+      }
+    }
+  },
+  "renderRates": {
+    "kestrel": [
+      {
+        "fps": 30,
+        "shots": 65,
+        "firstShotMs": 0,
+        "reloadTicks": [
+          81,
+          100,
+          100,
+          100
+        ],
+        "ammo": {
+          "mag": 2,
+          "reserve": 38
+        },
+        "serverAmmo": {
+          "mag": 2,
+          "reserve": 38
+        },
+        "accepted": 65,
+        "rejected": 0,
+        "damage": 2080,
+        "mismatches": 0,
+        "gapTicks": [
+          10,
+          270
+        ]
+      },
+      {
+        "fps": 60,
+        "shots": 65,
+        "firstShotMs": 0,
+        "reloadTicks": [
+          81,
+          100,
+          100,
+          100
+        ],
+        "ammo": {
+          "mag": 2,
+          "reserve": 38
+        },
+        "serverAmmo": {
+          "mag": 2,
+          "reserve": 38
+        },
+        "accepted": 65,
+        "rejected": 0,
+        "damage": 2080,
+        "mismatches": 0,
+        "gapTicks": [
+          10,
+          270
+        ]
+      },
+      {
+        "fps": 120,
+        "shots": 65,
+        "firstShotMs": 0,
+        "reloadTicks": [
+          81,
+          100,
+          100,
+          100
+        ],
+        "ammo": {
+          "mag": 2,
+          "reserve": 38
+        },
+        "serverAmmo": {
+          "mag": 2,
+          "reserve": 38
+        },
+        "accepted": 65,
+        "rejected": 0,
+        "damage": 2080,
+        "mismatches": 0,
+        "gapTicks": [
+          10,
+          270
+        ]
+      },
+      {
+        "fps": 144,
+        "shots": 65,
+        "firstShotMs": 0,
+        "reloadTicks": [
+          81,
+          100,
+          100,
+          100
+        ],
+        "ammo": {
+          "mag": 2,
+          "reserve": 38
+        },
+        "serverAmmo": {
+          "mag": 2,
+          "reserve": 38
+        },
+        "accepted": 65,
+        "rejected": 0,
+        "damage": 2080,
+        "mismatches": 0,
+        "gapTicks": [
+          10,
+          270
+        ]
+      },
+      {
+        "fps": 240,
+        "shots": 65,
+        "firstShotMs": 0,
+        "reloadTicks": [
+          81,
+          100,
+          100,
+          100
+        ],
+        "ammo": {
+          "mag": 2,
+          "reserve": 38
+        },
+        "serverAmmo": {
+          "mag": 2,
+          "reserve": 38
+        },
+        "accepted": 65,
+        "rejected": 0,
+        "damage": 2080,
+        "mismatches": 0,
+        "gapTicks": [
+          10,
+          270
+        ]
+      }
+    ],
+    "riveter": [
+      {
+        "fps": 30,
+        "shots": 103,
+        "firstShotMs": 0,
+        "reloadTicks": [
+          111,
+          136,
+          136,
+          136
+        ],
+        "ammo": {
+          "mag": 30,
+          "reserve": 77
+        },
+        "serverAmmo": {
+          "mag": 30,
+          "reserve": 77
+        },
+        "accepted": 103,
+        "rejected": 0,
+        "damage": 2163,
+        "mismatches": 0,
+        "gapTicks": [
+          5,
+          270
+        ]
+      },
+      {
+        "fps": 60,
+        "shots": 103,
+        "firstShotMs": 0,
+        "reloadTicks": [
+          111,
+          136,
+          136,
+          136
+        ],
+        "ammo": {
+          "mag": 30,
+          "reserve": 77
+        },
+        "serverAmmo": {
+          "mag": 30,
+          "reserve": 77
+        },
+        "accepted": 103,
+        "rejected": 0,
+        "damage": 2163,
+        "mismatches": 0,
+        "gapTicks": [
+          5,
+          270
+        ]
+      },
+      {
+        "fps": 120,
+        "shots": 103,
+        "firstShotMs": 0,
+        "reloadTicks": [
+          111,
+          136,
+          136,
+          136
+        ],
+        "ammo": {
+          "mag": 30,
+          "reserve": 77
+        },
+        "serverAmmo": {
+          "mag": 30,
+          "reserve": 77
+        },
+        "accepted": 103,
+        "rejected": 0,
+        "damage": 2163,
+        "mismatches": 0,
+        "gapTicks": [
+          5,
+          270
+        ]
+      },
+      {
+        "fps": 144,
+        "shots": 103,
+        "firstShotMs": 0,
+        "reloadTicks": [
+          111,
+          136,
+          136,
+          136
+        ],
+        "ammo": {
+          "mag": 30,
+          "reserve": 77
+        },
+        "serverAmmo": {
+          "mag": 30,
+          "reserve": 77
+        },
+        "accepted": 103,
+        "rejected": 0,
+        "damage": 2163,
+        "mismatches": 0,
+        "gapTicks": [
+          5,
+          270
+        ]
+      },
+      {
+        "fps": 240,
+        "shots": 103,
+        "firstShotMs": 0,
+        "reloadTicks": [
+          111,
+          136,
+          136,
+          136
+        ],
+        "ammo": {
+          "mag": 30,
+          "reserve": 77
+        },
+        "serverAmmo": {
+          "mag": 30,
+          "reserve": 77
+        },
+        "accepted": 103,
+        "rejected": 0,
+        "damage": 2163,
+        "mismatches": 0,
+        "gapTicks": [
+          5,
+          270
+        ]
+      }
+    ],
+    "breaker": [
+      {
+        "fps": 30,
+        "shots": 18,
+        "firstShotMs": 0,
+        "reloadTicks": [
+          97,
+          291
+        ],
+        "ammo": {
+          "mag": 8,
+          "reserve": 30
+        },
+        "serverAmmo": {
+          "mag": 8,
+          "reserve": 30
+        },
+        "accepted": 18,
+        "rejected": 0,
+        "damage": 2154,
+        "mismatches": 0,
+        "gapTicks": [
+          40,
+          290
+        ]
+      },
+      {
+        "fps": 60,
+        "shots": 18,
+        "firstShotMs": 0,
+        "reloadTicks": [
+          97,
+          291
+        ],
+        "ammo": {
+          "mag": 8,
+          "reserve": 30
+        },
+        "serverAmmo": {
+          "mag": 8,
+          "reserve": 30
+        },
+        "accepted": 18,
+        "rejected": 0,
+        "damage": 2154,
+        "mismatches": 0,
+        "gapTicks": [
+          40,
+          290
+        ]
+      },
+      {
+        "fps": 120,
+        "shots": 18,
+        "firstShotMs": 0,
+        "reloadTicks": [
+          97,
+          291
+        ],
+        "ammo": {
+          "mag": 8,
+          "reserve": 30
+        },
+        "serverAmmo": {
+          "mag": 8,
+          "reserve": 30
+        },
+        "accepted": 18,
+        "rejected": 0,
+        "damage": 2154,
+        "mismatches": 0,
+        "gapTicks": [
+          40,
+          290
+        ]
+      },
+      {
+        "fps": 144,
+        "shots": 18,
+        "firstShotMs": 0,
+        "reloadTicks": [
+          97,
+          291
+        ],
+        "ammo": {
+          "mag": 8,
+          "reserve": 30
+        },
+        "serverAmmo": {
+          "mag": 8,
+          "reserve": 30
+        },
+        "accepted": 18,
+        "rejected": 0,
+        "damage": 2154,
+        "mismatches": 0,
+        "gapTicks": [
+          40,
+          290
+        ]
+      },
+      {
+        "fps": 240,
+        "shots": 18,
+        "firstShotMs": 0,
+        "reloadTicks": [
+          97,
+          291
+        ],
+        "ammo": {
+          "mag": 8,
+          "reserve": 30
+        },
+        "serverAmmo": {
+          "mag": 8,
+          "reserve": 30
+        },
+        "accepted": 18,
+        "rejected": 0,
+        "damage": 2154,
+        "mismatches": 0,
+        "gapTicks": [
+          40,
+          290
+        ]
+      }
+    ]
+  },
+  "recoil": [
+    {
+      "fps": 30,
+      "peakDegrees": 7.319,
+      "restDegrees": 0
+    },
+    {
+      "fps": 60,
+      "peakDegrees": 7.319,
+      "restDegrees": 0
+    },
+    {
+      "fps": 120,
+      "peakDegrees": 7.319,
+      "restDegrees": 0
+    },
+    {
+      "fps": 144,
+      "peakDegrees": 7.319,
+      "restDegrees": 0
+    },
+    {
+      "fps": 240,
+      "peakDegrees": 7.319,
+      "restDegrees": 0
+    }
+  ]
+}

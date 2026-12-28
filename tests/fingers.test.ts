@@ -72,8 +72,8 @@ describe('Fingers of God', () => {
     const before = peer.player!.entity.combat!.fingers;
     tick(FIRE_BUTTON.fire, chest);
     const after = peer.player!.entity.combat!.fingers;
-    // One rivet hit (30 at 8 m, no falloff) plus one tick of passive charge.
-    expect(after - before).toBeCloseTo(30 + FINGERS.passivePerSecond / 60, 6);
+    // One KESTREL-9 hit (32 at 8 m, no falloff) plus one tick of passive charge.
+    expect(after - before).toBeCloseTo(32 + FINGERS.passivePerSecond / 60, 6);
     // Not full: Q does nothing.
     for (let i = 0; i < 3; i++) tick();
     tick(FIRE_BUTTON.fingers, chest);

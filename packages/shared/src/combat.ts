@@ -1,11 +1,17 @@
 import { BUTTON, MOVE, type MoveTuning } from './config';
-import { METRICS } from './metrics';
+import {
+  aimDirection,
+  eyeOf,
+  muzzleBlocked,
+  pelletDirections,
+} from './hitscan';
 import { sanitizeInput, stepPlayer } from './movement';
-import type { Box, Entity, Input, Vec3, World } from './types';
+import type { Entity, Input, Vec3, World } from './types';
 import {
   COMBAT,
   FINGERS,
   OIL,
+  loadoutMask,
   weaponTable,
   type WeaponOverrides,
   type WeaponStats,
@@ -21,26 +27,62 @@ export const FIRE_BUTTON = {
 } as const;
 /** Public status bits on snapshot entities (never compared by movement prediction). */
 export const STATUS = { dead: 1, burning: 2, oiled: 4, dummy: 8 } as const;
+/** Public weapon bits on snapshot entities (`Entity.action`): aiming, reloading (`shell`
+ * marks a shell-by-shell one), switching, and a muzzle held against cover. */
+export const ACTION = {
+  ads: 1,
+  reload: 2,
+  shell: 4,
+  draw: 8,
+  blocked: 16,
+} as const;
+/** `CombatState.reloadKind`. */
+export const RELOAD_KIND = {
+  none: 0,
+  tactical: 1,
+  empty: 2,
+  shellStart: 3,
+  shellInsert: 4,
+  shellClose: 5,
+} as const;
+export type ReloadKind = (typeof RELOAD_KIND)[keyof typeof RELOAD_KIND];
 export interface WeaponAmmo {
   mag: number;
   reserve: number;
 }
-/** Owner-only predicted weapon state. Timers are whole ticks so the server and the
- * client prediction stay bit-identical. */
+/** Owner-only predicted weapon state. Timers are ticks and every field is compared
+ * exactly, so the server and the client prediction stay bit-identical. */
 export interface CombatState {
   slot: number;
   /** Bitmask of owned tiers (bit n = WEAPONS[n]). */
   owned: number;
   ammo: WeaponAmmo[];
+  /** Ticks until weapon `cooldownSlot`, the last to fire, may fire again. Fractional:
+   * see `fireInterval`. Other weapons ignore it. */
   cooldown: number;
+  cooldownSlot: number;
+  /** Ticks left in the current reload stage, its length, and which stage it is. */
   reload: number;
+  reloadTotal: number;
+  reloadKind: ReloadKind;
+  /** This magazine reload has already moved its rounds. */
+  inserted: boolean;
+  /** Ticks left of a switch and its length: `from` goes down first (its
+   * `holsterTime`), then `slot` comes up (its `drawTime`). */
   draw: number;
+  drawTotal: number;
+  from: number;
   ready: number;
   ads: number;
   bloom: number;
+  /** Shots of the current burst (the recoil pattern index of the next one). */
+  burst: number;
+  /** Shots ever fired; the shot's identity. */
   shots: number;
+  /** Spread and recoil salt, chosen by the server at spawn. */
+  seed: number;
   buttons: number;
-  /** Semi/pump trigger buffer: a press shortly before the weapon is ready still fires. */
+  /** Trigger buffer: a press shortly before the weapon is ready still fires. */
   trigger: number;
   sprintBlock: number;
   lowered: boolean;
@@ -55,16 +97,36 @@ export interface CombatRules {
 export interface Shot {
   weapon: number;
   origin: Vec3;
+  /** Aim at the moment of the shot, for `shotPath`. */
+  yaw: number;
+  pitch: number;
   dirs: Vec3[];
   seq: number;
+  /** Index in its burst, for `recoilKick`. */
+  burst: number;
 }
 export interface Throw {
   origin: Vec3;
   velocity: Vec3;
 }
-/** Local presentation cues (audio/animation); the server ignores them. */
+/** Local feedback, each at the tick it happens; the server ignores them.
+ * - `empty`: the trigger was pulled on nothing. Once per pull.
+ * - `reload`: any reload begins. `reload-done`: the weapon can fire again.
+ * - `mag-out`, `mag-in`, `rack`: magazine reload marks (`rack` only from empty). A
+ *   shell reload plays `shell-in` for each shell and `rack` as the action closes.
+ * - `switch`: the old weapon starts down. `raise`: the new one starts up.
+ * - `cycle`: the scattergun's action starts to move after a shot. */
 export type Cue =
-  'empty' | 'reload' | 'reload-round' | 'reload-done' | 'switch' | 'raise';
+  | 'empty'
+  | 'reload'
+  | 'mag-out'
+  | 'mag-in'
+  | 'rack'
+  | 'shell-in'
+  | 'reload-done'
+  | 'switch'
+  | 'raise'
+  | 'cycle';
 export interface CombatStep {
   entity: Entity;
   shots: Shot[];
@@ -79,30 +141,48 @@ export const DEFAULT_RULES: CombatRules = {
 export function combatRules(
   overrides?: WeaponOverrides,
   infiniteAmmo = false,
+  noSpread = false,
 ): CombatRules {
-  return { table: weaponTable(overrides), infiniteAmmo };
+  const table = weaponTable(overrides);
+  if (noSpread)
+    for (const w of table) {
+      w.spreadHip = w.spreadAds = w.spreadMove = w.bloomPerShot = 0;
+      w.spreadAir = w.spreadSlide = w.spreadWall = 0;
+    }
+  return { table, infiniteAmmo };
 }
 const ticks = (seconds: number, dt: number) =>
   Math.max(0, Math.round(seconds / dt));
+/** Ticks between shots, not rounded to whole ticks. The binary fraction keeps repeated
+ * addition exact, so a long burst cannot drift and prediction cannot disagree. */
 export const fireInterval = (w: WeaponStats, dt: number) =>
-  Math.max(1, Math.round(60 / w.rpm / dt));
-/** ASSUMPTION: production loadouts start with tiers 1–2; dev/solo rooms own all five
- * (tier unlocks belong to the later progression prompt). */
+  Math.max(1, Math.round((60 / w.rpm / dt) * 2 ** 20) / 2 ** 20);
+export const adsTicks = (w: WeaponStats, dt: number) =>
+  Math.max(1, ticks(w.adsTime, dt));
 export function initialCombat(
-  owned = 0b11,
+  owned = loadoutMask('mission'),
   table: WeaponStats[] = DEFAULT_RULES.table,
+  seed = 0,
 ): CombatState {
   return {
     slot: 0,
     owned,
     ammo: table.map((w) => ({ mag: w.magazine, reserve: w.reserveStart })),
     cooldown: 0,
+    cooldownSlot: 0,
     reload: 0,
+    reloadTotal: 0,
+    reloadKind: RELOAD_KIND.none,
+    inserted: false,
     draw: 0,
+    drawTotal: 0,
+    from: 0,
     ready: 0,
     ads: 0,
     bloom: 0,
+    burst: 0,
     shots: 0,
+    seed,
     buttons: 0,
     trigger: 0,
     sprintBlock: 0,
@@ -117,100 +197,64 @@ export function cloneCombat(c: CombatState): CombatState {
 }
 export function combatMatches(a?: CombatState, b?: CombatState) {
   if (!a || !b) return a === b;
+  for (const key of Object.keys(a) as (keyof CombatState)[])
+    if (key !== 'ammo' && a[key] !== b[key]) return false;
   return (
-    a.slot === b.slot &&
-    a.owned === b.owned &&
-    a.cooldown === b.cooldown &&
-    a.reload === b.reload &&
-    a.draw === b.draw &&
-    a.ready === b.ready &&
-    a.ads === b.ads &&
-    a.bloom === b.bloom &&
-    a.shots === b.shots &&
-    a.buttons === b.buttons &&
-    a.trigger === b.trigger &&
-    a.sprintBlock === b.sprintBlock &&
-    a.lowered === b.lowered &&
-    a.oil === b.oil &&
-    a.oilCooldown === b.oilCooldown &&
-    a.fingers === b.fingers &&
     a.ammo.length === b.ammo.length &&
     a.ammo.every(
       (x, i) => x.mag === b.ammo[i]!.mag && x.reserve === b.ammo[i]!.reserve,
     )
   );
 }
-/** Eye height used for every authoritative shot: standing, crouched or sliding. */
-export function eyeHeight(e: Entity) {
-  return e.move?.mode === 'SLIDE'
-    ? METRICS.slideEye
-    : e.move?.crouched
-      ? METRICS.crouchEye
-      : METRICS.eye;
+const hspeed = (e: Entity) => Math.hypot(e.velocity.x, e.velocity.z);
+/** The weapon's cone half-angle right now, in degrees: what the next shot uses and what
+ * the crosshair shows. */
+export function currentSpread(
+  w: WeaponStats,
+  c: CombatState,
+  entity: Entity,
+  dt: number,
+): number {
+  const ads = Math.min(1, c.ads / adsTicks(w, dt)),
+    mode = entity.move?.mode;
+  const speed = Math.min(1, hspeed(entity) / MOVE.sprint);
+  const moving = w.spreadBySpeed
+    ? w.spreadMove * Math.min(1, speed + (mode === 'AIR' ? 0.5 : 0))
+    : mode === 'AIR' || mode === 'MANTLE'
+      ? w.spreadAir
+      : mode === 'SLIDE'
+        ? w.spreadSlide
+        : mode === 'WALLRUN'
+          ? w.spreadWall
+          : w.spreadMove * speed;
+  return (
+    w.spreadHip +
+    (w.spreadAds - w.spreadHip) * ads +
+    (moving + c.bloom) * (1 - (1 - w.adsSpreadScale) * ads)
+  );
 }
-export const eyeOf = (e: Entity): Vec3 => ({
-  x: e.position.x,
-  y: e.position.y + eyeHeight(e),
-  z: e.position.z,
-});
-export function aimDirection(yaw: number, pitch: number): Vec3 {
-  const c = Math.cos(pitch);
-  return { x: -Math.sin(yaw) * c, y: Math.sin(pitch), z: -Math.cos(yaw) * c };
-}
-/** Deterministic per-shot randomness (same seed on server and client). */
-export function shotRandom(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+/** Reload progress for animation, HUD and audio: the stage, 0 to 1 through it, whether a
+ * magazine reload has moved its rounds, and whether the magazine is out of the weapon. */
+export function reloadPhase(c: CombatState, w: WeaponStats) {
+  const kind = c.reload > 0 ? c.reloadKind : RELOAD_KIND.none,
+    t = kind ? 1 - c.reload / Math.max(1, c.reloadTotal) : 0;
+  const magazine = kind === RELOAD_KIND.tactical || kind === RELOAD_KIND.empty;
+  return {
+    kind,
+    t,
+    inserted: magazine && c.inserted,
+    out: magazine && !c.inserted && t >= w.reloadMarks.out,
   };
 }
-export function idHash(id: string) {
-  let h = 2166136261;
-  for (let i = 0; i < id.length; i++)
-    h = Math.imul(h ^ id.charCodeAt(i), 16777619);
-  return h >>> 0;
+/** Public ACTION bits of a weapon state (`blocked` needs the world, see stepCombatant). */
+export function actionBits(c: CombatState, w: WeaponStats, dt: number) {
+  return (
+    (c.ads * 2 >= adsTicks(w, dt) ? ACTION.ads : 0) |
+    (c.reload > 0 ? ACTION.reload : 0) |
+    (c.reload > 0 && w.reloadPerRound > 0 ? ACTION.shell : 0) |
+    (c.draw > 0 ? ACTION.draw : 0)
+  );
 }
-/** Uniform direction inside a cone of `degrees` half-angle around `dir`. */
-export function spreadDirection(
-  dir: Vec3,
-  degrees: number,
-  u: number,
-  v: number,
-): Vec3 {
-  if (degrees <= 0) return { ...dir };
-  const up =
-    Math.abs(dir.y) > 0.99 ? { x: 1, y: 0, z: 0 } : { x: 0, y: 1, z: 0 };
-  let rx = up.y * dir.z - up.z * dir.y,
-    ry = up.z * dir.x - up.x * dir.z,
-    rz = up.x * dir.y - up.y * dir.x;
-  const rl = Math.hypot(rx, ry, rz);
-  rx /= rl;
-  ry /= rl;
-  rz /= rl;
-  const ux = dir.y * rz - dir.z * ry,
-    uy = dir.z * rx - dir.x * rz,
-    uz = dir.x * ry - dir.y * rx;
-  const r = Math.tan((degrees * Math.PI) / 180) * Math.sqrt(u),
-    theta = 2 * Math.PI * v;
-  const a = r * Math.cos(theta),
-    b = r * Math.sin(theta);
-  const x = dir.x + rx * a + ux * b,
-    y = dir.y + ry * a + uy * b,
-    z = dir.z + rz * a + uz * b,
-    l = Math.hypot(x, y, z);
-  return { x: x / l, y: y / l, z: z / l };
-}
-export function falloff(w: WeaponStats, distance: number) {
-  if (w.falloffEnd <= w.falloffStart || distance <= w.falloffStart) return 1;
-  if (distance >= w.falloffEnd) return w.falloffMin;
-  const t = (distance - w.falloffStart) / (w.falloffEnd - w.falloffStart);
-  return 1 + (w.falloffMin - 1) * t;
-}
-const hspeed = (e: Entity) => Math.hypot(e.velocity.x, e.velocity.z);
 /** Speed-scaled tunings are cached so the slowdown hook allocates nothing per tick. */
 const scaledTunes = new WeakMap<MoveTuning, Map<number, MoveTuning>>();
 export function weaponTuning(tune: MoveTuning, factor: number): MoveTuning {
@@ -241,7 +285,7 @@ export function stepCombatant(
   rules: CombatRules = DEFAULT_RULES,
   diagnose?: Parameters<typeof stepPlayer>[5],
 ): CombatStep {
-  const c = cloneCombat(state.combat ?? initialCombat(0b11, rules.table));
+  const c = cloneCombat(state.combat ?? initialCombat(undefined, rules.table));
   const w = rules.table[c.slot]!;
   const held = input.buttons,
     fire = !!(held & FIRE_BUTTON.fire),
@@ -250,25 +294,24 @@ export function stepCombatant(
     state.move?.mode === 'GROUND' &&
     !!(held & BUTTON.sprint) &&
     hspeed(state) > tune.walk + 0.25;
-  // Weapon slowdown hook: firing, aiming or a fresh shot stops the sprint; the
-  // movement module itself is untouched and simply sees sprint released.
-  const blocked = fire || ads || c.sprintBlock > 0;
-  if (sprinting && !blocked) c.lowered = true;
-  else if (c.lowered && blocked) {
+  // `lowered` is only a pose, except that a weapon with `sprintToFire` must come up.
+  const busy = fire || ads || c.sprintBlock > 0;
+  if (sprinting && !busy) c.lowered = true;
+  else if (c.lowered && busy) {
     c.lowered = false;
     c.ready = Math.max(c.ready, ticks(w.sprintToFire, dt));
   }
   if (!sprinting) c.lowered = false;
-  // Only ground sprinting is suppressed; slides, wall-runs and air control are
-  // untouched so firing works in every traversal state.
+  // Slowdown hook of the prototype weapons: movement simply sees sprint released, on
+  // the ground only. The operators' weapons leave the input untouched.
   const grounded =
     state.move?.mode === 'GROUND' || state.move?.mode === 'CROUCH';
   const moveInput: Input =
-    blocked && grounded
+    w.blocksSprint && busy && grounded
       ? { ...input, buttons: held & ~BUTTON.sprint & 0xff }
       : input;
-  const adsTicks = Math.max(1, ticks(w.adsTime, dt));
-  const factor = w.moveSpeed * (c.ads * 2 >= adsTicks ? w.adsMoveSpeed : 1);
+  const factor =
+    w.moveSpeed * (c.ads * 2 >= adsTicks(w, dt) ? w.adsMoveSpeed : 1);
   const moved = stepPlayer(
     state,
     moveInput,
@@ -277,7 +320,9 @@ export function stepCombatant(
     weaponTuning(tune, Math.round(factor * 1000) / 1000),
     diagnose,
   );
-  return stepWeapon(c, moved, input, dt, rules);
+  const out = stepWeapon(c, moved, input, dt, rules);
+  if (muzzleBlocked(world, out.entity)) out.entity.action! |= ACTION.blocked;
+  return out;
 }
 /** Server receive path: the movement sanitiser masks to movement bits, so combat
  * bits, the wanted slot and the lag-compensation view tick are restored here. */
@@ -307,12 +352,10 @@ export function stepWeapon(
     held = input.buttons;
   const pressed = (bit: number) => !!(held & bit) && !(prev & bit);
   c.buttons = held & ~MOVE_BITS & 0xff;
-  // Timers.
+  // Timers. The cooldown may pass below zero: that remainder belongs to a shot fired on
+  // this very tick and is dropped at the end of the step otherwise.
+  const cooling = c.cooldown;
   if (c.cooldown > 0) c.cooldown--;
-  if (c.draw > 0) {
-    c.draw--;
-    if (!c.draw) out.cues.push('raise');
-  }
   if (c.ready > 0) c.ready--;
   if (c.sprintBlock > 0) c.sprintBlock--;
   if (c.oilCooldown > 0) c.oilCooldown--;
@@ -321,112 +364,79 @@ export function stepWeapon(
     FINGERS.charge,
     c.fingers + FINGERS.passivePerSecond * dt,
   );
-  // Switching: the input names the wanted slot; switching cancels a reload.
-  const want = input.weapon;
-  if (
-    want !== undefined &&
-    want !== c.slot &&
-    want >= 0 &&
-    want < rules.table.length &&
-    c.owned & (1 << want)
-  ) {
-    c.slot = want;
-    c.reload = 0;
-    c.ads = 0;
-    c.trigger = 0;
-    c.draw = ticks(rules.table[want]!.drawTime, dt);
-    c.cooldown = 0;
-    out.cues.push('switch');
-  }
+  stepSwitch(c, input.weapon, dt, rules, out.cues);
   const w = rules.table[c.slot]!,
-    ammo = c.ammo[c.slot]!;
-  const adsTicks = Math.max(1, ticks(w.adsTime, dt));
+    ammo = c.ammo[c.slot]!,
+    interval = fireInterval(w, dt),
+    aimTicks = adsTicks(w, dt),
+    own = c.cooldownSlot === c.slot;
   c.ads =
-    held & FIRE_BUTTON.ads
-      ? Math.min(adsTicks, c.ads + 1)
-      : Math.max(0, c.ads - 1);
-  const adsFrac = c.ads / adsTicks;
+    held & FIRE_BUTTON.ads && !c.draw
+      ? Math.min(aimTicks, c.ads + 1)
+      : Math.max(0, Math.min(aimTicks, c.ads) - 1);
   c.bloom = Math.max(0, c.bloom - w.bloomRecover * dt);
-  // Reload: R starts it; an empty trigger pull starts it automatically.
-  const reloadTicks = (first: boolean) =>
-    Math.max(
-      1,
-      ticks(
-        w.reloadPerRound > 0
-          ? (first ? w.reloadTime : 0) + w.reloadPerRound
-          : w.reloadTime,
-        dt,
-      ),
-    );
+  if (
+    w.mode === 'pump' &&
+    !c.draw &&
+    own &&
+    cooling > interval * COMBAT.cyclePoint &&
+    c.cooldown <= interval * COMBAT.cyclePoint
+  )
+    out.cues.push('cycle');
+  // Reload: R starts it; an empty trigger pull or the last round starts it by itself.
   const canReload = () =>
     !c.reload &&
+    !c.draw &&
     ammo.mag < w.magazine &&
     (ammo.reserve > 0 || rules.infiniteAmmo);
-  if (pressed(FIRE_BUTTON.reload) && canReload()) {
-    c.reload = reloadTicks(true);
-    out.cues.push('reload');
-  }
-  if (c.reload > 0 && --c.reload === 0) {
-    if (w.reloadPerRound > 0) {
-      ammo.mag++;
-      if (!rules.infiniteAmmo) ammo.reserve--;
-      out.cues.push('reload-round');
-      if (ammo.mag < w.magazine && (ammo.reserve > 0 || rules.infiniteAmmo))
-        c.reload = reloadTicks(false);
-      else out.cues.push('reload-done');
-    } else {
-      const take = rules.infiniteAmmo
-        ? w.magazine - ammo.mag
-        : Math.min(w.magazine - ammo.mag, ammo.reserve);
-      ammo.mag += take;
-      if (!rules.infiniteAmmo) ammo.reserve -= take;
-      out.cues.push('reload-done');
-    }
-  }
-  // Trigger.
-  const fireHeld = !!(held & FIRE_BUTTON.fire);
-  if (pressed(FIRE_BUTTON.fire)) c.trigger = ticks(0.12, dt);
-  const wantsShot = w.mode === 'auto' ? fireHeld : c.trigger > 0;
-  if (wantsShot && w.reloadPerRound > 0 && c.reload > 0 && ammo.mag > 0)
-    c.reload = 0; // a shell-by-shell reload is interrupted by firing
-  const able = !c.cooldown && !c.draw && !c.ready && !c.reload;
-  if (wantsShot && able) {
+  if (pressed(FIRE_BUTTON.reload) && canReload())
+    startReload(c, w, dt, out.cues);
+  if (c.reload > 0) stepReload(c, w, dt, rules, out.cues);
+  // Trigger. A press is honoured once even if it comes slightly early.
+  if (pressed(FIRE_BUTTON.fire))
+    c.trigger = ticks(COMBAT.triggerBufferSeconds, dt);
+  const wantsShot =
+    c.trigger > 0 || (w.mode === 'auto' && !!(held & FIRE_BUTTON.fire));
+  const able = (c.cooldown <= 0 || !own) && !c.draw && !c.ready;
+  if (wantsShot && able && w.reloadPerRound > 0 && ammo.mag > 0) endReload(c);
+  let fired = false;
+  if (wantsShot && able && !c.reload) {
     if (ammo.mag <= 0) {
-      if (pressed(FIRE_BUTTON.fire)) out.cues.push('empty');
+      if (c.trigger > 0) out.cues.push('empty');
       c.trigger = 0;
-      if (canReload()) {
-        c.reload = reloadTicks(true);
-        out.cues.push('reload');
-      }
+      if (canReload()) startReload(c, w, dt, out.cues);
     } else {
+      fired = true;
       if (!rules.infiniteAmmo) ammo.mag--;
       c.trigger = 0;
-      c.cooldown = fireInterval(w, dt);
+      c.cooldown = own ? c.cooldown + interval : interval;
+      c.cooldownSlot = c.slot;
       c.sprintBlock = ticks(COMBAT.sprintBlockSeconds, dt);
-      const origin = eyeOf(e),
-        aim = aimDirection(input.yaw, input.pitch);
-      const moving =
-        Math.min(1, hspeed(e) / 8) + (e.move?.mode === 'AIR' ? 0.5 : 0);
-      const spread =
-        w.spreadHip +
-        (w.spreadAds - w.spreadHip) * adsFrac +
-        c.bloom +
-        w.spreadMove * Math.min(1, moving);
-      const rand = shotRandom(
-        idHash(e.id) ^ Math.imul(c.shots + 1, 0x9e3779b1),
-      );
-      const dirs: Vec3[] = [];
-      for (let i = 0; i < Math.max(1, w.pellets); i++)
-        dirs.push(spreadDirection(aim, spread, rand(), rand()));
-      out.shots.push({ weapon: c.slot, origin, dirs, seq: c.shots });
+      out.shots.push({
+        weapon: c.slot,
+        origin: eyeOf(e),
+        yaw: input.yaw,
+        pitch: input.pitch,
+        dirs: pelletDirections(
+          aimDirection(input.yaw, input.pitch),
+          w,
+          currentSpread(w, c, e, dt),
+          c.seed,
+          c.shots,
+        ),
+        seq: c.shots,
+        burst: c.burst,
+      });
       c.shots++;
+      c.burst++;
       c.bloom = Math.min(w.bloomMax, c.bloom + w.bloomPerShot);
-      if (!ammo.mag && canReload()) {
-        // Automatic reload once the magazine runs dry.
-        c.reload = reloadTicks(true);
-        out.cues.push('reload');
-      }
+      if (!ammo.mag && canReload()) startReload(c, w, dt, out.cues);
     }
+  }
+  if (!fired && c.cooldown <= 0) {
+    // Idle: no remainder survives, and the burst ends once the spread has settled.
+    c.cooldown = 0;
+    if (!c.bloom) c.burst = 0;
   }
   if (pressed(FIRE_BUTTON.oil) && c.oil > 0 && !c.oilCooldown) {
     c.oil--;
@@ -449,171 +459,140 @@ export function stepWeapon(
       dir: aimDirection(input.yaw, input.pitch),
     };
   }
-  out.entity = { ...e, combat: c, slot: c.slot };
+  out.entity = {
+    ...e,
+    combat: c,
+    slot: c.slot,
+    action: actionBits(c, w, dt),
+  };
   return out;
 }
-// --- Rays against the static world and entity hit shapes ---------------------
-export type HitZone = 'body' | 'head' | 'weak';
-export interface HitShape {
-  zone: HitZone;
-  min: Vec3;
-  max: Vec3;
-  /** Weak points (Prompt 5 robots) carry their own multiplier. */
-  multiplier?: number;
-}
-export interface RayHit {
-  distance: number;
-  point: Vec3;
-  normal: Vec3;
-}
-/** Slab test; returns entry distance and the entry face normal, or null. */
-export function rayBox(
-  o: Vec3,
-  d: Vec3,
-  min: Vec3,
-  max: Vec3,
-  maxDistance: number,
-): { t: number; normal: Vec3 } | null {
-  let t0 = 0,
-    t1 = maxDistance,
-    axis = -1,
-    sign = 0;
-  for (let a = 0; a < 3; a++) {
-    const k = a === 0 ? 'x' : a === 1 ? 'y' : 'z';
-    const dir = d[k],
-      lo = min[k],
-      hi = max[k],
-      p = o[k];
-    if (Math.abs(dir) < 1e-12) {
-      if (p < lo || p > hi) return null;
-      continue;
-    }
-    let near = (lo - p) / dir,
-      far = (hi - p) / dir,
-      s = -1;
-    if (near > far) {
-      [near, far] = [far, near];
-      s = 1;
-    }
-    if (near > t0) {
-      t0 = near;
-      axis = a;
-      sign = s;
-    }
-    if (far < t1) t1 = far;
-    if (t0 > t1) return null;
-  }
-  const normal = { x: 0, y: 0, z: 0 };
-  if (axis === 0) normal.x = sign;
-  else if (axis === 1) normal.y = sign;
-  else if (axis === 2) normal.z = sign;
-  return { t: t0, normal };
-}
-/** First static-world hit along a ray, walking the broadphase in short segments. */
-export function raycastWorld(
-  world: World,
-  o: Vec3,
-  d: Vec3,
-  maxDistance: number,
-): RayHit | null {
-  let best: { t: number; normal: Vec3 } | null = null;
-  // The ground plane (world.floor) also stops rays.
-  if (d.y < -1e-9) {
-    const t = (world.floor - o.y) / d.y;
-    if (t >= 0 && t <= maxDistance) best = { t, normal: { x: 0, y: 1, z: 0 } };
-  }
-  const seen = new Set<Box>(),
-    STEP = 6;
-  for (let s = 0; s < maxDistance; s += STEP) {
-    const e = Math.min(maxDistance, s + STEP);
-    if (best && best.t <= s) break;
-    const ax = o.x + d.x * s,
-      az = o.z + d.z * s,
-      bx = o.x + d.x * e,
-      bz = o.z + d.z * e;
-    const boxes = world.query
-      ? world.query(
-          Math.min(ax, bx) - 0.01,
-          Math.min(az, bz) - 0.01,
-          Math.max(ax, bx) + 0.01,
-          Math.max(az, bz) + 0.01,
-        )
-      : world.boxes;
-    for (const b of boxes) {
-      if (seen.has(b)) continue;
-      seen.add(b);
-      const hit = rayBox(o, d, b.min, b.max, best ? best.t : maxDistance);
-      if (hit && (!best || hit.t < best.t)) best = hit;
-    }
-    if (!world.query) break;
-  }
-  return best
-    ? {
-        distance: best.t,
-        point: {
-          x: o.x + d.x * best.t,
-          y: o.y + d.y * best.t,
-          z: o.z + d.z * best.t,
-        },
-        normal: best.normal,
+/** Switching: the input names the wanted slot. A weapon moves down and up at fixed rates
+ * and turns round from wherever it is, so no sequence of switches gains time. The
+ * cooldown keeps running for its own weapon; going to another weapon, firing it and
+ * coming back takes longer than any weapon's interval (tested). */
+function stepSwitch(
+  c: CombatState,
+  want: number | undefined,
+  dt: number,
+  rules: CombatRules,
+  cues: Cue[],
+) {
+  const holster = (slot = c.from) => ticks(rules.table[slot]!.holsterTime, dt),
+    raise = (slot: number) =>
+      Math.max(1, ticks(rules.table[slot]!.drawTime, dt));
+  if (c.draw > 0) c.draw--;
+  const gone = c.drawTotal - c.draw;
+  if (
+    want !== undefined &&
+    want !== c.slot &&
+    !!rules.table[want] &&
+    c.owned & (1 << want)
+  ) {
+    endReload(c);
+    c.trigger = 0;
+    c.bloom = 0;
+    c.burst = 0;
+    if (c.draw > 0 && c.from !== c.slot && gone < holster()) {
+      if (want === c.from) {
+        // Changed their mind before it was away: bring it back up from where it is.
+        c.drawTotal = raise(want);
+        c.draw = Math.max(1, Math.ceil((c.drawTotal * gone) / holster()));
+      } else {
+        c.draw = holster() - gone + raise(want);
+        c.drawTotal = holster() + raise(want);
       }
-    : null;
-}
-/** Line of sight between two points against static geometry. */
-export function clearLine(world: World, a: Vec3, b: Vec3) {
-  const dx = b.x - a.x,
-    dy = b.y - a.y,
-    dz = b.z - a.z,
-    l = Math.hypot(dx, dy, dz);
-  if (l < 1e-6) return true;
-  const hit = raycastWorld(world, a, { x: dx / l, y: dy / l, z: dz / l }, l);
-  return !hit || hit.distance >= l - 0.05;
-}
-/** Capsule-sized hit shapes: a body box and a head box (player or robot). */
-export function hitShapes(position: Vec3, crouched: boolean): HitShape[] {
-  const h = crouched ? 1 : METRICS.height,
-    r = METRICS.radius,
-    head = 0.34,
-    hr = 0.22;
-  return [
-    {
-      zone: 'body',
-      min: { x: position.x - r, y: position.y, z: position.z - r },
-      max: { x: position.x + r, y: position.y + h - head, z: position.z + r },
-    },
-    {
-      zone: 'head',
-      min: { x: position.x - hr, y: position.y + h - head, z: position.z - hr },
-      max: { x: position.x + hr, y: position.y + h, z: position.z + hr },
-    },
-  ];
-}
-export function rayShapes(
-  o: Vec3,
-  d: Vec3,
-  shapes: HitShape[],
-  maxDistance: number,
-): { shape: HitShape; distance: number } | null {
-  let best: { shape: HitShape; distance: number } | null = null;
-  for (const shape of shapes) {
-    const hit = rayBox(
-      o,
-      d,
-      shape.min,
-      shape.max,
-      best ? best.distance : maxDistance,
-    );
-    // Head wins ties at the shared boundary (the ray enters both at once).
-    if (
-      hit &&
-      (!best ||
-        hit.t < best.distance - 1e-6 ||
-        (Math.abs(hit.t - best.distance) <= 1e-6 && shape.zone !== 'body'))
-    )
-      best = { shape, distance: hit.t };
+    } else {
+      // Up, or part of the way up: only that part has to come down again.
+      const up = Math.max(0, 1 - c.draw / raise(c.slot)),
+        down = holster(c.slot);
+      c.from = c.slot;
+      c.drawTotal = down + raise(want);
+      c.draw = Math.min(down, Math.max(1, Math.ceil(down * up))) + raise(want);
+    }
+    c.slot = want;
+    cues.push('switch');
+  } else if (c.drawTotal > 0) {
+    if (c.from !== c.slot && gone === Math.max(1, holster()))
+      cues.push('raise');
+    if (!c.draw) {
+      c.drawTotal = 0;
+      c.from = c.slot;
+    }
   }
-  return best;
 }
-export function zoneMultiplier(w: WeaponStats, shape: HitShape) {
-  return shape.multiplier ?? (shape.zone === 'head' ? w.headshot : 1);
+function setStage(c: CombatState, kind: ReloadKind, length: number) {
+  c.reloadKind = kind;
+  c.reload = c.reloadTotal = Math.max(1, length);
+}
+function endReload(c: CombatState) {
+  c.reload = c.reloadTotal = 0;
+  c.reloadKind = RELOAD_KIND.none;
+  c.inserted = false;
+}
+function startReload(c: CombatState, w: WeaponStats, dt: number, cues: Cue[]) {
+  c.inserted = false;
+  if (w.reloadPerRound > 0)
+    // Shells wait for the action to finish cycling the last shot.
+    setStage(
+      c,
+      RELOAD_KIND.shellStart,
+      Math.max(
+        ticks(w.reloadStart, dt),
+        c.cooldownSlot === c.slot ? Math.ceil(c.cooldown) : 0,
+      ),
+    );
+  else if (c.ammo[c.slot]!.mag > 0)
+    setStage(c, RELOAD_KIND.tactical, ticks(w.reloadTime, dt));
+  else setStage(c, RELOAD_KIND.empty, ticks(w.reloadEmpty, dt));
+  cues.push('reload');
+}
+/** One tick of a reload. Rounds move here and nowhere else: once per magazine at its
+ * `in` mark, or one per finished shell. Cancelling earlier moves nothing. */
+function stepReload(
+  c: CombatState,
+  w: WeaponStats,
+  dt: number,
+  rules: CombatRules,
+  cues: Cue[],
+) {
+  const ammo = c.ammo[c.slot]!,
+    more = () =>
+      ammo.mag < w.magazine && (ammo.reserve > 0 || rules.infiniteAmmo),
+    load = (rounds: number) => {
+      const take = rules.infiniteAmmo ? rounds : Math.min(rounds, ammo.reserve);
+      ammo.mag += take;
+      if (!rules.infiniteAmmo) ammo.reserve -= take;
+    };
+  c.reload--;
+  if (c.reloadKind <= RELOAD_KIND.empty) {
+    const gone = c.reloadTotal - c.reload,
+      mark = (share: number) => Math.max(1, Math.round(c.reloadTotal * share));
+    if (gone === mark(w.reloadMarks.out)) cues.push('mag-out');
+    if (!c.inserted && gone >= mark(w.reloadMarks.in)) {
+      load(Math.max(0, w.magazine - ammo.mag));
+      c.inserted = true;
+      cues.push('mag-in');
+    }
+    if (c.reloadKind === RELOAD_KIND.empty && gone === mark(w.reloadMarks.rack))
+      cues.push('rack');
+  } else if (!c.reload) {
+    if (c.reloadKind === RELOAD_KIND.shellInsert) {
+      load(1);
+      cues.push('shell-in');
+    }
+    if (c.reloadKind !== RELOAD_KIND.shellClose) {
+      if (more())
+        setStage(c, RELOAD_KIND.shellInsert, ticks(w.reloadPerRound, dt));
+      else {
+        setStage(c, RELOAD_KIND.shellClose, ticks(w.reloadEnd, dt));
+        cues.push('rack');
+      }
+      return;
+    }
+  }
+  if (!c.reload) {
+    endReload(c);
+    cues.push('reload-done');
+  }
 }

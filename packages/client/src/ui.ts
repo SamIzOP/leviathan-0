@@ -1,4 +1,6 @@
 import { weaponControls } from './weapon-settings';
+import { DEV_LEVEL_NAMES } from './dev-panel';
+import { flashControl } from './flash-settings';
 import { graphicsControls } from './graphics';
 import { movementControls, movementSettings } from './movement-settings';
 import { CONFIG, MISSIONS } from '@leviathan/shared';
@@ -55,6 +57,8 @@ export function renderInterface(c: UIContext) {
   const enteredCode = c.app.querySelector<HTMLInputElement>('#code')?.value;
   const open =
     c.app.querySelector('details.settings')?.hasAttribute('open') ?? false;
+  const controlsOpen =
+    c.app.querySelector('details.controls-fold')?.hasAttribute('open') ?? false;
   c.app.replaceChildren();
   document.body.dataset.phase = c.room?.phase ?? 'ENTRY';
   const btn = (
@@ -197,7 +201,12 @@ export function renderInterface(c: UIContext) {
       slider(`${bus.toUpperCase()} VOLUME`, c.volumes[bus], 0, 1, 0.01, (v) =>
         c.setVolume(bus, v),
       );
-    grid.append(weaponControls(), movementControls(), graphicsControls());
+    grid.append(
+      weaponControls(),
+      flashControl(),
+      movementControls(),
+      graphicsControls(),
+    );
     d.append(grid);
     return d;
   };
@@ -265,7 +274,7 @@ export function renderInterface(c: UIContext) {
     hud.append(
       el(
         'span',
-        `L0 // ${c.room.levelId === 'movement-lab' ? 'MOVEMENT LAB' : MISSIONS[c.room.mission]}`,
+        `L0 // ${DEV_LEVEL_NAMES[c.room.levelId ?? ''] ?? MISSIONS[c.room.mission]}`,
       ),
       el('span', '', 'timer'),
     );
@@ -480,7 +489,11 @@ export function renderInterface(c: UIContext) {
           'dev-tag',
         ),
       );
-    p.append(actions, legend(), settings());
+    // Folded away: a full roster and the open list do not fit one screen.
+    const controls = el('details', '', 'controls-fold');
+    controls.open = controlsOpen;
+    controls.append(el('summary', 'CONTROLS'), legend());
+    p.append(actions, controls, settings());
   } else if (c.room.phase === 'COUNTDOWN') {
     p.append(
       el('h2', 'DEPLOYMENT IMMINENT'),

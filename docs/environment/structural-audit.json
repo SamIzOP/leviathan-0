@@ -2,9 +2,9 @@
   "level": "foundry-row",
   "seed": 71017,
   "checked": {
-    "pieces": 71995,
-    "solids": 7633,
-    "colliders": 24320,
+    "pieces": 74063,
+    "solids": 7797,
+    "colliders": 24780,
     "buildings": 65,
     "stairFlights": 29,
     "bridges": 12,
@@ -212,39 +212,49 @@
         "from": [-58, 8],
         "to": [18, 84]
       },
+      "longestOffStreet": null,
+      "offStreetOver110mPercent": 0,
       "viewsOver110mPercent": 0
     },
     "tenements": {
       "density": {
-        "walkable": 16324,
-        "substantial": 143,
-        "secondary": 215,
-        "decor": 903,
+        "walkable": 15899,
+        "substantial": 142,
+        "secondary": 213,
+        "decor": 897,
         "stories": 5,
-        "per100": 2.193089928938986
+        "per100": 2.232844833008365
       },
       "longestView": {
-        "length": 149,
-        "from": [-178, 82],
-        "to": [-197, -66]
+        "length": 146,
+        "from": [-190, -68],
+        "to": [-190, 78]
       },
-      "viewsOver110mPercent": 0.67
+      "longestOffStreet": {
+        "length": 122,
+        "from": [-190, -50],
+        "to": [-69, -66]
+      },
+      "offStreetOver110mPercent": 0.01,
+      "viewsOver110mPercent": 0.16
     },
     "rail": {
       "density": {
-        "walkable": 16418,
-        "substantial": 164,
+        "walkable": 16117,
+        "substantial": 172,
         "secondary": 182,
-        "decor": 1164,
+        "decor": 1160,
         "stories": 5,
-        "per100": 2.1074430503106347
+        "per100": 2.1964385431531923
       },
       "longestView": {
-        "length": 138,
-        "from": [-202, -230],
-        "to": [-65, -212]
+        "length": 137,
+        "from": [-64, -224],
+        "to": [-201, -224]
       },
-      "viewsOver110mPercent": 0.43
+      "longestOffStreet": null,
+      "offStreetOver110mPercent": 0,
+      "viewsOver110mPercent": 0.26
     },
     "pumps": {
       "density": {
@@ -260,6 +270,12 @@
         "from": [-34, -116],
         "to": [-49, -229]
       },
+      "longestOffStreet": {
+        "length": 112,
+        "from": [50, -116],
+        "to": [-58, -145]
+      },
+      "offStreetOver110mPercent": 0.02,
       "viewsOver110mPercent": 0.03
     },
     "slag": {
@@ -276,39 +292,53 @@
         "from": [-52, -96],
         "to": [60, -81]
       },
+      "longestOffStreet": null,
+      "offStreetOver110mPercent": 0,
       "viewsOver110mPercent": 0.02
     },
     "hall": {
       "density": {
-        "walkable": 17028,
-        "substantial": 243,
-        "secondary": 197,
-        "decor": 1321,
+        "walkable": 16628,
+        "substantial": 251,
+        "secondary": 196,
+        "decor": 1309,
         "stories": 5,
-        "per100": 2.5839793281653747
+        "per100": 2.6882367091652632
       },
       "longestView": {
-        "length": 173,
-        "from": [188, -74],
-        "to": [188, -247]
+        "length": 160,
+        "from": [182, -74],
+        "to": [182, -234]
       },
-      "viewsOver110mPercent": 0.84
+      "longestOffStreet": {
+        "length": 126,
+        "from": [164, -194],
+        "to": [197, -72]
+      },
+      "offStreetOver110mPercent": 0.05,
+      "viewsOver110mPercent": 0.45
     },
     "core": {
       "density": {
-        "walkable": 14283,
-        "substantial": 177,
-        "secondary": 124,
-        "decor": 1070,
+        "walkable": 13723,
+        "substantial": 193,
+        "secondary": 123,
+        "decor": 1056,
         "stories": 5,
-        "per100": 2.1074004060771547
+        "per100": 2.3027034904904173
       },
       "longestView": {
         "length": 148,
         "from": [86, -62],
         "to": [86, 86]
       },
-      "viewsOver110mPercent": 0.62
+      "longestOffStreet": {
+        "length": 125,
+        "from": [194, -56],
+        "to": [194, 69]
+      },
+      "offStreetOver110mPercent": 0.02,
+      "viewsOver110mPercent": 0.27
     }
   }
 }

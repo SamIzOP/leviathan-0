@@ -7,4 +7,7 @@ export * from './dev';
 export * from './metrics';
 export * from './level';
 export * from './weapons';
+export * from './hitscan';
+export * from './recoil';
+export * from './health';
 export * from './combat';

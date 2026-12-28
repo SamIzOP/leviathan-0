@@ -1,0 +1,700 @@
+{
+  "0ms": {
+    "date": "2026-12-27T17:32:56.488Z",
+    "clients": 8,
+    "seconds": 45.1,
+    "roundTripMs": 0,
+    "lossPercent": 0,
+    "jitterMs": 0,
+    "serverUptimeAtStart": 23,
+    "shots": {
+      "fired": 536,
+      "accepted": 536,
+      "rejected": 0,
+      "byWeapon": {
+        "riveter": 361,
+        "breaker": 66,
+        "kestrel": 109
+      },
+      "wrongWeapon": 0,
+      "unpredicted": 0
+    },
+    "damage": {
+      "events": 280,
+      "total": 9059,
+      "kills": 53
+    },
+    "problems": {
+      "duplicateEvents": 0,
+      "conflictingEvents": 0,
+      "hitsWithoutShot": 0,
+      "healthMismatches": 0,
+      "ammunitionMismatches": 0,
+      "ammunitionLeaks": 0,
+      "actionMismatches": 0
+    },
+    "prediction": {
+      "matched": 6807,
+      "movementCorrections": 42,
+      "combatCorrections": {
+        "draw": 17,
+        "fingers": 131
+      },
+      "errorP95": 0.071,
+      "errorP99": 0.115,
+      "errorMax": 0.148
+    },
+    "server": {
+      "ticksPerSecond": 59.99,
+      "snapshotGapMs": {
+        "median": 31.364,
+        "p99": 48.134,
+        "worst": 49.573
+      },
+      "memoryMiB": [95.3, 100.8, 107.5, 108.7, 109.3],
+      "growthMiB": 0.9
+    },
+    "bytesPerSecondPerClient": {
+      "down": 230712,
+      "up": 31953
+    },
+    "reconnects": {
+      "forced": 5,
+      "completed": 5
+    },
+    "snapshotComparisons": 9719,
+    "modes": ["CROUCH", "GROUND", "AIR", "SLIDE", "WALLRUN"],
+    "malformedRejected": true,
+    "failure": "",
+    "checks": {
+      "no protocol failure": true,
+      "every client saw the same world": true,
+      "no unexpected disconnect": true,
+      "all three weapons fired": true,
+      "tactical, empty and shell reloads ran": true,
+      "slid, jumped and wall-ran": true,
+      "damage was dealt": true,
+      "no duplicate, conflicting or unexplained event": true,
+      "ammunition agrees": true,
+      "ammunition is conserved": true,
+      "weapon and reload state agree": true,
+      "under 1 % of shots rejected": true,
+      "prediction error P95 under 0.25 m": true,
+      "server holds its tick rate": true,
+      "memory settles": true,
+      "malformed input is thrown out": true
+    },
+    "pass": true
+  },
+  "50ms": {
+    "date": "2026-12-27T17:33:58.916Z",
+    "clients": 8,
+    "seconds": 45.1,
+    "roundTripMs": 50,
+    "lossPercent": 0,
+    "jitterMs": 0,
+    "serverUptimeAtStart": 15,
+    "shots": {
+      "fired": 537,
+      "accepted": 537,
+      "rejected": 0,
+      "byWeapon": {
+        "riveter": 392,
+        "kestrel": 85,
+        "breaker": 60
+      },
+      "wrongWeapon": 0,
+      "unpredicted": 0
+    },
+    "damage": {
+      "events": 253,
+      "total": 7153,
+      "kills": 50
+    },
+    "problems": {
+      "duplicateEvents": 0,
+      "conflictingEvents": 0,
+      "hitsWithoutShot": 0,
+      "healthMismatches": 0,
+      "ammunitionMismatches": 0,
+      "ammunitionLeaks": 0,
+      "actionMismatches": 0
+    },
+    "prediction": {
+      "matched": 6704,
+      "movementCorrections": 23,
+      "combatCorrections": {
+        "fingers": 65,
+        "draw": 4
+      },
+      "errorP95": 0.118,
+      "errorP99": 0.153,
+      "errorMax": 0.161
+    },
+    "server": {
+      "ticksPerSecond": 60.01,
+      "snapshotGapMs": {
+        "median": 31.329,
+        "p99": 47.622,
+        "worst": 76.118
+      },
+      "memoryMiB": [96.1, 100.6, 107.8, 109.1, 109.5],
+      "growthMiB": 0.8
+    },
+    "bytesPerSecondPerClient": {
+      "down": 224414,
+      "up": 53041
+    },
+    "reconnects": {
+      "forced": 5,
+      "completed": 5
+    },
+    "snapshotComparisons": 9695,
+    "modes": ["CROUCH", "GROUND", "AIR", "SLIDE", "WALLRUN"],
+    "malformedRejected": true,
+    "failure": "",
+    "checks": {
+      "no protocol failure": true,
+      "every client saw the same world": true,
+      "no unexpected disconnect": true,
+      "all three weapons fired": true,
+      "tactical, empty and shell reloads ran": true,
+      "slid, jumped and wall-ran": true,
+      "damage was dealt": true,
+      "no duplicate, conflicting or unexplained event": true,
+      "ammunition agrees": true,
+      "ammunition is conserved": true,
+      "weapon and reload state agree": true,
+      "under 1 % of shots rejected": true,
+      "prediction error P95 under 0.25 m": true,
+      "server holds its tick rate": true,
+      "memory settles": true,
+      "malformed input is thrown out": true
+    },
+    "pass": true
+  },
+  "100ms": {
+    "date": "2026-12-27T17:35:07.558Z",
+    "clients": 8,
+    "seconds": 45.1,
+    "roundTripMs": 100,
+    "lossPercent": 0,
+    "jitterMs": 0,
+    "serverUptimeAtStart": 21,
+    "shots": {
+      "fired": 555,
+      "accepted": 555,
+      "rejected": 0,
+      "byWeapon": {
+        "riveter": 428,
+        "kestrel": 78,
+        "breaker": 49
+      },
+      "wrongWeapon": 0,
+      "unpredicted": 0
+    },
+    "damage": {
+      "events": 292,
+      "total": 7996,
+      "kills": 56
+    },
+    "problems": {
+      "duplicateEvents": 0,
+      "conflictingEvents": 0,
+      "hitsWithoutShot": 0,
+      "healthMismatches": 0,
+      "ammunitionMismatches": 0,
+      "ammunitionLeaks": 0,
+      "actionMismatches": 0
+    },
+    "prediction": {
+      "matched": 6107,
+      "movementCorrections": 37,
+      "combatCorrections": {
+        "fingers": 85,
+        "draw": 12
+      },
+      "errorP95": 0.097,
+      "errorP99": 0.134,
+      "errorMax": 0.195
+    },
+    "server": {
+      "ticksPerSecond": 60.01,
+      "snapshotGapMs": {
+        "median": 31.324,
+        "p99": 47.308,
+        "worst": 48.094
+      },
+      "memoryMiB": [95.7, 101.4, 108.4, 109.8, 110.1],
+      "growthMiB": 0.8
+    },
+    "bytesPerSecondPerClient": {
+      "down": 226319,
+      "up": 76062
+    },
+    "reconnects": {
+      "forced": 5,
+      "completed": 5
+    },
+    "snapshotComparisons": 9705,
+    "modes": ["CROUCH", "GROUND", "AIR", "SLIDE", "WALLRUN"],
+    "malformedRejected": true,
+    "failure": "",
+    "checks": {
+      "no protocol failure": true,
+      "every client saw the same world": true,
+      "no unexpected disconnect": true,
+      "all three weapons fired": true,
+      "tactical, empty and shell reloads ran": true,
+      "slid, jumped and wall-ran": true,
+      "damage was dealt": true,
+      "no duplicate, conflicting or unexplained event": true,
+      "ammunition agrees": true,
+      "ammunition is conserved": true,
+      "weapon and reload state agree": true,
+      "under 1 % of shots rejected": true,
+      "prediction error P95 under 0.25 m": true,
+      "server holds its tick rate": true,
+      "memory settles": true,
+      "malformed input is thrown out": true
+    },
+    "pass": true
+  },
+  "200ms": {
+    "date": "2026-12-27T17:36:15.633Z",
+    "clients": 8,
+    "seconds": 45.1,
+    "roundTripMs": 200,
+    "lossPercent": 0,
+    "jitterMs": 0,
+    "serverUptimeAtStart": 20,
+    "shots": {
+      "fired": 635,
+      "accepted": 635,
+      "rejected": 0,
+      "byWeapon": {
+        "riveter": 500,
+        "kestrel": 80,
+        "breaker": 55
+      },
+      "wrongWeapon": 0,
+      "unpredicted": 0
+    },
+    "damage": {
+      "events": 268,
+      "total": 7242,
+      "kills": 48
+    },
+    "problems": {
+      "duplicateEvents": 0,
+      "conflictingEvents": 0,
+      "hitsWithoutShot": 0,
+      "healthMismatches": 0,
+      "ammunitionMismatches": 0,
+      "ammunitionLeaks": 0,
+      "actionMismatches": 0
+    },
+    "prediction": {
+      "matched": 6997,
+      "movementCorrections": 25,
+      "combatCorrections": {
+        "fingers": 114,
+        "draw": 14
+      },
+      "errorP95": 0.086,
+      "errorP99": 0.103,
+      "errorMax": 0.113
+    },
+    "server": {
+      "ticksPerSecond": 60.01,
+      "snapshotGapMs": {
+        "median": 31.29,
+        "p99": 47.919,
+        "worst": 54.678
+      },
+      "memoryMiB": [95.8, 100.5, 108, 109.2, 109.9],
+      "growthMiB": 0.9
+    },
+    "bytesPerSecondPerClient": {
+      "down": 225600,
+      "up": 96012
+    },
+    "reconnects": {
+      "forced": 5,
+      "completed": 5
+    },
+    "snapshotComparisons": 9692,
+    "modes": ["CROUCH", "GROUND", "AIR", "SLIDE", "WALLRUN"],
+    "malformedRejected": true,
+    "failure": "",
+    "checks": {
+      "no protocol failure": true,
+      "every client saw the same world": true,
+      "no unexpected disconnect": true,
+      "all three weapons fired": true,
+      "tactical, empty and shell reloads ran": true,
+      "slid, jumped and wall-ran": true,
+      "damage was dealt": true,
+      "no duplicate, conflicting or unexplained event": true,
+      "ammunition agrees": true,
+      "ammunition is conserved": true,
+      "weapon and reload state agree": true,
+      "under 1 % of shots rejected": true,
+      "prediction error P95 under 0.25 m": true,
+      "server holds its tick rate": true,
+      "memory settles": true,
+      "malformed input is thrown out": true
+    },
+    "pass": true
+  },
+  "100ms-jitter": {
+    "date": "2026-12-27T17:37:24.882Z",
+    "clients": 8,
+    "seconds": 45.1,
+    "roundTripMs": 100,
+    "lossPercent": 0,
+    "jitterMs": 40,
+    "serverUptimeAtStart": 21,
+    "shots": {
+      "fired": 633,
+      "accepted": 633,
+      "rejected": 0,
+      "byWeapon": {
+        "riveter": 467,
+        "kestrel": 107,
+        "breaker": 59
+      },
+      "wrongWeapon": 0,
+      "unpredicted": 0
+    },
+    "damage": {
+      "events": 305,
+      "total": 9765,
+      "kills": 58
+    },
+    "problems": {
+      "duplicateEvents": 0,
+      "conflictingEvents": 0,
+      "hitsWithoutShot": 0,
+      "healthMismatches": 0,
+      "ammunitionMismatches": 0,
+      "ammunitionLeaks": 0,
+      "actionMismatches": 0
+    },
+    "prediction": {
+      "matched": 6973,
+      "movementCorrections": 345,
+      "combatCorrections": {
+        "draw": 20,
+        "fingers": 174
+      },
+      "errorP95": 0.13,
+      "errorP99": 0.163,
+      "errorMax": 1.154
+    },
+    "server": {
+      "ticksPerSecond": 60.01,
+      "snapshotGapMs": {
+        "median": 31.353,
+        "p99": 47.922,
+        "worst": 49.896
+      },
+      "memoryMiB": [96.3, 101.1, 108.8, 110, 109.9],
+      "growthMiB": 0.6
+    },
+    "bytesPerSecondPerClient": {
+      "down": 245313,
+      "up": 95776
+    },
+    "reconnects": {
+      "forced": 5,
+      "completed": 5
+    },
+    "snapshotComparisons": 9692,
+    "modes": ["CROUCH", "GROUND", "AIR", "SLIDE", "WALLRUN"],
+    "malformedRejected": true,
+    "failure": "",
+    "checks": {
+      "no protocol failure": true,
+      "every client saw the same world": true,
+      "no unexpected disconnect": true,
+      "all three weapons fired": true,
+      "tactical, empty and shell reloads ran": true,
+      "slid, jumped and wall-ran": true,
+      "damage was dealt": true,
+      "no duplicate, conflicting or unexplained event": true,
+      "ammunition agrees": true,
+      "ammunition is conserved": true,
+      "weapon and reload state agree": true,
+      "under 1 % of shots rejected": true,
+      "prediction error P95 under 0.25 m": true,
+      "server holds its tick rate": true,
+      "memory settles": true,
+      "malformed input is thrown out": true
+    },
+    "pass": true
+  },
+  "100ms-loss": {
+    "date": "2026-12-27T17:38:27.394Z",
+    "clients": 8,
+    "seconds": 45.3,
+    "roundTripMs": 100,
+    "lossPercent": 5,
+    "jitterMs": 0,
+    "serverUptimeAtStart": 15,
+    "shots": {
+      "fired": 612,
+      "accepted": 612,
+      "rejected": 0,
+      "byWeapon": {
+        "riveter": 466,
+        "kestrel": 99,
+        "breaker": 47
+      },
+      "wrongWeapon": 0,
+      "unpredicted": 0
+    },
+    "damage": {
+      "events": 292,
+      "total": 8502,
+      "kills": 55
+    },
+    "problems": {
+      "duplicateEvents": 0,
+      "conflictingEvents": 0,
+      "hitsWithoutShot": 0,
+      "healthMismatches": 0,
+      "ammunitionMismatches": 0,
+      "ammunitionLeaks": 0,
+      "actionMismatches": 0
+    },
+    "prediction": {
+      "matched": 6124,
+      "movementCorrections": 169,
+      "combatCorrections": {
+        "fingers": 121,
+        "draw": 20
+      },
+      "errorP95": 0.133,
+      "errorP99": 0.142,
+      "errorMax": 0.781
+    },
+    "server": {
+      "ticksPerSecond": 59.98,
+      "snapshotGapMs": {
+        "median": 31.462,
+        "p99": 48.341,
+        "worst": 51.344
+      },
+      "memoryMiB": [94.6, 100.6, 107.5, 108.5, 109.3],
+      "growthMiB": 0.9
+    },
+    "bytesPerSecondPerClient": {
+      "down": 227772,
+      "up": 77932
+    },
+    "reconnects": {
+      "forced": 5,
+      "completed": 5
+    },
+    "snapshotComparisons": 9144,
+    "modes": ["CROUCH", "GROUND", "AIR", "SLIDE", "WALLRUN"],
+    "malformedRejected": true,
+    "failure": "",
+    "checks": {
+      "no protocol failure": true,
+      "every client saw the same world": true,
+      "no unexpected disconnect": true,
+      "all three weapons fired": true,
+      "tactical, empty and shell reloads ran": true,
+      "slid, jumped and wall-ran": true,
+      "damage was dealt": true,
+      "no duplicate, conflicting or unexplained event": true,
+      "ammunition agrees": true,
+      "ammunition is conserved": true,
+      "weapon and reload state agree": true,
+      "under 1 % of shots rejected": true,
+      "prediction error P95 under 0.25 m": true,
+      "server holds its tick rate": true,
+      "memory settles": true,
+      "malformed input is thrown out": true
+    },
+    "pass": true
+  },
+  "200ms-jitter-loss": {
+    "date": "2026-12-27T17:39:28.962Z",
+    "clients": 8,
+    "seconds": 45.2,
+    "roundTripMs": 200,
+    "lossPercent": 5,
+    "jitterMs": 40,
+    "serverUptimeAtStart": 14,
+    "shots": {
+      "fired": 645,
+      "accepted": 645,
+      "rejected": 0,
+      "byWeapon": {
+        "riveter": 515,
+        "kestrel": 71,
+        "breaker": 59
+      },
+      "wrongWeapon": 0,
+      "unpredicted": 0
+    },
+    "damage": {
+      "events": 256,
+      "total": 6761,
+      "kills": 45
+    },
+    "problems": {
+      "duplicateEvents": 0,
+      "conflictingEvents": 0,
+      "hitsWithoutShot": 0,
+      "healthMismatches": 0,
+      "ammunitionMismatches": 0,
+      "ammunitionLeaks": 0,
+      "actionMismatches": 0
+    },
+    "prediction": {
+      "matched": 6503,
+      "movementCorrections": 580,
+      "combatCorrections": {
+        "draw": 16,
+        "fingers": 108
+      },
+      "errorP95": 0.148,
+      "errorP99": 0.189,
+      "errorMax": 0.269
+    },
+    "server": {
+      "ticksPerSecond": 60,
+      "snapshotGapMs": {
+        "median": 31.347,
+        "p99": 48.367,
+        "worst": 49.974
+      },
+      "memoryMiB": [96.1, 101.4, 109, 109.8, 109.8],
+      "growthMiB": 0.4
+    },
+    "bytesPerSecondPerClient": {
+      "down": 226484,
+      "up": 92580
+    },
+    "reconnects": {
+      "forced": 5,
+      "completed": 5
+    },
+    "snapshotComparisons": 9160,
+    "modes": ["CROUCH", "GROUND", "AIR", "SLIDE", "WALLRUN"],
+    "malformedRejected": true,
+    "failure": "",
+    "checks": {
+      "no protocol failure": true,
+      "every client saw the same world": true,
+      "no unexpected disconnect": true,
+      "all three weapons fired": true,
+      "tactical, empty and shell reloads ran": true,
+      "slid, jumped and wall-ran": true,
+      "damage was dealt": true,
+      "no duplicate, conflicting or unexplained event": true,
+      "ammunition agrees": true,
+      "ammunition is conserved": true,
+      "weapon and reload state agree": true,
+      "under 1 % of shots rejected": true,
+      "prediction error P95 under 0.25 m": true,
+      "server holds its tick rate": true,
+      "memory settles": true,
+      "malformed input is thrown out": true
+    },
+    "pass": true
+  },
+  "100ms-reconnects": {
+    "date": "2026-12-27T17:28:42.603Z",
+    "clients": 8,
+    "seconds": 90.1,
+    "roundTripMs": 100,
+    "lossPercent": 0,
+    "jitterMs": 0,
+    "serverUptimeAtStart": 24,
+    "shots": {
+      "fired": 1325,
+      "accepted": 1325,
+      "rejected": 0,
+      "byWeapon": {
+        "riveter": 1021,
+        "kestrel": 188,
+        "breaker": 116
+      },
+      "wrongWeapon": 0,
+      "unpredicted": 0
+    },
+    "damage": {
+      "events": 473,
+      "total": 12883,
+      "kills": 87
+    },
+    "problems": {
+      "duplicateEvents": 0,
+      "conflictingEvents": 0,
+      "hitsWithoutShot": 0,
+      "healthMismatches": 0,
+      "ammunitionMismatches": 0,
+      "ammunitionLeaks": 0,
+      "actionMismatches": 0
+    },
+    "prediction": {
+      "matched": 14166,
+      "movementCorrections": 150,
+      "combatCorrections": {
+        "fingers": 129,
+        "draw": 15
+      },
+      "errorP95": 0.125,
+      "errorP99": 0.184,
+      "errorMax": 0.369
+    },
+    "server": {
+      "ticksPerSecond": 60,
+      "snapshotGapMs": {
+        "median": 31.368,
+        "p99": 47.849,
+        "worst": 57.935
+      },
+      "memoryMiB": [
+        96.1, 101, 108.2, 109.1, 110.3, 109.3, 110, 122.4, 122.6, 122.7
+      ],
+      "growthMiB": 6.4
+    },
+    "bytesPerSecondPerClient": {
+      "down": 223691,
+      "up": 73422
+    },
+    "reconnects": {
+      "forced": 85,
+      "completed": 85
+    },
+    "snapshotComparisons": 18222,
+    "modes": ["CROUCH", "GROUND", "AIR", "SLIDE", "WALLRUN"],
+    "malformedRejected": true,
+    "failure": "",
+    "checks": {
+      "no protocol failure": true,
+      "every client saw the same world": true,
+      "no unexpected disconnect": true,
+      "all three weapons fired": true,
+      "tactical, empty and shell reloads ran": true,
+      "slid, jumped and wall-ran": true,
+      "damage was dealt": true,
+      "no duplicate, conflicting or unexplained event": true,
+      "ammunition agrees": true,
+      "ammunition is conserved": true,
+      "weapon and reload state agree": true,
+      "under 1 % of shots rejected": true,
+      "prediction error P95 under 0.25 m": true,
+      "server holds its tick rate": true,
+      "memory settles": true,
+      "malformed input is thrown out": true
+    },
+    "pass": true
+  }
+}

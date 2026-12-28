@@ -1,37 +1,46 @@
+import { randomBytes } from 'node:crypto';
 import {
+  ALL_WEAPONS,
   COMBAT,
+  CONFIG,
   FINGERS,
   FIRE,
   OIL,
   PICKUPS,
   STATUS,
+  SeenIds,
   aimDirection,
+  applyDamage,
   clearLine,
   cloneCombat,
   combatRules,
   eyeOf,
   falloff,
   fireInterval,
-  hitShapes,
+  hitId,
+  hitVolumes,
   inside,
   initialCombat,
   levelWorld,
   makeEntity,
   rayShapes,
   raycastWorld,
+  shotPath,
   zoneMultiplier,
   type CombatEvent,
   type CombatRules,
   type DevCombat,
   type Entity,
   type HitCause,
+  type HitPose,
   type HitShape,
+  type HitZone,
   type Level,
   type Shot,
   type Throw,
   type Vec3,
   type World,
-  WEAPONS,
+  type CombatState,
   MATCH_MODES,
   type MatchMode,
 } from '@leviathan/shared';
@@ -91,12 +100,16 @@ export interface Combatant {
   entity: Entity;
   player: boolean;
   set: (e: Entity) => void;
+  /** Round trip the server measured for this operator, in ms (none yet: undefined). */
+  latency?: number;
 }
 export interface DummyAnchor {
   position: Vec3;
   right: Vec3;
   phase: number;
 }
+/** Snapshot spacing, input queueing and jitter that a round trip does not include. */
+const REWIND_SLACK_MS = 50;
 const v = (x: number, y: number, z: number): Vec3 => ({ x, y, z });
 const dist2 = (a: Vec3, b: Vec3) => Math.hypot(a.x - b.x, a.z - b.z);
 const dist3 = (a: Vec3, b: Vec3) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
@@ -111,10 +124,11 @@ export class CombatWorld {
   spills: Spill[] = [];
   anchors = new Map<string, DummyAnchor>();
   status = new Map<string, Status>();
-  history: {
-    tick: number;
-    boxes: Map<string, { position: Vec3; crouched: boolean }>;
-  }[] = [];
+  /** Ticks of scripted target movement; a dev room can slow or stop it. */
+  targetClock = 0;
+  history: { tick: number; poses: Map<string, HitPose> }[] = [];
+  /** Damage events already applied: a repeated one changes nothing. */
+  private applied = new SeenIds();
   /** Counters for tests and the dev panel. */
   stats = {
     shots: 0,
@@ -164,7 +178,7 @@ export class CombatWorld {
   }
   rules(): CombatRules {
     const d = this.dev();
-    return combatRules(d?.weapons, d?.infiniteAmmo ?? false);
+    return combatRules(d?.weapons, d?.infiniteAmmo ?? false, d?.noSpread);
   }
   /** Ground height under a point (first surface below, else the world floor). */
   ground(p: Vec3, lift = 1.5): Vec3 {
@@ -202,42 +216,44 @@ export class CombatWorld {
   }
   // --- History / lag compensation ---------------------------------------------
   record(tick: number, all: Combatant[]) {
-    const boxes = new Map<string, { position: Vec3; crouched: boolean }>();
+    const poses = new Map<string, HitPose>();
     for (const c of all)
       if (this.alive(c))
-        boxes.set(c.entity.id, {
+        poses.set(c.entity.id, {
           position: { ...c.entity.position },
-          crouched:
-            !!c.entity.move?.crouched || c.entity.move?.mode === 'SLIDE',
+          yaw: c.entity.yaw,
+          motion: c.entity.motion,
         });
-    this.history.push({ tick, boxes });
+    this.history.push({ tick, poses });
     if (this.history.length > COMBAT.historyTicks) this.history.shift();
   }
   /** Target hit shapes as the shooter saw them: interpolated at `tick`. */
   shapesAt(c: Combatant, tick: number, now: number): HitShape[] {
-    const current = () =>
-      hitShapes(
-        c.entity.position,
-        !!c.entity.move?.crouched || c.entity.move?.mode === 'SLIDE',
-      );
-    if (tick >= now) return current();
+    if (tick >= now) return hitVolumes(c.entity);
     const lo = Math.floor(tick),
       hi = Math.ceil(tick),
-      a = this.history.find((h) => h.tick === lo)?.boxes.get(c.entity.id),
-      b = this.history.find((h) => h.tick === hi)?.boxes.get(c.entity.id);
-    if (!a || !b) return current();
-    const t = hi === lo ? 0 : tick - lo;
-    return hitShapes(
-      v(
+      a = this.history.find((h) => h.tick === lo)?.poses.get(c.entity.id),
+      b = this.history.find((h) => h.tick === hi)?.poses.get(c.entity.id);
+    if (!a || !b) return hitVolumes(c.entity);
+    const t = hi === lo ? 0 : tick - lo,
+      near = t < 0.5 ? a : b;
+    return hitVolumes({
+      position: v(
         a.position.x + (b.position.x - a.position.x) * t,
         a.position.y + (b.position.y - a.position.y) * t,
         a.position.z + (b.position.z - a.position.z) * t,
       ),
-      t < 0.5 ? a.crouched : b.crouched,
-    );
+      yaw: near.yaw,
+      motion: near.motion,
+    });
   }
-  rewindTick(view: number | undefined, now: number) {
-    const max = Math.round(COMBAT.maxRewindMs / 1000 / this.dt);
+  /** The tick a shot is judged at. `view` is only the client's claim: it can reach back
+   * no further than a player with the server's own measured latency could be seeing,
+   * nor past the fixed cap. Older claims are judged at that limit, not refused. */
+  rewindTick(view: number | undefined, now: number, latency?: number) {
+    const honest =
+        (latency ?? Infinity) + CONFIG.interpolationMs + REWIND_SLACK_MS,
+      max = Math.round(Math.min(COMBAT.maxRewindMs, honest) / 1000 / this.dt);
     if (this.dev()?.lagCompensation === false || view === undefined) return now;
     return Math.max(now - max, Math.min(now, view));
   }
@@ -290,6 +306,7 @@ export class CombatWorld {
         this.events.push({
           t: 'shot',
           shooter: shooter.entity.id,
+          seq: shot.seq,
           weapon: shot.weapon,
           origin: shot.origin,
           ends: [],
@@ -298,7 +315,7 @@ export class CombatWorld {
         });
         continue;
       }
-      const rewind = this.rewindTick(view, now);
+      const rewind = this.rewindTick(view, now, shooter.latency);
       if (rewind < now) this.stats.rewinds++;
       const targets = all.filter(
         (t) => this.alive(t) && this.hostile(shooter, t),
@@ -309,11 +326,18 @@ export class CombatWorld {
         normals: (Vec3 | null)[] = [];
       const damage = new Map<
         number,
-        { amount: number; head: boolean; at: Vec3; weak: boolean }
+        { amount: number; zone: HitZone; at: Vec3 }
       >();
       for (const d of shot.dirs) {
-        const wall = raycastWorld(this.world, shot.origin, d, w.range);
-        let reach = wall ? wall.distance : w.range,
+        const path = shotPath(
+          this.world,
+          shot.origin,
+          shot.yaw,
+          shot.pitch,
+          d,
+          w.range,
+        );
+        let reach = path.distance,
           hit = -1,
           zone: HitShape | undefined;
         targets.forEach((_, i) => {
@@ -324,16 +348,17 @@ export class CombatWorld {
             zone = r.shape;
           }
         });
-        const end = v(
-          shot.origin.x + d.x * reach,
-          shot.origin.y + d.y * reach,
-          shot.origin.z + d.z * reach,
-        );
+        const end =
+          hit < 0
+            ? path.end
+            : v(
+                shot.origin.x + d.x * reach,
+                shot.origin.y + d.y * reach,
+                shot.origin.z + d.z * reach,
+              );
         ends.push(end);
         flesh.push(hit >= 0);
-        normals.push(
-          hit < 0 && wall && reach === wall.distance ? wall.normal : null,
-        );
+        normals.push(hit < 0 ? path.normal : null);
         if (hit >= 0 && zone) {
           const amount =
             w.damage *
@@ -343,8 +368,11 @@ export class CombatWorld {
           const prior = damage.get(hit);
           damage.set(hit, {
             amount: (prior?.amount ?? 0) + amount,
-            head: !!prior?.head || zone.zone === 'head',
-            weak: !!prior?.weak || zone.zone === 'weak',
+            // Pellets add up; the most valuable place they hit names the event.
+            zone:
+              !prior || zone.zone === 'head' || zone.zone === 'weak'
+                ? zone.zone
+                : prior.zone,
             at: prior?.at ?? end,
           });
         }
@@ -352,6 +380,7 @@ export class CombatWorld {
       this.events.push({
         t: 'shot',
         shooter: shooter.entity.id,
+        seq: shot.seq,
         weapon: shot.weapon,
         origin: shot.origin,
         ends,
@@ -369,11 +398,7 @@ export class CombatWorld {
           view,
           boxes: targets.flatMap((t, i) =>
             dist2(t.entity.position, shot.origin) < 120
-              ? shapes[i]!.map((s) => ({
-                  id: t.entity.id,
-                  min: s.min,
-                  max: s.max,
-                }))
+              ? shapes[i]!.map((s) => ({ id: t.entity.id, ...s }))
               : [],
           ),
         });
@@ -383,11 +408,12 @@ export class CombatWorld {
           shooter,
           targets[i]!,
           d.amount,
-          d.head ? 'head' : d.weak ? 'weak' : 'body',
+          d.zone,
           d.at,
           shot.origin,
           shot.weapon,
           all,
+          hitId(shooter.entity.id, shot.seq, targets[i]!.entity.id),
         );
       }
     }
@@ -447,27 +473,47 @@ export class CombatWorld {
     source: Combatant | undefined,
     target: Combatant,
     amount: number,
-    zone: 'body' | 'head' | 'weak',
+    zone: HitZone,
     at: Vec3,
     from: Vec3,
     cause: HitCause,
     all: Combatant[],
+    id = this.nextId('d'),
   ) {
-    if (!this.alive(target) || amount <= 0) return;
-    const e = {
-      ...target.entity,
-      health: Math.max(0, target.entity.health - amount),
-    };
-    const kill = e.health <= 0;
+    if (!this.alive(target) || amount <= 0 || !this.applied.first(id)) return;
+    const crit = zone === 'head' || zone === 'weak',
+      result = applyDamage(
+        target.entity.health,
+        target.player ? COMBAT.maxHealth : COMBAT.dummyHealth,
+        {
+          id,
+          tick: this.tickNow,
+          source: source?.entity.id ?? '',
+          target: target.entity.id,
+          type: cause,
+          zone,
+          crit,
+          amount,
+        },
+      );
+    const isolated = !target.player && this.dev()?.isolatedDamage,
+      full =
+        (target.entity.status ?? 0) & STATUS.dummy
+          ? COMBAT.dummyHealth
+          : COMBAT.maxHealth;
+    const e = { ...target.entity, health: isolated ? full : result.health };
+    const kill = !isolated && result.incapacitated;
     if (kill) e.status = (e.status ?? 0) | STATUS.dead;
     target.set(e);
     target.entity = e;
     this.events.push({
       t: 'hit',
+      id,
       source: source?.entity.id ?? '',
       target: e.id,
       amount: Math.round(amount * 10) / 10,
       zone,
+      crit,
       kill,
       at,
       from,
@@ -510,6 +556,11 @@ export class CombatWorld {
         }),
       );
     return s;
+  }
+  /** Drops the per-id state of operators who left and robots that are gone. */
+  prune(present: ReadonlySet<string>) {
+    for (const map of [this.status, this.shotTokens, this.anchors])
+      for (const id of map.keys()) if (!present.has(id)) map.delete(id);
   }
   setBurning(c: Combatant, seconds: number, attacker: string) {
     if (!this.alive(c)) return;
@@ -1019,10 +1070,16 @@ export function makeDummy(id: string, position: Vec3, yaw: number): Entity {
     status: STATUS.dummy,
   };
 }
-/** Fresh loadout on spawn/respawn; owned tiers carry over. */
-export function restock(e: Entity, owned: number, rules: CombatRules): Entity {
-  const c = initialCombat(owned, rules.table);
+/** Fresh loadout and spread salt on spawn/respawn. Shot numbers carry on from `before`,
+ * because they name shots and hits that clients have already seen. */
+export function restock(
+  e: Entity,
+  owned: number,
+  rules: CombatRules,
+  before?: CombatState,
+): Entity {
+  const c = initialCombat(owned, rules.table, randomBytes(4).readUInt32LE());
+  c.shots = before?.shots ?? 0;
   return { ...e, combat: c, slot: c.slot, health: COMBAT.maxHealth, status: 0 };
 }
-export const ALL_WEAPONS = (1 << WEAPONS.length) - 1;
-export { aimDirection, eyeOf };
+export { ALL_WEAPONS, aimDirection, eyeOf };

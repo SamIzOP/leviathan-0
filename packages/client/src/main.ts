@@ -24,6 +24,8 @@ import type {
   ServerMessage,
 } from '@leviathan/shared';
 import { CombatClient } from './combat';
+import { CombatDevTools } from './combat/dev-tools';
+import type { RangeClient } from './combat/range';
 import { adsLookScale } from './weapon-settings';
 import { graphics } from './graphics';
 import { applyTheme } from './theme';
@@ -50,11 +52,19 @@ const audio = new AudioManager(),
   renderer = new Renderer(canvas);
 const combat = new CombatClient(renderer.scene, audio);
 renderer.overlay = (r) => combat.overlay(r);
+renderer.posed = (e, group, dt) => {
+  combat.avatar(e, group, dt);
+  range?.target(e, group);
+};
 const background = new MenuBackground(),
   debugDraw = new DebugDraw();
 const urlParams = new URLSearchParams(location.search);
 // Dev-only test level for a solo entry (/?solo=1&level=lab).
-const soloLevel = urlParams.get('level') === 'lab' ? 'lab' : undefined;
+const soloLevel = (['lab', 'range'] as const).find(
+  (id) => id === urlParams.get('level'),
+);
+/** Boards, targets and measurements of the development firing range. */
+let range: RangeClient | undefined;
 let controlsOpen = false,
   soloEntry = urlParams.get('solo') === '1',
   everLocked = false,
@@ -117,6 +127,7 @@ const devPanel = new DevPanel(
   () => toggleOverlay('dev'),
   () => void audio.play('ui_click'),
 );
+const combatTools = new CombatDevTools(devPanel, combat, input);
 devPanel.extend = () =>
   worldControls(devPanel, renderer, input, () => toggleOverlay('dev'));
 let cameraAppliedTo: unknown;
@@ -138,7 +149,11 @@ function rules(): CombatRules {
   if (state !== rulesFor) {
     rulesFor = state;
     rulesCache = state?.combat
-      ? combatRules(state.combat.weapons, state.combat.infiniteAmmo)
+      ? combatRules(
+          state.combat.weapons,
+          state.combat.infiniteAmmo,
+          state.combat.noSpread,
+        )
       : DEFAULT_RULES;
   }
   return rulesCache;
@@ -182,6 +197,11 @@ function resetPrediction() {
   pending = [];
   history = new Map();
   correction.x = correction.y = correction.z = 0;
+}
+/** The weapon must be asked for again: respawn, reconnect, new room or level. */
+function releaseCombat() {
+  input.releaseWeapon();
+  combat.settle();
 }
 function disposeAudio() {
   worldAudio?.dispose();
@@ -253,6 +273,7 @@ function draw() {
       renderer.setLevel();
       disposeAudio();
       predicted = undefined;
+      releaseCombat();
       combat.reset();
       soloEntry = false;
       draw();
@@ -296,9 +317,15 @@ function setRoom(value: RoomView) {
     value.levelSeed,
   );
   debugDraw.levelId = value.levelId ?? 'foundry-row';
-  if (levelChanged) disposeAudio();
+  if (levelChanged) {
+    disposeAudio();
+    range?.dispose();
+    range = undefined;
+    openRange(value.levelId);
+  }
   if (old !== value.phase) {
     resetPrediction();
+    releaseCombat();
     if (value.phase === 'PLAYING') {
       void audio.play('match_start');
     } else {
@@ -316,11 +343,19 @@ function setRoom(value: RoomView) {
     });
   }
 }
-/** A solo URL decides the level: ?level=lab enters the lab; plain ?solo=1 leaves it. */
+/** The range client is development-only: production builds drop this import. */
+function openRange(levelId?: string) {
+  if (!import.meta.env.DEV || levelId !== DEV_LEVELS.range) return;
+  void import('./combat/range').then(({ RangeClient }) => {
+    if (room?.levelId !== levelId || range) return;
+    range = new RangeClient(renderer.scene, combat, devPanel, input);
+  });
+}
+/** A solo URL decides the level: ?level=lab or range enters it; plain ?solo=1 leaves. */
 function wantsLevel(r: RoomView) {
   const mismatch = soloLevel
     ? r.levelId !== DEV_LEVELS[soloLevel]
-    : r.levelId === DEV_LEVELS.lab;
+    : Object.values(DEV_LEVELS).some((id) => id === r.levelId);
   return (
     dev &&
     soloEntry &&
@@ -351,6 +386,7 @@ function receive(m: ServerMessage) {
       playerId = m.playerId;
       seq = m.seq;
       resetPrediction();
+      releaseCombat();
       restoreLook = true;
       renderer.snapshots = [];
       lastSnapshotTick = 0;
@@ -370,7 +406,8 @@ function receive(m: ServerMessage) {
       devPanel.update(m.state);
       // A saved hit-ray overlay asks the server for its debug events once.
       if (
-        devPanel.preferences.draw.hitRays &&
+        (devPanel.preferences.draw.hitRays ||
+          devPanel.preferences.draw.history) &&
         !m.state.combat?.hitDebug &&
         !hitDebugRequested &&
         room?.hostId === playerId
@@ -386,6 +423,7 @@ function receive(m: ServerMessage) {
       if (m.reset) {
         const reset = m.reset.find((r) => r.entity.id === playerId);
         if (reset) {
+          releaseCombat();
           predicted = reset.entity;
           previousPosition = undefined;
           pending = pending.filter((i) => i.seq > reset.ack);
@@ -400,7 +438,8 @@ function receive(m: ServerMessage) {
     case 'snapshot': {
       renderer.push(m);
       if (m.events?.length) {
-        combat.events(m.events, playerId, playerNames, world());
+        combat.events(m.events, playerId, playerNames, world(), 1 / tickRate);
+        range?.events(m.events, playerId);
         debugDraw.hitDebug(m.events);
         for (const e of m.events) {
           if (
@@ -410,7 +449,7 @@ function receive(m: ServerMessage) {
           )
             hitsConfirmed++;
           if (e.t === 'debug' && e.shooter === playerId) {
-            const body = e.boxes.find((b) => b.max.y - b.min.y > 1);
+            const body = e.boxes.find((b) => b.zone === 'torso');
             rewinds.push({
               requested:
                 e.view === undefined
@@ -429,8 +468,10 @@ function receive(m: ServerMessage) {
           }
         }
         // A respawn teleports the operator: adopt it without a smoothing slide.
-        if (m.events.some((e) => e.t === 'respawn' && e.player === playerId))
+        if (m.events.some((e) => e.t === 'respawn' && e.player === playerId)) {
           resetPrediction();
+          input.releaseWeapon();
+        }
       }
       movementAudio?.remote(m.entities, playerId);
       tick = m.tick;
@@ -455,9 +496,13 @@ function receive(m: ServerMessage) {
         };
         authoritativeLocal = authoritative;
         input.owned = authoritative.combat?.owned ?? input.owned;
+        if (authoritative.combat)
+          combat.shooting.authority(authoritative.combat.shots);
         if (restoreLook) {
           input.yaw = authoritative.yaw;
           input.pitch = authoritative.pitch;
+          input.slot = authoritative.combat?.slot ?? input.slot;
+          combat.shooting.reset(authoritative.combat?.shots);
           restoreLook = false;
         }
         const ack = m.acks[playerId] ?? 0;
@@ -629,12 +674,9 @@ setInterval(() => {
         sprintPull = false;
         shotsByMode[mode] = (shotsByMode[mode] ?? 0) + 1;
       }
-      // Predicted shots: muzzle, tracers and recoil now; the server confirms hits.
-      const kick = combat.local(out, before, rules(), world());
-      if (kick.yaw || kick.pitch) {
-        input.yaw += kick.yaw;
-        input.pitch = Math.max(-1.5, Math.min(1.5, input.pitch + kick.pitch));
-      }
+      // Predicted shots: muzzle, tracers and recoil at the next frame; the server
+      // confirms hits.
+      combat.local(out, before, rules(), world(), 1 / tickRate);
       network.send({ type: 'inputs', inputs: pending.slice(-CONFIG.maxBatch) });
       const was = modeOf(before),
         is = modeOf(predicted);
@@ -666,6 +708,11 @@ function frame(now: number) {
   };
   const elapsed = Math.min(now - previous, 250);
   previous = now;
+  // Recoil moves the same aim the mouse moves, once per frame, so the crosshair and
+  // the next shot agree. It never undoes the player's own movement.
+  const kick = combat.view(elapsed / 1000, lastLook, input.pitch);
+  input.yaw += kick.yaw;
+  input.pitch = Math.max(-1.5, Math.min(1.5, input.pitch + kick.pitch));
   if (predicted && (!renderer.world || renderer.world.mode === 'player')) {
     predicted.yaw = input.yaw;
     predicted.pitch = input.pitch;
@@ -683,6 +730,8 @@ function frame(now: number) {
         urlParams.get('perf') === '1' ? 'perf' : urlParams.get('camera');
       if (mode) renderer.world.cameraView(mode, renderer.camera);
     }
+    if (renderer.world?.ready) combat.loadOverrides(renderer.world.assets);
+    else if (renderer.world) combat.warm(renderer.renderer);
     if (renderer.world?.ready && !worldAudio)
       worldAudio = new WorldAudio(audio, renderer.world.level);
     if (renderer.world?.ready && !movementAudio)
@@ -700,6 +749,7 @@ function frame(now: number) {
       local: predicted,
       authoritative: authoritativeLocal,
       rules: rules(),
+      level: renderer.world?.level,
       look: lastLook,
       playing: room?.phase === 'PLAYING' && !!predicted,
       quality:
@@ -732,6 +782,7 @@ function frame(now: number) {
       devPanel.preferences.draw,
       dev,
       predicted,
+      rules().table[predicted?.combat?.slot ?? 0],
     );
   } else {
     background.start();
@@ -747,6 +798,16 @@ function frame(now: number) {
       names: playerNames,
     });
   }
+  if (dev)
+    combatTools.frame(now, {
+      playing: room?.phase === 'PLAYING',
+      predicted,
+      rules: rules(),
+      level: renderer.world?.level,
+      lastDebug: debugDraw.latest,
+      tickSeconds: 1 / tickRate,
+    });
+  range?.frame(now, predicted, rules());
   devPanel.live(room, renderer.snapshots.at(-1)?.entities.length ?? 0);
   if (room) {
     const remaining = Math.max(
@@ -876,6 +937,9 @@ Object.defineProperty(window, 'leviathan', {
       shotsByMode: { ...shotsByMode },
       shotsFired,
       hitsConfirmed,
+      shooting: combat.shooting,
+      recoil: combat.recoilOffset,
+      range: range?.stats(),
       rewinds: [...rewinds],
     },
     worldDebug: dev

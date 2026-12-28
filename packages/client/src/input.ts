@@ -12,6 +12,8 @@ export interface InjectedInput {
   buttons?: number;
   weapon?: number;
 }
+/** Mouse buttons are ignored this long after the pointer is captured. */
+const CAPTURE_GUARD_MS = 150;
 const LOCKED_KEYS = [
   'KeyW',
   'KeyA',
@@ -40,7 +42,9 @@ export class InputReader {
   lookScale = 1;
   /** Wanted weapon slot; the shared step switches only to owned tiers. */
   slot = 0;
-  owned = 0b11;
+  owned = 0b111;
+  /** Interact key (development stations). */
+  onInteract?: () => void;
   private fireHeld = false;
   private adsHeld = false;
   private latched = 0;
@@ -57,6 +61,7 @@ export class InputReader {
     );
   }
   private crouchTap = false;
+  private capturedAt = -1e9;
   private activation = 0;
   private dragging = false;
   private lastMouse = { x: 0, y: 0 };
@@ -107,7 +112,8 @@ export class InputReader {
         this.crouchKey(e.code)
       )
         e.preventDefault();
-      this.keys.add(e.code);
+      // A held F repeats: after a respawn or a menu it must be pressed again to fire.
+      if (e.code !== 'KeyF' || !e.repeat) this.keys.add(e.code);
       if (e.code === 'Space' && !e.repeat) this.jump = true;
       if (this.crouchKey(e.code) && !e.repeat) {
         this.crouchTap = true;
@@ -121,6 +127,7 @@ export class InputReader {
         if (e.code === 'KeyG') this.latched |= FIRE_BUTTON.oil;
         if (e.code === 'KeyQ') this.latched |= FIRE_BUTTON.fingers;
         if (e.code === 'KeyF') this.latched |= FIRE_BUTTON.fire;
+        if (e.code === 'KeyE') this.onInteract?.();
       }
       if (e.code === 'F8' && !e.repeat) onDebugCommand('end');
       if (e.code === 'F9' && !e.repeat) onDebugCommand('robot');
@@ -129,6 +136,8 @@ export class InputReader {
     window.addEventListener('blur', () => this.pause());
     document.addEventListener('pointerlockchange', () => {
       if (document.pointerLockElement === canvas) {
+        this.capturedAt = performance.now();
+        this.releaseWeapon();
         this.fallback = false;
         this.captureUnavailable = false;
         this.noticeDismissed = false;
@@ -140,7 +149,9 @@ export class InputReader {
     // In drag-look fallback the left button looks, so F fires instead.
     document.addEventListener('mousedown', (e) => {
       if (document.pointerLockElement !== canvas) return;
-      if (e.button === 0) {
+      // The second half of a double click on "resume" is not a trigger pull.
+      const capturing = performance.now() - this.capturedAt < CAPTURE_GUARD_MS;
+      if (e.button === 0 && !capturing) {
         this.fireHeld = true;
         this.latched |= FIRE_BUTTON.fire;
       }
@@ -181,6 +192,11 @@ export class InputReader {
     });
     document.addEventListener('mousemove', (e) => {
       const locked = document.pointerLockElement === canvas;
+      // A release the page never heard about (outside the window, over a dialog).
+      if (locked && e.isTrusted) {
+        if (!(e.buttons & 1)) this.fireHeld = false;
+        if (!(e.buttons & 2)) this.adsHeld = false;
+      }
       if (!locked && !(this.fallback && this.dragging && e.buttons & 1)) return;
       const dx = locked ? e.movementX : e.clientX - this.lastMouse.x;
       const dy = locked ? e.movementY : e.clientY - this.lastMouse.y;
@@ -246,10 +262,16 @@ export class InputReader {
   selectSlot(slot: number) {
     if (this.owned & (1 << slot)) this.slot = slot;
   }
-  clear() {
+  /** Let go of trigger, aim and queued weapon keys; each must be pressed again. For
+   * respawn, reconnect and room changes, where movement keys may stay held. */
+  releaseWeapon() {
     this.fireHeld = false;
     this.adsHeld = false;
     this.latched = 0;
+    this.keys.delete('KeyF');
+  }
+  clear() {
+    this.releaseWeapon();
     this.look.clear();
     this.keys.clear();
     this.jump = false;

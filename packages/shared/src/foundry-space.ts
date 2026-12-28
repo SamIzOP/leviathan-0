@@ -36,9 +36,16 @@ export function nearRoute(
 }
 const CELL = 8,
   indexes = new WeakMap<Level, { size: number; cells: Map<number, Box[]> }>();
-/** Colliders whose cell holds (x, z). The index grows with the level while it
- * is being built, and is rebuilt if anything was taken out. */
-function around(level: Level, x: number, z: number, r: number): Set<Box> {
+/** Does any collider in the grid cells within `r` of (x, z) pass the test? One
+ * box may be tested twice. The index grows with the level while it is being
+ * built, and is rebuilt if anything was taken out. */
+function someNear(
+  level: Level,
+  x: number,
+  z: number,
+  r: number,
+  test: (b: Box) => boolean,
+): boolean {
   let index = indexes.get(level);
   if (!index || index.size > level.colliders.length)
     indexes.set(level, (index = { size: 0, cells: new Map() }));
@@ -50,11 +57,16 @@ function around(level: Level, x: number, z: number, r: number): Set<Box> {
       else index.cells.set(key, [b]);
     });
   }
-  const found = new Set<Box>();
-  eachCell(x - r, x + r, z - r, z + r, (key) =>
-    index.cells.get(key)?.forEach((b) => found.add(b)),
-  );
-  return found;
+  for (let i = Math.floor((x - r) / CELL); i <= Math.floor((x + r) / CELL); i++)
+    for (
+      let j = Math.floor((z - r) / CELL);
+      j <= Math.floor((z + r) / CELL);
+      j++
+    ) {
+      const list = index.cells.get(i * 4096 + j);
+      if (list?.some(test)) return true;
+    }
+  return false;
 }
 function eachCell(
   x0: number,
@@ -83,19 +95,20 @@ export function onGround(level: Level, x: number, z: number, margin = 0) {
   );
 }
 /** Nothing solid within `r` of (x, z) between ankle height and `top`. */
-export function free(x: number, z: number, r: number, level: Level, top = 3) {
-  for (const b of around(level, x, z, r))
-    if (
+export const free = (x: number, z: number, r: number, level: Level, top = 3) =>
+  !someNear(
+    level,
+    x,
+    z,
+    r,
+    (b) =>
       b.max.y > 0.1 &&
       b.min.y < top &&
       x + r > b.min.x &&
       x - r < b.max.x &&
       z + r > b.min.z &&
-      z - r < b.max.z
-    )
-      return false;
-  return true;
-}
+      z - r < b.max.z,
+  );
 /** Is there a ledge near (x, z) within one climb of height `y`? */
 export const ledgeNear = (
   x: number,
@@ -104,7 +117,11 @@ export const ledgeNear = (
   level: Level,
   r: number,
 ) =>
-  [...around(level, x, z, r)].some(
+  someNear(
+    level,
+    x,
+    z,
+    r,
     (b) =>
       Math.abs(b.max.y - y) < 3 &&
       x + r > b.min.x &&

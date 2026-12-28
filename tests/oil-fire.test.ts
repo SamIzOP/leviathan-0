@@ -7,6 +7,7 @@ import {
   type Hazard,
 } from '../packages/server/src/combat-server';
 import {
+  DEFAULT_DEV_COMBAT,
   COMBAT,
   CONFIG,
   FINGERS,
@@ -118,7 +119,17 @@ class Scene {
       l = Math.hypot(d.x, d.y, d.z);
     this.combat.fire(
       shooter,
-      [{ weapon: SLAG, origin, dirs: [v(d.x / l, d.y / l, d.z / l)], seq: 0 }],
+      [
+        {
+          weapon: SLAG,
+          origin,
+          yaw: 0,
+          pitch: 0,
+          dirs: [v(d.x / l, d.y / l, d.z / l)],
+          seq: 0,
+          burst: 0,
+        },
+      ],
       undefined,
       this.now,
       this.all,
@@ -345,14 +356,8 @@ describe('fire damage', () => {
     expect(health(robot)).toBeLessThan(COMBAT.dummyHealth);
     // Friendly fire makes the flames hurt everyone.
     s.devCombat = {
-      infiniteAmmo: false,
-      damageScale: 1,
+      ...DEFAULT_DEV_COMBAT,
       friendlyFire: true,
-      hitDebug: false,
-      botsFire: false,
-      lagCompensation: true,
-      movingDummies: false,
-      weapons: {},
     };
     s.tick(60);
     expect(health(operator)).toBeLessThan(COMBAT.maxHealth);

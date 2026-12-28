@@ -1,0 +1,248 @@
+{
+  "note": "Measured from offline renders at the default volumes. Not a listening test.",
+  "clips": {
+    "weapons": {
+      "kestrel": {
+        "energy90Ms": 30,
+        "bandsDb": {
+          "sub": -48.2,
+          "low": -9.8,
+          "lowMid": -17.8,
+          "mid": -2.1,
+          "presence": -6.6,
+          "high": -14.3
+        },
+        "takesApartDb": 1.2
+      },
+      "riveter": {
+        "energy90Ms": 35,
+        "bandsDb": {
+          "sub": -35.2,
+          "low": -1.8,
+          "lowMid": -8.9,
+          "mid": -8.1,
+          "presence": -13.4,
+          "high": -19.7
+        },
+        "takesApartDb": 1.4
+      },
+      "breaker": {
+        "energy90Ms": 115,
+        "bandsDb": {
+          "sub": -4.1,
+          "low": -6.1,
+          "lowMid": -7.3,
+          "mid": -8.5,
+          "presence": -16,
+          "high": -26.4
+        },
+        "takesApartDb": 1.1
+      },
+      "longline": {
+        "energy90Ms": 118,
+        "bandsDb": {
+          "sub": -10.5,
+          "low": -5.5,
+          "lowMid": -2.7,
+          "mid": -11.8,
+          "presence": -24,
+          "high": -35.5
+        },
+        "takesApartDb": 2.3
+      },
+      "slag": {
+        "energy90Ms": 152,
+        "bandsDb": {
+          "sub": -0.5,
+          "low": -10.8,
+          "lowMid": -16.2,
+          "mid": -25.8,
+          "presence": -33,
+          "high": -38
+        },
+        "takesApartDb": 0.9
+      }
+    },
+    "thirdOctaveApartDb": {
+      "kestrel/riveter": 16.2,
+      "kestrel/breaker": 18.9,
+      "riveter/breaker": 8.2
+    },
+    "slowestClipMs": 22
+  },
+  "levels": {
+    "kestrel": {
+      "shotLufs": -24.5,
+      "shotPeakDb": -10.5,
+      "sustainedLufs": -21.6,
+      "sustainedPeakDb": -9.6,
+      "sustainedBandsDb": {
+        "sub": -27.1,
+        "low": -3,
+        "lowMid": -12,
+        "mid": -6.4,
+        "presence": -8.9,
+        "high": -11.7
+      },
+      "voices": 2
+    },
+    "riveter": {
+      "shotLufs": -29.3,
+      "shotPeakDb": -12.7,
+      "sustainedLufs": -20.4,
+      "sustainedPeakDb": -10.9,
+      "sustainedBandsDb": {
+        "sub": -20.9,
+        "low": -1.9,
+        "lowMid": -7.9,
+        "mid": -9,
+        "presence": -13.8,
+        "high": -18.1
+      },
+      "voices": 4
+    },
+    "breaker": {
+      "shotLufs": -19.3,
+      "shotPeakDb": -9.6,
+      "sustainedLufs": -19.8,
+      "sustainedPeakDb": -9.4,
+      "sustainedBandsDb": {
+        "sub": -12.1,
+        "low": -3.4,
+        "lowMid": -6.8,
+        "mid": -7,
+        "presence": -12,
+        "high": -21.9
+      },
+      "voices": 2
+    },
+    "longline": {
+      "shotLufs": -22.5,
+      "shotPeakDb": -9.5,
+      "sustainedLufs": -22.3,
+      "sustainedPeakDb": -9.3,
+      "sustainedBandsDb": {
+        "sub": -11,
+        "low": -2,
+        "lowMid": -7.9,
+        "mid": -11.7,
+        "presence": -17.3,
+        "high": -16.4
+      },
+      "voices": 3
+    },
+    "slag": {
+      "shotLufs": -19.6,
+      "shotPeakDb": -10.3,
+      "sustainedLufs": -22.4,
+      "sustainedPeakDb": -9.8,
+      "sustainedBandsDb": {
+        "sub": -4.7,
+        "low": -2.2,
+        "lowMid": -13.8,
+        "mid": -23.5,
+        "presence": -33.4,
+        "high": -40.4
+      },
+      "voices": 1
+    }
+  },
+  "spatial": {
+    "shotLufsByDistance": {
+      "3": -28.2,
+      "10": -30.9,
+      "25": -37.6,
+      "50": -43.4,
+      "100": -48.4,
+      "170": -53.3
+    },
+    "rightMinusLeftDb": {
+      "right": 3.2,
+      "left": -3.3,
+      "ahead": 0
+    }
+  },
+  "spaces": {
+    "street": {
+      "shotLufs": -19.2,
+      "tailMs": 420,
+      "bandsDb": {
+        "sub": -9.6,
+        "low": -2.7,
+        "lowMid": -6.3,
+        "mid": -9.7,
+        "presence": -19.4,
+        "high": -43
+      }
+    },
+    "alley": {
+      "shotLufs": -20.3,
+      "tailMs": 300,
+      "bandsDb": {
+        "sub": -1.6,
+        "low": -9.7,
+        "lowMid": -8.5,
+        "mid": -12.4,
+        "presence": -22.2,
+        "high": -38.6
+      }
+    },
+    "room": {
+      "shotLufs": -19.8,
+      "tailMs": 260,
+      "bandsDb": {
+        "sub": -1.3,
+        "low": -12.3,
+        "lowMid": -7.8,
+        "mid": -16,
+        "presence": -26.1,
+        "high": -37
+      }
+    },
+    "hall": {
+      "shotLufs": -18.4,
+      "tailMs": 920,
+      "bandsDb": {
+        "sub": -10.3,
+        "low": -2.9,
+        "lowMid": -6.7,
+        "mid": -8.2,
+        "presence": -17.3,
+        "high": -38.5
+      }
+    },
+    "passage": {
+      "shotLufs": -20,
+      "tailMs": 380,
+      "bandsDb": {
+        "sub": -6.8,
+        "low": -3.2,
+        "lowMid": -6,
+        "mid": -12.5,
+        "presence": -27.1,
+        "high": -46.1
+      }
+    }
+  },
+  "unity": 0.01,
+  "eightRifles": {
+    "shots": 368,
+    "truePeakDb": -8.5,
+    "clippedSamples": 0,
+    "lufs": -16.4,
+    "mostVoices": 31,
+    "voiceLimit": 32,
+    "mostNodes": 168,
+    "nodesAfterwards": 14
+  },
+  "eightRiflesAllVolumesFull": {
+    "shots": 368,
+    "truePeakDb": -0.6,
+    "clippedSamples": 0,
+    "lufs": -8.6,
+    "mostVoices": 31,
+    "voiceLimit": 32,
+    "mostNodes": 168,
+    "nodesAfterwards": 14
+  }
+}

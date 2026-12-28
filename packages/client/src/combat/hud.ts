@@ -1,17 +1,24 @@
 import * as THREE from 'three';
 import {
+  ACTION,
   COMBAT,
   FINGERS,
   OIL,
+  RELOAD_KIND,
   STATUS,
+  currentSpread,
+  reloadPhase,
   type CombatRules,
+  type CombatState,
   type Entity,
   type Vec3,
+  type WeaponStats,
 } from '@leviathan/shared';
 import './combat.css';
 const SVG = 'http://www.w3.org/2000/svg';
 export interface HudFrame {
   now: number;
+  dt: number;
   playing: boolean;
   camera: THREE.PerspectiveCamera;
   local?: Entity;
@@ -58,6 +65,34 @@ function el<K extends keyof HTMLElementTagNameMap>(
   parent?.append(n);
   return n;
 }
+/** What the reload is doing now, and how full its bar is. */
+export function reloadStage(c: CombatState, w: WeaponStats, mag: number) {
+  const { kind, t, inserted, out } = reloadPhase(c, w);
+  switch (kind) {
+    case RELOAD_KIND.none:
+      return null;
+    case RELOAD_KIND.shellStart:
+      return { text: 'OPENING', fill: mag / w.magazine };
+    case RELOAD_KIND.shellInsert:
+      return {
+        text: `LOADING ${Math.min(w.magazine, mag + 1)} / ${w.magazine}`,
+        fill: Math.min(1, (mag + t) / w.magazine),
+      };
+    case RELOAD_KIND.shellClose:
+      return { text: 'CLOSING', fill: 1 };
+    default:
+      return {
+        text: inserted
+          ? kind === RELOAD_KIND.empty
+            ? 'CHAMBERING'
+            : 'LOADED'
+          : out
+            ? 'NEW MAGAZINE'
+            : 'RELOADING',
+        fill: t,
+      };
+  }
+}
 /** Combat HUD: one DOM tree built once; frames only touch text, attributes and
  * transforms (each write skipped when unchanged). */
 export class CombatHud {
@@ -71,6 +106,7 @@ export class CombatHud {
   private deathCount: HTMLElement;
   private deathBy: HTMLElement;
   private toastEl: HTMLElement;
+  private warn: HTMLElement;
   private mag: HTMLElement;
   private reserve: HTMLElement;
   private name: HTMLElement;
@@ -95,8 +131,10 @@ export class CombatHud {
   private feedOrder = 0;
   private cache = new Map<object, string>();
   private gap = -1;
-  private segment = 1;
-  private lastReload = 0;
+  /** Eased crosshair cone in degrees; negative until the first frame. */
+  private spread = -1;
+  /** Floating damage numbers: development rooms only. */
+  showDamage = false;
   private wasDead = false;
   private deathAt = 0;
   private v = new THREE.Vector3();
@@ -110,10 +148,12 @@ export class CombatHud {
     this.scope = el('div', 'ch-scope', '', r);
     el('i', '', '', this.scope);
     this.cross = el('div', 'ch-cross', '', r);
-    for (const k of ['t', 'b', 'l', 'r', 'dot']) el('i', k, '', this.cross);
+    for (const k of ['t', 'b', 'l', 'r', 'dot', 'x'])
+      el('i', k, '', this.cross);
     this.marker = el('div', 'ch-marker', '', r);
     for (const k of ['a', 'b', 'c', 'd']) el('i', k, '', this.marker);
-    this.elim = el('div', 'ch-elim', 'ELIMINATED', r);
+    this.elim = el('div', 'ch-elim', 'INCAPACITATED', r);
+    this.warn = el('div', 'ch-warn', '', r);
     const dirs = el('div', 'ch-dirs', '', r);
     for (let i = 0; i < 8; i++) {
       const svg = document.createElementNS(SVG, 'svg');
@@ -200,9 +240,9 @@ export class CombatHud {
     this.death = el('div', 'ch-death', '', r);
     const slab = el('div', 'ch-death-slab', '', this.death);
     el('div', 'eyebrow', 'KAINOS // OPERATOR TELEMETRY', slab);
-    el('h2', '', 'SIGNAL LOST', slab);
+    el('h2', '', 'INCAPACITATED', slab);
     const line = el('p', '', '', slab);
-    el('span', '', 'RESPAWNING // ', line);
+    el('span', '', 'RECOVERING // ', line);
     this.deathCount = el('b', 'ch-count', '3.0', line);
     this.deathBy = el('small', 'ch-by', '', slab);
     document.body.append(r);
@@ -241,6 +281,7 @@ export class CombatHud {
     head: boolean,
     kill: boolean,
   ) {
+    if (!this.showDamage) return;
     let n = this.numbers.find(
       (x) => x.active && x.target === target && now - x.t0 < 350,
     );
@@ -369,39 +410,60 @@ export class CombatHud {
     this.text(this.role, w.role.toUpperCase());
     this.text(this.mag, String(ammo.mag));
     this.text(this.reserve, f.rules.infiniteAmmo ? '/ ∞' : `/ ${ammo.reserve}`);
-    const empty = ammo.mag === 0;
+    const empty = ammo.mag === 0,
+      low = !empty && ammo.mag <= Math.ceil(w.magazine * 0.25),
+      spare = ammo.reserve > 0 || f.rules.infiniteAmmo,
+      stage = reloadStage(c, w, ammo.mag);
     this.text(
       this.hint,
-      c.reload > 0
-        ? 'RELOADING'
-        : empty
-          ? ammo.reserve > 0 || f.rules.infiniteAmmo
-            ? 'R // RELOAD'
-            : 'NO AMMO'
-          : '',
+      stage
+        ? stage.text
+        : c.draw > 0
+          ? 'SWITCHING'
+          : empty
+            ? spare
+              ? 'R // RELOAD'
+              : 'NO AMMO'
+            : '',
     );
-    this.attr(
-      this.mag,
-      'data-low',
-      empty ? '2' : ammo.mag <= Math.ceil(w.magazine * 0.25) ? '1' : '0',
-    );
-    if (c.reload > this.lastReload) this.segment = c.reload;
-    this.lastReload = c.reload;
-    let progress = -1;
-    if (c.reload > 0) {
-      const seg = 1 - c.reload / Math.max(1, this.segment);
-      progress =
-        w.reloadPerRound > 0 ? Math.min(1, (ammo.mag + seg) / w.magazine) : seg;
-    }
-    this.attr(this.reloadWrap, 'data-on', progress >= 0 ? '1' : '0');
-    if (progress >= 0)
-      this.style(this.reloadBar, 'transform', `scaleX(${progress.toFixed(3)})`);
-    for (let i = 0; i < this.slots.length; i++)
+    this.attr(this.mag, 'data-low', empty ? '2' : low ? '1' : '0');
+    this.attr(this.reserve, 'data-low', spare ? '0' : '1');
+    this.attr(this.reloadWrap, 'data-on', stage ? '1' : '0');
+    if (stage)
+      this.style(
+        this.reloadBar,
+        'transform',
+        `scaleX(${stage.fill.toFixed(3)})`,
+      );
+    // Beside the crosshair only what needs an answer now.
+    const warning =
+      dead || c.draw > 0
+        ? ''
+        : stage && w.reloadPerRound > 0 && !empty
+          ? ''
+          : stage
+            ? 'RELOADING'
+            : empty
+              ? spare
+                ? 'EMPTY // R'
+                : 'NO AMMO'
+              : low
+                ? spare
+                  ? 'LOW // R'
+                  : 'LAST ROUNDS'
+                : '';
+    this.text(this.warn, warning);
+    this.attr(this.warn, 'data-level', empty && !stage ? '2' : '1');
+    for (let i = 0; i < this.slots.length; i++) {
+      // The prototypes exist only in development rooms.
+      const hidden = i > 2 && !(c.owned & (1 << i));
+      if (this.slots[i]!.hidden !== hidden) this.slots[i]!.hidden = hidden;
       this.attr(
         this.slots[i]!,
         'data-state',
         i === c.slot ? 'current' : c.owned & (1 << i) ? 'owned' : 'locked',
       );
+    }
     for (let i = 0; i < this.oilPips.length; i++)
       this.attr(this.oilPips[i]!, 'data-on', i < c.oil ? '1' : '0');
     this.attr(this.oil, 'data-empty', c.oil > 0 ? '0' : '1');
@@ -413,18 +475,14 @@ export class CombatHud {
       ready ? 'READY' : `${Math.floor(charge * 100)}%`,
     );
     this.attr(this.fingers, 'data-ready', ready ? '1' : '0');
-    // Crosshair: the gap follows the simulated cone (hip/ADS, bloom, movement).
-    const ads = f.ads;
-    const hs = Math.hypot(f.local.velocity.x, f.local.velocity.z);
-    const moving = Math.min(
-      1,
-      Math.min(1, hs / 8) + (f.local.move?.mode === 'AIR' ? 0.5 : 0),
-    );
-    const spread =
-      w.spreadHip +
-      (w.spreadAds - w.spreadHip) * ads +
-      c.bloom +
-      w.spreadMove * moving;
+    // Crosshair: the cone the next shot really uses, opening fast and closing slower.
+    const ads = f.ads,
+      cone = currentSpread(w, c, f.local, 1 / 60);
+    if (this.spread < 0) this.spread = cone;
+    this.spread +=
+      (cone - this.spread) *
+      (1 - Math.exp(-f.dt / (cone > this.spread ? 0.025 : 0.07)));
+    const spread = this.spread;
     const half = Math.tan((f.camera.fov * Math.PI) / 360);
     const gap = Math.max(
       3,
@@ -434,10 +492,23 @@ export class CombatHud {
       this.gap = gap;
       this.cross.style.setProperty('--gap', `${gap.toFixed(1)}px`);
     }
+    const blocked = !!((f.local.action ?? 0) & ACTION.blocked);
     const crossOpacity =
-      dead || f.scoped ? 0 : c.lowered || c.draw > 0 ? 0.35 : 1;
-    this.style(this.cross, 'opacity', String(crossOpacity));
-    this.attr(this.cross, 'data-ads', ads > 0.6 ? '1' : '0');
+      dead || f.scoped
+        ? 0
+        : blocked
+          ? 1
+          : c.draw > 0 || (c.reload > 0 && !(w.reloadPerRound > 0))
+            ? 0.4
+            : 1;
+    // Aimed, the weapon's own sight marks the centre, but it only lines up near 1.
+    const sighted = blocked ? 0 : Math.max(0, Math.min(1, (ads - 0.9) / 0.1));
+    this.style(
+      this.cross,
+      'opacity',
+      (crossOpacity * (1 - sighted)).toFixed(2),
+    );
+    this.attr(this.cross, 'data-blocked', blocked ? '1' : '0');
     // Floating damage numbers.
     const W = innerWidth,
       H = innerHeight;
@@ -514,6 +585,7 @@ export class CombatHud {
       row.el.hidden = true;
     }
     this.wasDead = false;
+    this.spread = -1;
     this.deathBy.textContent = '';
     this.root.classList.remove('burning', 'dead', 'scoped');
     this.marker.classList.remove('show');

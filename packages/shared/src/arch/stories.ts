@@ -738,8 +738,8 @@ export function clear(
       const px = x - w / 2 + (w * i) / nx,
         pz = z - d / 2 + (d * j) / nz;
       if (
-        !onGround(level, px, pz) ||
         !free(px, pz, 0.8, level) ||
+        !onGround(level, px, pz) ||
         nearRoute(level.criticalPath ?? [], px, pz, 4.6) ||
         level.routes!.some((r) =>
           nearRoute(r.points, px, pz, r.width / 2 + 0.7),

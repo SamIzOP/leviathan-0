@@ -7,6 +7,7 @@ import { forgeModel, disposeForge, triangleCount, RECIPES } from './forge';
 import { WorldMaterials } from './world-materials';
 import { lighting, noiseTexture } from './world-lighting';
 import { applyTheme } from './theme';
+import { WeaponGallery } from './gallery-weapons';
 export function startGallery() {
   applyTheme();
   document.body.dataset.phase = 'GALLERY';
@@ -95,7 +96,15 @@ export function startGallery() {
     row.append(input);
     panel.append(row);
   }
-  panel.append(select, seed, readout);
+  const section = document.createElement('select');
+  section.setAttribute('aria-label', 'Gallery section');
+  for (const name of ['ENVIRONMENT', 'WEAPONS']) section.add(new Option(name));
+  const environmentPanel = document.createElement('div');
+  environmentPanel.append(select, seed, readout);
+  const weapons = new WeaponGallery();
+  scene.add(weapons.stage);
+  panel.querySelector('p')!.after(section);
+  panel.append(environmentPanel, weapons.panel);
   app.append(panel);
   const overlay = new T.Group();
   stage.add(overlay);
@@ -160,20 +169,41 @@ export function startGallery() {
     };
   };
   select.onchange = seed.onchange = load;
-  wire.onchange = () =>
+  wire.onchange = () => {
+    weapons.wireframe(wire.checked);
     model?.traverse((o) => {
       if (o instanceof T.Mesh)
         (o.material as T.MeshStandardMaterial).wireframe = wire.checked;
     });
+  };
   collider.onchange = () => {
     overlay.visible = collider.checked;
   };
   load();
   // Three neighbouring catalog pieces give useful real-world scale context.
+  const context = new T.Group();
+  scene.add(context);
   for (const [i, key] of ['crate', 'barrel', 'gas-cylinder'].entries()) {
     const prop = forgeModel(key, i);
     prop.position.set(4 + i * 2, 0, -3);
-    scene.add(prop);
+    context.add(prop);
+  }
+  const showSection = () => {
+    const on = section.value === 'WEAPONS';
+    weapons.set(on);
+    environmentPanel.hidden = on;
+    stage.visible = context.visible = !on;
+    if (!on) return load();
+    // Weapons hang at eye height beside the human reference.
+    turn.checked = false;
+    reference.position.set(1.3, 0.9, -0.1);
+    controls.target.set(0.05, 1.5, -0.4);
+    camera.position.set(-1.1, 1.75, 0.25);
+  };
+  section.onchange = showSection;
+  if (new URLSearchParams(location.search).has('weapon')) {
+    section.value = 'WEAPONS';
+    showSection();
   }
   addEventListener('resize', () => {
     renderer.setSize(innerWidth, innerHeight);
@@ -183,9 +213,12 @@ export function startGallery() {
   const frame = () => {
     const now = performance.now();
     if (turn.checked) stage.rotation.y += (now - turnAt) * 0.00012;
+    weapons.frame((now - turnAt) / 1000);
+    reference.visible = !weapons.firstPerson;
     turnAt = now;
     controls.update();
     renderer.render(scene, camera);
+    weapons.overlay(renderer, scene.environment);
     requestAnimationFrame(frame);
   };
   frame();

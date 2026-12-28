@@ -1,0 +1,98 @@
+{
+  "mode": "combat",
+  "server": "production bundle",
+  "node": "v24.18.0",
+  "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+  "unit": "MiB unless named otherwise",
+  "pass": true,
+  "riveter at targets": {
+    "stepMs": {
+      "mean": 0.1888,
+      "p99": 0.5626,
+      "max": 1.4671
+    },
+    "snapshotMs": {
+      "mean": 0.0752,
+      "p99": 0.1705,
+      "max": 0.5998
+    },
+    "shotsPerSecond": 96,
+    "hitsPerShot": 0.66,
+    "bytesPerSecondPerClient": 329999
+  },
+  "breaker at targets": {
+    "stepMs": {
+      "mean": 0.1595,
+      "p99": 1.3247,
+      "max": 2.061
+    },
+    "snapshotMs": {
+      "mean": 0.0658,
+      "p99": 0.158,
+      "max": 0.5807
+    },
+    "shotsPerSecond": 12,
+    "hitsPerShot": 0.8,
+    "bytesPerSecondPerClient": 300919
+  },
+  "kestrel at targets": {
+    "stepMs": {
+      "mean": 0.1527,
+      "p99": 0.4942,
+      "max": 1.1027
+    },
+    "snapshotMs": {
+      "mean": 0.0664,
+      "p99": 0.1435,
+      "max": 0.7729
+    },
+    "shotsPerSecond": 48,
+    "hitsPerShot": 0.66,
+    "bytesPerSecondPerClient": 309085
+  },
+  "aiming only": {
+    "stepMs": {
+      "mean": 0.1212,
+      "p99": 0.284,
+      "max": 0.767
+    },
+    "snapshotMs": {
+      "mean": 0.0562,
+      "p99": 0.1108,
+      "max": 0.9279
+    },
+    "shotsPerSecond": 0,
+    "hitsPerShot": 0,
+    "bytesPerSecondPerClient": 282075
+  },
+  "riveter while running": {
+    "stepMs": {
+      "mean": 0.4003,
+      "p99": 1.1062,
+      "max": 2.282
+    },
+    "snapshotMs": {
+      "mean": 0.07,
+      "p99": 0.1417,
+      "max": 0.5496
+    },
+    "shotsPerSecond": 96,
+    "hitsPerShot": 0.01,
+    "bytesPerSecondPerClient": 305319
+  },
+  "running only": {
+    "stepMs": {
+      "mean": 0.2963,
+      "p99": 0.7058,
+      "max": 1.2183
+    },
+    "snapshotMs": {
+      "mean": 0.0575,
+      "p99": 0.1207,
+      "max": 0.9577
+    },
+    "shotsPerSecond": 0,
+    "hitsPerShot": 0,
+    "bytesPerSecondPerClient": 275983
+  }
+}

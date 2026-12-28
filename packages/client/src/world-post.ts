@@ -273,12 +273,11 @@ export class WorldPost {
     this.target.dispose();
     for (const t of Object.values(this.targets)) t.dispose();
     this.targets = {};
-    // LOW and MEDIUM pack HDR into 32 bits per pixel; HIGH uses half float.
+    // HDR packed into 32 bits per pixel: half float cost HIGH 2.3 ms more.
     this.target = new T.WebGLRenderTarget(this.size.x, this.size.y, {
       depthTexture: new T.DepthTexture(this.size.x, this.size.y),
-      ...(settings.packedHdr
-        ? { format: T.RGBFormat, type: T.UnsignedInt101111Type }
-        : { type: T.HalfFloatType }),
+      format: T.RGBFormat,
+      type: T.UnsignedInt101111Type,
       samples: settings.msaa,
     });
     const make = (

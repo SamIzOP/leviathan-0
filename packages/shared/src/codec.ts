@@ -29,7 +29,10 @@ const weaponStats = z
   .partial()
   .strict();
 /** Dev-only test levels selectable from a solo entry. */
-export const DEV_LEVELS = { lab: 'movement-lab' } as const;
+export const DEV_LEVELS = {
+  lab: 'movement-lab',
+  range: 'firing-range',
+} as const;
 const input = z
   .object({
     seq: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER),
@@ -54,7 +57,7 @@ export const clientSchema = z.discriminatedUnion('type', [
       type: z.literal('dev-solo'),
       protocol: z.number().int(),
       name: z.string().max(64),
-      level: z.enum(['lab']).optional(),
+      level: z.enum(['lab', 'range']).optional(),
     })
     .strict(),
   z

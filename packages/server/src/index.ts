@@ -3,8 +3,9 @@ import { readFile, stat } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { WebSocketServer, WebSocket } from 'ws';
-import { CONFIG, decodeClient, encode } from '@leviathan/shared';
-import { Game } from './game';
+import { CONFIG, dropVisuals, encode } from '@leviathan/shared';
+import { decodeMessage } from './decode';
+import { Game, notePing } from './game';
 import type { Peer } from './game';
 function envNumber(key: string, fallback: number, min = 1, max = 3600000) {
   const n = Number(process.env[key] ?? fallback);
@@ -12,6 +13,7 @@ function envNumber(key: string, fallback: number, min = 1, max = 3600000) {
     throw new Error(`Invalid ${key}`);
   return n;
 }
+dropVisuals();
 const game = new Game({
   tickRate: envNumber('TICK_RATE', 60, 10, 120),
   snapshotRate: envNumber('SNAPSHOT_RATE', 30, 1, 60),
@@ -107,22 +109,23 @@ wss.on('connection', (ws, req) => {
   }
   const peer: Peer = {
     id: randomBytes(8).toString('hex'),
-    send: (m) => {
+    send: (m, wire) => {
       if (ws.readyState === WebSocket.OPEN) {
         if (ws.bufferedAmount > 1024 * 1024) {
           ws.terminate();
           return;
         }
-        ws.send(encode(m));
+        ws.send(wire ?? encode(m));
       }
     },
     close: () => ws.close(4001, 'Session replaced'),
   };
+  const time = Date.now();
   const c = {
     peer,
-    lastPong: Date.now(),
-    pingSent: 0,
-    window: Date.now(),
+    lastPong: time,
+    pingSent: time,
+    window: time,
     count: 0,
     strikes: 0,
   };
@@ -135,6 +138,8 @@ wss.on('connection', (ws, req) => {
     dev: game.settings.devTools,
     devTools: game.settings.devTools,
   });
+  // Measured at once, so the rewind limit knows the latency from the first shot.
+  peer.send({ type: 'ping', time });
   ws.on('message', (data) => {
     const now = Date.now();
     if (now - c.window >= 1000) {
@@ -145,7 +150,7 @@ wss.on('connection', (ws, req) => {
       ws.close(1008, 'Rate limit');
       return;
     }
-    const m = decodeClient(data.toString());
+    const m = decodeMessage(data.toString());
     if (!m) {
       if (++c.strikes >= 3) ws.close(1008, 'Malformed messages');
       return;
@@ -153,7 +158,7 @@ wss.on('connection', (ws, req) => {
     if (m.type === 'pong') {
       if (m.time === c.pingSent) {
         c.lastPong = now;
-        if (peer.player) peer.player.ping = Math.max(0, now - m.time);
+        notePing(peer, now - m.time);
       }
       return;
     }

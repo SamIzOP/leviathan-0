@@ -13,6 +13,8 @@ const browser = await chromium.launch({
 const context = await browser.newContext({
   viewport: { width: 1280, height: 720 },
 });
+// tsx/esbuild decorates functions with __name; define it in the page.
+await context.addInitScript('window.__name = (f) => f');
 await context.addInitScript(() => {
   Element.prototype.requestPointerLock = () =>
     Promise.reject(new DOMException('Embedded browser', 'UnknownError'));
@@ -22,6 +24,28 @@ const page = await context.newPage(),
   errors: string[] = [];
 page.on('pageerror', (e) => errors.push(e.message));
 const base = process.env.TEST_URL ?? 'http://localhost:5173';
+// Probe points and the test box come from the level, so they move with it.
+const level = missionLevel(0),
+  room = level.interiors[0]!,
+  indoors = {
+    x: (room.min.x + room.max.x) / 2,
+    y: room.min.y + 1,
+    z: (room.min.z + room.max.z) / 2,
+  },
+  outdoors = level.spawns[0]!.position,
+  crate = level.solids!.find((s) => s.prop === 'prop.crate')!,
+  crateBox = {
+    min: {
+      x: crate.position.x - crate.size.x / 2,
+      y: crate.position.y - crate.size.y / 2,
+      z: crate.position.z - crate.size.z / 2,
+    },
+    max: {
+      x: crate.position.x + crate.size.x / 2,
+      y: crate.position.y + crate.size.y / 2,
+      z: crate.position.z + crate.size.z / 2,
+    },
+  };
 try {
   await page.goto(base + '/?solo=1');
   await page.waitForFunction(
@@ -69,58 +93,73 @@ try {
   await page.route('**/assets/audio/verification.wav', (r) =>
     r.fulfill({ contentType: 'audio/wav', body: wave }),
   );
-  const audio = await page.evaluate(async (level) => {
-    const audioPath = '/src/audio.ts',
-      worldPath = '/src/world-audio.ts';
-    const { AudioManager } = await import(audioPath),
-      { WorldAudio } = await import(worldPath);
-    const audio = new AudioManager();
-    await audio.unlock();
-    const world = new WorldAudio(audio, level);
-    await world.start();
-    world.update({ x: 40, y: 1, z: -30 });
-    await new Promise((r) => setTimeout(r, 1800));
-    const interiorHz = world.filter.frequency.value,
-      roofGain = world.roof.gain.value;
-    world.update({ x: 0, y: 0, z: 50 });
-    for (const surface of ['asphalt', 'metal', 'wood', 'concrete']) {
-      const box = level.colliders.find((b) => b.surface === surface)!;
-      world.footstep({
-        x: (box.min.x + box.max.x) / 2,
-        y: box.max.y,
-        z: (box.min.z + box.max.z) / 2,
-      });
-    }
-    await new Promise((r) => setTimeout(r, 1800));
-    const exteriorHz = world.filter.frequency.value,
-      events = { ...audio.events },
-      sources = world.sources.length;
-    audio.volume('sfx', 0.2);
-    const busGain = audio.gains.sfx.gain.value;
-    world.dispose();
-    const remaining = world.nodes.length + world.sources.length;
-    const real = new WorldAudio(audio, level);
-    await real.loading;
-    real.manifest = { 'ambience.rain': '/assets/audio/verification.wav' };
-    await real.start();
-    for (let i = 0; i < 100 && audio.assetsPlayed === 0; i++)
-      await new Promise((r) => setTimeout(r, 50));
-    const assetsPlayed = audio.assetsPlayed;
-    real.dispose();
-    await audio.context.close();
-    return {
-      interiorHz,
-      exteriorHz,
-      roofGain,
-      events,
-      sources,
-      busGain,
-      remaining,
-      assetsPlayed,
-    };
-  }, missionLevel(0));
+  const audio = await page.evaluate(
+    async ({ level, indoors, outdoors }) => {
+      const audioPath = '/src/audio.ts',
+        worldPath = '/src/world-audio.ts';
+      const { AudioManager } = await import(audioPath),
+        { WorldAudio } = await import(worldPath);
+      const audio = new AudioManager();
+      await audio.unlock();
+      // The filters follow the audio clock. It starts late (3 s on an idle machine,
+      // longer on a busy one) although the context already reports 'running'.
+      const settle = async () => {
+        const until = audio.context.currentTime + 1.8,
+          deadline = performance.now() + 60_000;
+        while (audio.context.currentTime < until) {
+          if (performance.now() > deadline)
+            throw new Error('The audio clock does not run');
+          await new Promise((r) => setTimeout(r, 50));
+        }
+      };
+      const world = new WorldAudio(audio, level);
+      await world.start();
+      world.update(indoors);
+      await settle();
+      const interiorHz = world.filter.frequency.value,
+        roofGain = world.roof.gain.value;
+      world.update(outdoors);
+      for (const surface of ['asphalt', 'metal', 'wood', 'concrete']) {
+        const box = level.colliders.find((b) => b.surface === surface)!;
+        world.footstep({
+          x: (box.min.x + box.max.x) / 2,
+          y: box.max.y,
+          z: (box.min.z + box.max.z) / 2,
+        });
+      }
+      await settle();
+      const exteriorHz = world.filter.frequency.value,
+        events = { ...audio.events },
+        sources = world.sources.length;
+      audio.volume('sfx', 0.2);
+      const busGain = audio.gains.sfx.gain.value;
+      world.dispose();
+      const remaining = world.nodes.length + world.sources.length;
+      const real = new WorldAudio(audio, level);
+      await real.loading;
+      real.manifest = { 'ambience.rain': '/assets/audio/verification.wav' };
+      await real.start();
+      for (let i = 0; i < 100 && audio.assetsPlayed === 0; i++)
+        await new Promise((r) => setTimeout(r, 50));
+      const assetsPlayed = audio.assetsPlayed;
+      real.dispose();
+      await audio.context.close();
+      return {
+        interiorHz,
+        exteriorHz,
+        roofGain,
+        events,
+        sources,
+        busGain,
+        remaining,
+        assetsPlayed,
+      };
+    },
+    { level, indoors, outdoors },
+  );
   assert.ok(
     audio.interiorHz < 700 && audio.exteriorHz > 3400 && audio.roofGain > 0.05,
+    JSON.stringify(audio),
   );
   for (const surface of ['asphalt', 'metal', 'wood', 'concrete'])
     assert.ok(audio.events['footstep.' + surface] > 0);
@@ -175,39 +214,33 @@ try {
   await page.route('**/assets/models/verification.gltf', (r) =>
     r.fulfill({ contentType: 'model/gltf+json', body: JSON.stringify(gltf) }),
   );
-  const asset = await page.evaluate(
-    async (box) => {
-      const assetPath = '/src/world-assets.ts',
-        threePath = '/node_modules/.vite/deps/three.js';
-      const { WorldAssets } = await import(assetPath),
-        T = await import(threePath);
-      const renderer = new T.WebGLRenderer();
-      const assets = new WorldAssets(renderer);
-      assets.manifest = {
-        models: { 'prop.crate': '/assets/models/verification.gltf' },
-        textures: {},
-        hdri: [],
-        audio: {},
-      };
-      const object = await assets.model('prop.crate', box),
-        bounds = new T.Box3().setFromObject(object);
-      const result = {
-        status: assets.status,
-        min: bounds.min.toArray(),
-        max: bounds.max.toArray(),
-      };
-      assets.dispose();
-      renderer.dispose();
-      renderer.forceContextLoss();
-      return result;
-    },
-    missionLevel(0).colliders.find((b) => b.prop === 'prop.crate')!,
-  );
-  const collider = missionLevel(0).colliders.find(
-    (b) => b.prop === 'prop.crate',
-  )!;
-  assert.deepEqual(asset.min, Object.values(collider.min));
-  assert.deepEqual(asset.max, Object.values(collider.max));
+  const asset = await page.evaluate(async (box) => {
+    const assetPath = '/src/world-assets.ts',
+      threePath = '/node_modules/.vite/deps/three.js';
+    const { WorldAssets } = await import(assetPath),
+      T = await import(threePath);
+    const renderer = new T.WebGLRenderer();
+    const assets = new WorldAssets(renderer);
+    assets.manifest = {
+      models: { 'prop.crate': '/assets/models/verification.gltf' },
+      textures: {},
+      hdri: [],
+      audio: {},
+    };
+    const object = await assets.model('prop.crate', box),
+      bounds = new T.Box3().setFromObject(object);
+    const result = {
+      status: assets.status,
+      min: bounds.min.toArray(),
+      max: bounds.max.toArray(),
+    };
+    assets.dispose();
+    renderer.dispose();
+    renderer.forceContextLoss();
+    return result;
+  }, crateBox);
+  assert.deepEqual(asset.min, Object.values(crateBox.min));
+  assert.deepEqual(asset.max, Object.values(crateBox.max));
   assert.equal(asset.status['prop.crate'], '/assets/models/verification.gltf');
   assert.deepEqual(errors, []);
   await writeFile(

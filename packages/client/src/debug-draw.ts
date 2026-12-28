@@ -1,16 +1,25 @@
 import * as THREE from 'three';
 import {
-  MOTION,
   MOVE,
+  MUZZLE,
   PHYSICS,
   getLevel,
-  hitShapes,
+  hitVolumes,
   levelWorld,
   mantleCandidates,
-  moveMode,
+  aimDirection,
+  eyeOf,
+  muzzlePoint,
+  shotPath,
   wallCandidates,
 } from '@leviathan/shared';
-import type { CombatEvent, Entity, MoveTuning } from '@leviathan/shared';
+import type {
+  CombatEvent,
+  Entity,
+  HitShape,
+  MoveTuning,
+  WeaponStats,
+} from '@leviathan/shared';
 import type { DrawFlags } from './dev-panel';
 export class DebugDraw {
   levelId = 'foundry-row';
@@ -20,10 +29,17 @@ export class DebugDraw {
   private speeds: { at: number; speed: number }[] = [];
   /** Server hit-debug events (rays and lag-compensation rewind boxes), kept 2 s. */
   private shots: { at: number; e: Extract<CombatEvent, { t: 'debug' }> }[] = [];
+  /** Accepted shots, for hit points and surface normals. */
+  private accepted: { at: number; e: Extract<CombatEvent, { t: 'shot' }> }[] =
+    [];
+  latest?: Extract<CombatEvent, { t: 'debug' }>;
   hitDebug(events: CombatEvent[]) {
     const now = performance.now();
-    for (const e of events)
-      if (e.t === 'debug') this.shots.push({ at: now, e });
+    for (const e of events) {
+      if (e.t === 'debug') this.shots.push({ at: now, e: (this.latest = e) });
+      if (e.t === 'shot') this.accepted.push({ at: now, e });
+    }
+    while (this.accepted.length > 64) this.accepted.shift();
     while (this.shots.length && now - this.shots[0]!.at > 2000)
       this.shots.shift();
     if (this.shots.length > 64) this.shots.splice(0, this.shots.length - 64);
@@ -41,6 +57,7 @@ export class DebugDraw {
     flags: DrawFlags,
     enabled: boolean,
     predicted?: Entity,
+    weapon?: WeaponStats,
   ) {
     const c = this.ctx,
       now = performance.now();
@@ -96,6 +113,24 @@ export class DebugDraw {
         for (const bit of [1, 2, 4])
           if (!(i & bit)) line(corners[i]!, corners[i | bit]!);
     };
+    /** A hit volume, turned with its target. */
+    const volume = ({ min, max, turn }: HitShape) => {
+      if (!turn) return box(min, max);
+      const cos = Math.cos(turn.yaw),
+        sin = Math.sin(turn.yaw);
+      const corners = Array.from({ length: 8 }, (_, i) => {
+        const dx = (i & 1 ? max.x : min.x) - turn.x,
+          dz = (i & 4 ? max.z : min.z) - turn.z;
+        return project(
+          turn.x + dx * cos + dz * sin,
+          i & 2 ? max.y : min.y,
+          turn.z - dx * sin + dz * cos,
+        );
+      });
+      for (let i = 0; i < 8; i++)
+        for (const bit of [1, 2, 4])
+          if (!(i & bit)) line(corners[i]!, corners[i | bit]!);
+    };
     c.lineWidth = 2;
     c.strokeStyle = '#d3d9db';
     c.fillStyle = '#d3d9db';
@@ -137,27 +172,29 @@ export class DebugDraw {
       // Current hit shapes from the latest snapshot (body grey, head pale).
       for (const e of entities) {
         if (e.type !== 'player' && e.type !== 'robot') continue;
-        const crouched =
-          !!((e.motion ?? 0) & MOTION.crouch) || moveMode(e.motion) === 'SLIDE';
-        for (const shape of hitShapes(e.position, crouched)) {
+        // The camera sits inside the operator's own volumes.
+        if (e.id === predicted?.id) continue;
+        for (const shape of hitVolumes(e)) {
           c.strokeStyle = shape.zone === 'head' ? '#e8e2c8' : '#7d8b92';
-          box(shape.min, shape.max);
+          volume(shape);
         }
       }
     }
-    if (flags.hitRays) {
+    if (flags.hitRays || flags.history) {
       const age = (at: number) => 1 - (now - at) / 2000;
       for (const { at, e } of this.shots) {
         c.globalAlpha = Math.max(0.15, age(at));
         c.strokeStyle = '#d9c27a';
-        for (const end of e.ends)
-          line(
-            project(e.origin.x, e.origin.y, e.origin.z),
-            project(end.x, end.y, end.z),
-          );
+        if (flags.hitRays)
+          for (const end of e.ends)
+            line(
+              // From just below the eye: a ray seen from its own origin is a dot.
+              project(e.origin.x, e.origin.y - 0.12, e.origin.z),
+              project(end.x, end.y, end.z),
+            );
         // Where the server rewound each target for this shot.
         c.strokeStyle = '#d97a5a';
-        for (const b of e.boxes) box(b.min, b.max);
+        if (flags.history) for (const b of e.boxes) volume(b);
         const o = project(e.origin.x, e.origin.y, e.origin.z);
         if (o.visible)
           c.fillText(
@@ -167,6 +204,65 @@ export class DebugDraw {
           );
       }
       c.globalAlpha = 1;
+    }
+    if (flags.hitPoints) {
+      while (this.accepted.length && now - this.accepted[0]!.at > 2000)
+        this.accepted.shift();
+      for (const { e } of this.accepted)
+        e.ends.forEach((end, i) => {
+          const at = project(end.x, end.y, end.z),
+            n = e.normals[i];
+          c.strokeStyle = c.fillStyle = e.flesh[i] ? '#d97a5a' : '#e8e2c8';
+          if (at.visible) c.fillRect(at.x - 2, at.y - 2, 5, 5);
+          if (n)
+            line(
+              at,
+              project(end.x + n.x * 0.3, end.y + n.y * 0.3, end.z + n.z * 0.3),
+            );
+        });
+    }
+    if (predicted && weapon && (flags.muzzle || flags.effectiveRange)) {
+      /** Text beside the crosshair, readable against sky and weapon. */
+      const label = (text: string, dy: number) => {
+        const x = innerWidth / 2 + 24,
+          y = innerHeight / 2 + dy,
+          ink = c.fillStyle;
+        c.fillStyle = 'rgba(10, 14, 17, 0.8)';
+        c.fillRect(x - 6, y - 13, c.measureText(text).width + 12, 18);
+        c.fillStyle = ink;
+        c.fillText(text, x, y);
+      };
+      const eye = eyeOf(predicted),
+        { yaw, pitch } = predicted,
+        world = levelWorld(getLevel(this.levelId)),
+        dir = aimDirection(yaw, pitch),
+        path = shotPath(world, eye, yaw, pitch, dir, weapon.range);
+      if (flags.muzzle) {
+        // Held point, the reach that is checked, and what the shot would strike.
+        const hold = muzzlePoint(eye, yaw, pitch, 0.3),
+          tip = muzzlePoint(eye, yaw, pitch, MUZZLE.reach);
+        c.strokeStyle = c.fillStyle = path.blocked ? '#d4553c' : '#8fae8b';
+        line(project(hold.x, hold.y, hold.z), project(tip.x, tip.y, tip.z));
+        const end = project(path.end.x, path.end.y, path.end.z);
+        if (end.visible) c.strokeRect(end.x - 5, end.y - 5, 10, 10);
+        label(path.blocked ? 'MUZZLE BLOCKED' : 'MUZZLE CLEAR', 60);
+      }
+      if (flags.effectiveRange) {
+        c.fillStyle =
+          path.distance <= weapon.falloffStart ? '#8fae8b' : '#c9b458';
+        const zone =
+          !path.normal && path.distance >= weapon.range
+            ? 'OUT OF RANGE'
+            : path.distance <= weapon.falloffStart
+              ? 'FULL DAMAGE'
+              : path.distance < weapon.falloffEnd
+                ? 'FALLOFF'
+                : 'MINIMUM DAMAGE';
+        label(
+          `${path.distance.toFixed(1)} M // ${zone} (${weapon.falloffStart} / ${weapon.falloffEnd} / ${weapon.range} M)`,
+          40,
+        );
+      }
     }
     if (flags.movement && predicted)
       this.movement(camera, predicted, project, line, box);

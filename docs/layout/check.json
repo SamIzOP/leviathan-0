@@ -22,12 +22,12 @@
     },
     {
       "id": "tenements",
-      "solid": 1392,
-      "decor": 791
+      "solid": 1463,
+      "decor": 789
     },
     {
       "id": "rail",
-      "solid": 1079,
+      "solid": 1103,
       "decor": 1105
     },
     {
@@ -42,13 +42,13 @@
     },
     {
       "id": "hall",
-      "solid": 1349,
-      "decor": 1218
+      "solid": 1386,
+      "decor": 1210
     },
     {
       "id": "core",
-      "solid": 788,
-      "decor": 928
+      "solid": 820,
+      "decor": 921
     }
   ]
 }

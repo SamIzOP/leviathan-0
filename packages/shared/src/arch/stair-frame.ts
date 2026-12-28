@@ -6,8 +6,6 @@ export type LandingEdge = 'end' | 'east' | 'west' | 'inner';
 interface FrameOptions {
   /** Extra height of the posts behind the last landing, to carry a roof. */
   roof?: number;
-  /** Where a deck laid over the last flight cuts its rails short. */
-  railEnd?: { y: number; z: number };
 }
 const RUN = 8.4,
   RISE = 3,
@@ -34,7 +32,7 @@ export function stairFrame(
   bracing(a, flights, west);
   for (let i = 0; i < flights; i++) {
     const last = i === flights - 1;
-    flightRails(a, i, west, last ? options.railEnd : undefined);
+    flightRails(a, i, west);
     landingGuards(a, i, west, landings[i]!, last);
   }
 }
@@ -82,12 +80,7 @@ function bracing(a: Arch, flights: number, west: boolean) {
   }
 }
 /** Rails and stringers in the well and on the open flanks of one flight. */
-function flightRails(
-  a: Arch,
-  i: number,
-  west: boolean,
-  railEnd: FrameOptions['railEnd'],
-) {
+function flightRails(a: Arch, i: number, west: boolean) {
   const odd = i % 2,
     y = i * RISE,
     z0 = odd ? RUN : 0,
@@ -109,9 +102,7 @@ function flightRails(
       railing(
         a,
         [x, y + 0.35, z0 + (z1 - z0) * 0.09],
-        railEnd
-          ? [x, railEnd.y, railEnd.z]
-          : [x, y + 2.95, z1 - (z1 - z0) * 0.03],
+        [x, y + 2.95, z1 - (z1 - z0) * 0.03],
         { post: 1.4 },
       );
     a.bar(

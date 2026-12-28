@@ -1,0 +1,28 @@
+{
+  "mode": "parts",
+  "server": "production bundle",
+  "node": "v24.18.0",
+  "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+  "unit": "MiB unless named otherwise",
+  "pass": true,
+  "liveMiB": {
+    "modulesAndLevels": 48.767,
+    "collisionIndex": 1.161,
+    "lobbyRoomWithOnePlayer": 0.0025,
+    "extraPlayer": 0.0014,
+    "combatWorldOfRoom": 0.0098,
+    "playingRoomWithHistory": 0.724,
+    "growthOver18000Ticks": 0.393
+  },
+  "stepMs": {
+    "mean": 0.1756,
+    "p99": 0.5104,
+    "max": 1.3794
+  },
+  "snapshotMs": {
+    "mean": 0.1375,
+    "p99": 0.3119,
+    "max": 1.0237
+  },
+  "snapshotBytes": 5187
+}

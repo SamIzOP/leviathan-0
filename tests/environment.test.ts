@@ -116,6 +116,17 @@ describe('Environment architecture', () => {
   });
   it('shows every window, sign and stain that is drawn', () => {
     expect(buriedAudit(level)).toEqual([]);
+    // The same level with one real sign bricked over is caught.
+    const sign = level.skins!.find((s) => s.finish === 'text')!,
+      slab = {
+        ...sign,
+        shape: 'box',
+        finish: 'brick',
+        size: { x: 30, y: 5, z: 0.6 },
+      },
+      found = buriedAudit({ ...level, skins: [...level.skins!, slab] });
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain(`text "${sign.text}" 100% covered`);
   });
   it('finds a door behind its plinth and trim that only paint holds up', () => {
     const k = new LevelKit(empty()),

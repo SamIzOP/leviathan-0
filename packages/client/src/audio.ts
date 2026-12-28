@@ -51,7 +51,19 @@ export class AudioManager {
         g.gain.value = this.volumes[bus];
         this.gains[bus] = g;
       }
-      this.gains.master!.connect(c.destination);
+      // Last resort for any mix at any volume: untouched up to 0.8, then rounded
+      // off below full scale instead of clipping.
+      const ceiling = c.createWaveShaper(),
+        curve = new Float32Array(2049);
+      for (let i = 0; i < curve.length; i++) {
+        const x = i / 1024 - 1,
+          over = Math.abs(x) - 0.8;
+        curve[i] =
+          over > 0 ? Math.sign(x) * (0.8 + 0.18 * Math.tanh(over / 0.18)) : x;
+      }
+      ceiling.curve = curve;
+      this.gains.master!.connect(ceiling);
+      ceiling.connect(c.destination);
       for (const bus of ['sfx', 'music', 'voice'] as const)
         this.gains[bus]!.connect(this.gains.master!);
     }

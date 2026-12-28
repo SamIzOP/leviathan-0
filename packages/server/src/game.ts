@@ -11,6 +11,8 @@ import {
   DEV_LEVELS,
   FLAG,
   MISSIONS,
+  loadoutMask,
+  encode,
   makeEntity,
   sanitizeCombatInput,
   stepPlayer,
@@ -35,17 +37,23 @@ import type {
   DevState,
 } from '@leviathan/shared';
 import { cleanName, uniqueName } from './names';
-import { devState, instantStart, handleDev, devTick } from './dev-tools';
 import {
-  ALL_WEAPONS,
-  CombatWorld,
-  restock,
-  type Combatant,
-} from './combat-server';
+  devState,
+  devTick,
+  handleDev,
+  instantStart,
+  levelTargets,
+} from './dev-tools';
+import { CombatWorld, restock, type Combatant } from './combat-server';
 export interface Peer {
   id: string;
-  send: (message: ServerMessage) => void;
+  /** `wire` is the message already encoded, when the caller could share the work. */
+  send: (message: ServerMessage, wire?: string) => void;
   close: () => void;
+  /** Last measured round trip in ms; undefined until the first answer. */
+  ping?: number;
+  /** The latest round trips; their median limits lag compensation. */
+  pings?: number[];
   player?: Player;
   room?: Room;
 }
@@ -55,7 +63,6 @@ export interface Player {
   name: string;
   token: string;
   ready: boolean;
-  ping: number;
   vote: Vote | null;
   peer?: Peer;
   expires: number;
@@ -86,6 +93,17 @@ export interface Room {
   /** Authoritative combat (hits, projectiles, hazards, crates), reset per mission. */
   combat?: CombatWorld;
 }
+/** Notes one measured round trip. */
+export function notePing(peer: Peer, ms: number) {
+  peer.ping = Math.max(0, ms);
+  peer.pings = [...(peer.pings ?? []), peer.ping].slice(-3);
+}
+/** The middle of the last three round trips (the lower of two): one late answer cannot
+ * widen the rewind window, and a lasting rise counts from the second answer on. */
+export function latencyOf(peer?: Peer) {
+  const sorted = [...(peer?.pings ?? [])].sort((a, b) => a - b);
+  return sorted[(sorted.length - 1) >> 1];
+}
 /** Snapshot entities carry compact motion bits; the full sub-state goes to its owner. */
 const publicEntity = (e: Entity): Entity => ({
   id: e.id,
@@ -99,6 +117,7 @@ const publicEntity = (e: Entity): Entity => ({
   motion: e.motion ?? 0,
   slot: e.slot ?? 0,
   status: e.status ?? 0,
+  action: e.action ?? 0,
 });
 export interface Settings {
   tickRate: number;
@@ -169,7 +188,7 @@ export class Game {
         name: p.name,
         ready: p.ready,
         connected: !!p.peer,
-        ping: p.ping,
+        ping: p.peer?.ping ?? 0,
         vote: p.vote,
       })),
       result: r.result,
@@ -202,16 +221,23 @@ export class Game {
       base.events = r.combat.events;
       r.combat.events = [];
     }
-    for (const p of r.players)
-      p.peer?.send({
-        ...base,
-        ...(p.entity.move ? { move: p.entity.move } : {}),
-        ...(p.entity.combat ? { combat: p.entity.combat } : {}),
-      });
+    // Everyone gets the same world, so it is encoded once; each operator's own state
+    // is appended in the key order encode() would give the whole message.
+    const shared = encode(base).slice(0, -1);
+    for (const p of r.players) {
+      const { move, combat } = p.entity;
+      p.peer?.send(
+        { ...base, ...(move ? { move } : {}), ...(combat ? { combat } : {}) },
+        shared +
+          (move ? `,"move":${JSON.stringify(move)}` : '') +
+          (combat ? `,"combat":${JSON.stringify(combat)}` : '') +
+          '}',
+      );
+    }
   }
-  /** Loadout owned by every operator in this room (all tiers on dev servers). */
+  /** Loadout owned by every operator in this room (see LOADOUTS). */
   owned() {
-    return this.settings.devTools ? ALL_WEAPONS : 0b11;
+    return loadoutMask(this.settings.devTools ? 'development' : 'mission');
   }
   /** Spawn with a fresh loadout; `keep` carries weapon state over (out-of-bounds). */
   spawn(r: Room, p: Player, keep = false) {
@@ -233,6 +259,7 @@ export class Game {
           e,
           p.entity.combat?.owned ?? this.owned(),
           r.combat?.rules() ?? DEFAULT_RULES,
+          p.entity.combat,
         );
   }
   handle(peer: Peer, m: ClientMessage) {
@@ -313,7 +340,6 @@ export class Game {
           ),
           token: randomBytes(32).toString('hex'),
           ready: false,
-          ping: 0,
           vote: null,
           expires: 0,
           entity: spawnEntity(
@@ -474,14 +500,19 @@ export class Game {
       r.players = [];
     if (r.hostId === p.id)
       r.hostId = r.players.find((candidate) => !candidate.bot)?.id ?? '';
-    if (!r.players.length) r.emptySince = this.now();
+    if (!r.players.length) {
+      // Nobody can resume into an empty room; it only keeps its code for a while.
+      r.emptySince = this.now();
+      r.combat = undefined;
+      r.robots = [];
+    }
     this.broadcast(r, { type: 'event', event: 'leave', name: p.name });
     this.update(r);
   }
   begin(r: Room) {
     r.phase = 'COUNTDOWN';
     r.deadline = this.now() + this.settings.countdownMs;
-    r.robots = [];
+    r.robots = this.settings.devTools ? levelTargets(this.level(r)) : [];
     r.result = null;
     r.combat = new CombatWorld(this.level(r), 1 / this.settings.tickRate, () =>
       this.settings.devTools ? r.dev?.combat : undefined,
@@ -491,6 +522,7 @@ export class Game {
         spawnEntity(p.id, i, this.level(r)),
         this.owned(),
         r.combat.rules(),
+        p.entity.combat,
       );
       if (!p.peer) p.entity.flags |= FLAG.disconnected;
       p.queue = [];
@@ -620,6 +652,7 @@ export class Game {
       .map((p) => ({
         entity: p.entity,
         player: true,
+        latency: latencyOf(p.peer),
         set: (e) => {
           p.entity = e;
         },
@@ -669,6 +702,8 @@ export class Game {
         combat.status.delete(e.id);
       }
     }
+    if (this.tick % this.settings.tickRate === 0)
+      combat.prune(new Set([...r.players, ...r.robots].map((x) => x.id)));
     combat.record(this.tick, [
       ...r.players
         .filter((p) => p.peer)
@@ -698,7 +733,7 @@ export class Game {
       }
       if (r.phase === 'PLAYING') {
         if (this.settings.devTools) devTick(this, r);
-        this.stepCombat(r);
+        if (r.players.length) this.stepCombat(r);
         if (
           now >= r.deadline &&
           (!this.settings.devTools ||

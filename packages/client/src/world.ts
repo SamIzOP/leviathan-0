@@ -32,10 +32,12 @@ import { streetDetails } from './street-details';
 import type { InputReader } from './input';
 import { AutoQuality } from './auto-quality';
 import { PropLayer } from './prop-layer';
-import { ArchLayer } from './arch-layer';
+import { ArchLayer, TIER_RANGE } from './arch-layer';
 import { ArchMaterial } from './arch-material';
 import { landmarkView } from '../../shared/src/arch/landmark-view';
 const QUALITY = { LOW: 0, MEDIUM: 1, HIGH: 2 } as const;
+/** Metres each architecture tier reaches in the puddle mirror. */
+const MIRROR_RANGE = [170, 45, 0] as const;
 /** Small dressing: drawn by the player's camera, skipped by the mirror. */
 const DETAIL_LAYER = 1;
 /** Haze radiance from an authored district tint: its hue, a daylight level. */
@@ -169,6 +171,11 @@ export class WorldView {
       clipBias: 0.003,
       multisample: 0,
     });
+    // Packed like the main image; the mirror never needs alpha.
+    Object.assign(this.reflection.getRenderTarget().texture, {
+      format: T.RGBFormat,
+      type: T.UnsignedInt101111Type,
+    });
     const reflective = this.reflection.material as T.ShaderMaterial;
     reflective.transparent = true;
     reflective.depthWrite = false;
@@ -219,9 +226,17 @@ export class WorldView {
     this.reflection.renderOrder = 1;
     // The mirror image is blurred by ripples: shade it with the LOW branches.
     const mirror = this.reflection.onBeforeRender;
+    const below = new T.Vector3();
     this.reflection.onBeforeRender = (...args) => {
       const quality = lighting.uQuality.value;
       lighting.uQuality.value = 0;
+      if (this.arch) {
+        // What the mirror sees from below the street, without the small parts
+        // its ripples hide. The main image has drawn its own set by now.
+        below.copy(args[2].position).setY(-args[2].position.y);
+        this.arch.cull(below, MIRROR_RANGE, 0);
+        this.props.cull(below, 'LOW', this.arch.occluders);
+      }
       mirror.apply(this.reflection, args);
       lighting.uQuality.value = quality;
     };
@@ -497,14 +512,19 @@ export class WorldView {
       if (d.text) {
         const canvas = document.createElement('canvas');
         canvas.width = 512;
-        canvas.height = 128;
+        // The board's own aspect, so letters are never stretched.
+        canvas.height = Math.round((512 * d.size.y) / d.size.x);
         const ctx = canvas.getContext('2d')!;
         ctx.fillStyle = '#28353b';
-        ctx.fillRect(0, 0, 512, 128);
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.fillStyle = '#a9b3ad';
-        ctx.font = 'bold 28px monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(d.text, 256, 70, 490);
+        ctx.textBaseline = 'middle';
+        const most = canvas.height * 0.62;
+        ctx.font = `bold ${most}px monospace`;
+        const fit = Math.min(1, 452 / ctx.measureText(d.text).width);
+        ctx.font = `bold ${most * fit}px monospace`;
+        ctx.fillText(d.text, 256, canvas.height * 0.52);
         const texture = new T.CanvasTexture(canvas);
         this.materials.textures.push(texture);
         texture.colorSpace = T.SRGBColorSpace;
@@ -1033,8 +1053,8 @@ export class WorldView {
     // The loading warm-up frame draws every prop, so each one's post-pass
     // program compiles behind the loading screen instead of on first sight.
     if (this.level.layoutVersion && this.warmed) {
-      this.props.cull(camera, this.preset);
-      this.arch!.cull(camera, this.preset);
+      this.arch!.cull(camera.position, TIER_RANGE[this.preset]);
+      this.props.cull(camera.position, this.preset, this.arch!.occluders);
     }
     this.warmed = true;
     this.arch?.material.setDetail(this.preset !== 'LOW');

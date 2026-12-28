@@ -13,7 +13,7 @@
 | Stairs without landings          | A flight with no floor at its head or foot                |   0 |
 | Bridges without supported ends   | A bridge end that rests on nothing                        |   0 |
 
-Checked: 71,995 pieces, 7,633 solids, 65 buildings, 29 stair flights, 12 bridges, 25 service lines. The same support check found 171 loose pieces in the previous build.
+Checked: 74,060 pieces, 7,796 solids, 65 buildings, 29 stair flights, 12 bridges, 25 service lines. The same support check found 171 loose pieces in the previous build.
 
 ## Service lines
 

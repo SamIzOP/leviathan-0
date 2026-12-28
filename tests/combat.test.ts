@@ -11,6 +11,7 @@ import {
   CONFIG,
   FIRE_BUTTON,
   METRICS,
+  MOTION,
   STATUS,
   WEAPONS,
   clearLine,
@@ -22,7 +23,7 @@ import {
   falloff,
   fireInterval,
   getLevel,
-  hitShapes,
+  hitVolumes,
   initialCombat,
   levelWorld,
   makeEntity,
@@ -50,6 +51,13 @@ const RELOAD = FIRE_BUTTON.reload;
 /** Mirrors the shared whole-tick rounding used by the weapon step. */
 const ticksOf = (seconds: number) => Math.max(0, Math.round(seconds / DT));
 const reloadTicks = (seconds: number) => Math.max(1, ticksOf(seconds));
+/** Putting one weapon away and raising the other. */
+const switchTicks = (from: string, to: string) =>
+  ticksOf(weapon(from).holsterTime) + ticksOf(weapon(to).drawTime);
+/** The longest possible switch: any weapon to any other. */
+const ANY_SWITCH =
+  Math.max(...WEAPONS.map((w) => ticksOf(w.holsterTime))) +
+  Math.max(...WEAPONS.map((w) => ticksOf(w.drawTime)));
 const slotOf = (id: string) => {
   const slot = WEAPONS.findIndex((w) => w.id === id);
   if (slot < 0) throw new Error(`no weapon ${id}`);
@@ -220,6 +228,9 @@ function devRoom() {
   };
 }
 
+const TORSO_FACE = hitVolumes({ position: { x: 0, y: 0, z: 0 }, yaw: 0 }).find(
+  (s) => s.zone === 'torso',
+)!.max.z;
 describe('damage falloff', () => {
   const falling = WEAPONS.filter((w) => w.falloffEnd > w.falloffStart);
   it('is full to falloffStart, linear to falloffMin at falloffEnd, flat beyond', () => {
@@ -251,7 +262,7 @@ describe('damage falloff', () => {
       () => undefined,
     );
     const shooter = combatant(makeEntity('shooter'), true);
-    for (const id of ['rivet', 'spool', 'longline']) {
+    for (const id of ['kestrel', 'riveter', 'longline']) {
       const slot = slotOf(id),
         w = WEAPONS[slot]!,
         mid = (w.falloffStart + w.falloffEnd) / 2;
@@ -263,11 +274,11 @@ describe('damage falloff', () => {
         ['beyond', Math.min(w.range - 1, w.falloffEnd + 20), w.falloffMin],
       ];
       for (const [label, distance, scale] of cases) {
-        // The body box's front face sits exactly `distance` down the ray.
+        // The torso's front face sits exactly `distance` down the ray.
         const target = combatant(
           makeDummy(
             `${id}-${label}`,
-            { x: 0, y: 0, z: -(distance + METRICS.radius) },
+            { x: 0, y: 0, z: -(distance + TORSO_FACE) },
             0,
           ),
         );
@@ -281,7 +292,10 @@ describe('damage falloff', () => {
               weapon: slot,
               origin: { x: 0, y: 1, z: 0 },
               dirs: [{ x: 0, y: 0, z: -1 }],
+              yaw: 0,
+              pitch: 0,
               seq: 0,
+              burst: 0,
             },
           ],
           undefined,
@@ -294,7 +308,8 @@ describe('damage falloff', () => {
         ).toBeCloseTo(w.damage * scale, 6);
         const hit = combat.events.find((e): e is HitEvent => e.t === 'hit')!;
         expect(hit).toMatchObject({
-          zone: 'body',
+          zone: 'torso',
+          crit: false,
           cause: slot,
           target: target.entity.id,
         });
@@ -313,7 +328,10 @@ describe('damage falloff', () => {
             weapon: slot,
             origin: { x: 0, y: 1, z: 0 },
             dirs: [{ x: 0, y: 0, z: -1 }],
+            yaw: 0,
+            pitch: 0,
             seq: 0,
+            burst: 0,
           },
         ],
         undefined,
@@ -329,7 +347,8 @@ describe('damage falloff', () => {
 });
 
 describe('hit zones', () => {
-  const shapes = hitShapes({ x: 0, y: 0, z: 0 }, false);
+  const at = { position: { x: 0, y: 0, z: 0 }, yaw: 0 };
+  const shapes = hitVolumes(at);
   const forward = { x: 0, y: 0, z: -1 };
   it('applies the weapon headshot multiplier to the head box only', () => {
     const head = rayShapes(
@@ -340,7 +359,7 @@ describe('hit zones', () => {
     )!;
     const body = rayShapes({ x: 0, y: 1, z: 10 }, forward, shapes, 100)!;
     expect(head.shape.zone).toBe('head');
-    expect(body.shape.zone).toBe('body');
+    expect(body.shape.zone).toBe('torso');
     expect(
       rayShapes(
         { x: 0, y: METRICS.height + 0.05, z: 10 },
@@ -354,7 +373,7 @@ describe('hit zones', () => {
       expect(zoneMultiplier(w, body.shape)).toBe(1);
     }
     // A crouched hull lowers the head: a standing-height ray passes over it.
-    const crouched = hitShapes({ x: 0, y: 0, z: 0 }, true);
+    const crouched = hitVolumes({ ...at, motion: MOTION.crouch });
     expect(
       rayShapes({ x: 0, y: METRICS.eye, z: 10 }, forward, crouched, 100),
     ).toBeNull();
@@ -379,7 +398,7 @@ describe('hit zones', () => {
     for (const w of WEAPONS) expect(zoneMultiplier(w, weak)).toBe(3);
     // Without its own multiplier a weak shape is plain damage, not a headshot.
     expect(
-      zoneMultiplier(weapon('rivet'), { ...weak, multiplier: undefined }),
+      zoneMultiplier(weapon('kestrel'), { ...weak, multiplier: undefined }),
     ).toBe(1);
   });
   it('deals headshot damage on the server and reports the zone', () => {
@@ -404,7 +423,10 @@ describe('hit zones', () => {
             weapon: slot,
             origin: { x: 0, y: METRICS.eye, z: 0 },
             dirs: [forward],
+            yaw: 0,
+            pitch: 0,
             seq: 0,
+            burst: 0,
           },
         ],
         undefined,
@@ -423,28 +445,35 @@ describe('hit zones', () => {
 });
 
 describe('ammo and reload', () => {
-  it('decrements the magazine and refills from reserve after exactly the reload time', () => {
-    const r = new Rig(combatRules(), slotOf('rivet')),
+  it('decrements the magazine and refills from reserve once, inside exactly the reload time', () => {
+    const r = new Rig(combatRules(), slotOf('kestrel')),
       w = r.w;
     for (let i = 0; i < 5; i++) expect(r.pull()).toBe(1);
     expect(r.ammo).toEqual({ mag: w.magazine - 5, reserve: w.reserveStart });
     r.cues = [];
     const total = reloadTicks(w.reloadTime);
+    const seats = Math.round(total * w.reloadMarks.in);
     r.step(RELOAD); // reload tick 1
     expect(r.cues).toEqual(['reload']);
-    r.run(total - 2);
-    expect(r.ammo.mag).toBe(w.magazine - 5);
+    r.run(seats - 2);
+    // Nothing moves until the new magazine seats, and then everything does.
+    expect(r.ammo).toEqual({ mag: w.magazine - 5, reserve: w.reserveStart });
+    r.step();
+    expect(r.ammo).toEqual({ mag: w.magazine, reserve: w.reserveStart - 5 });
+    expect(r.cues).toEqual(['reload', 'mag-out', 'mag-in']);
+    r.run(total - seats - 1);
     expect(r.c.reload).toBe(1);
     r.step(); // reload tick `total`
+    expect(r.c.reload).toBe(0);
     expect(r.ammo).toEqual({ mag: w.magazine, reserve: w.reserveStart - 5 });
-    expect(r.cues).toEqual(['reload', 'reload-done']);
+    expect(r.cues).toEqual(['reload', 'mag-out', 'mag-in', 'reload-done']);
     // A full magazine does not reload again.
     r.cues = [];
     r.step(RELOAD);
     expect(r.cues).toEqual([]);
   });
   it('auto-reloads when the magazine runs dry and cues a dry trigger pull', () => {
-    const r = new Rig(combatRules(), slotOf('rivet')),
+    const r = new Rig(combatRules(), slotOf('kestrel')),
       w = r.w;
     for (let i = 0; i < w.magazine - 1; i++) expect(r.pull()).toBe(1);
     r.cues = [];
@@ -463,31 +492,32 @@ describe('ammo and reload', () => {
     });
     // Empty it again, cancel the auto reload by switching away and back, then pull.
     for (let i = 0; i < w.magazine; i++) r.pull();
-    r.step(0, slotOf('spool'));
-    r.step(0, slotOf('rivet'));
-    r.run(ticksOf(w.drawTime));
+    r.step(0, slotOf('riveter'));
+    r.run(switchTicks('kestrel', 'riveter'));
+    r.step(0, slotOf('kestrel'));
+    r.run(switchTicks('riveter', 'kestrel'));
     expect(r.ammo.mag).toBe(0);
     r.cues = [];
     expect(r.step(FIRE)).toBe(0);
     expect(r.cues).toEqual(['empty', 'reload']);
   });
   it('cancels a reload on weapon switch without transferring ammo', () => {
-    const r = new Rig(combatRules(), slotOf('rivet')),
+    const r = new Rig(combatRules(), slotOf('kestrel')),
       w = r.w;
     for (let i = 0; i < 3; i++) r.pull();
     const before = { ...r.ammo };
     r.step(RELOAD);
-    r.run(reloadTicks(w.reloadTime) - 5);
+    r.run(Math.round(reloadTicks(w.reloadTime) * w.reloadMarks.in) - 2);
     expect(r.c.reload).toBeGreaterThan(0);
     r.cues = [];
-    r.step(0, slotOf('spool'));
+    r.step(0, slotOf('riveter'));
     expect(r.cues).toContain('switch');
     expect(r.c.reload).toBe(0);
-    expect(r.c.ammo[slotOf('rivet')]).toEqual(before);
+    expect(r.c.ammo[slotOf('kestrel')]).toEqual(before);
     r.run(reloadTicks(w.reloadTime) * 2);
-    r.step(0, slotOf('rivet'));
-    r.run(ticksOf(w.drawTime) + reloadTicks(w.reloadTime) * 2);
-    expect(r.c.ammo[slotOf('rivet')]).toEqual(before);
+    r.step(0, slotOf('kestrel'));
+    r.run(switchTicks('riveter', 'kestrel') + reloadTicks(w.reloadTime) * 2);
+    expect(r.c.ammo[slotOf('kestrel')]).toEqual(before);
     expect(r.cues).not.toContain('reload-done');
   });
   it('loads shotgun shells one at a time and firing interrupts the reload', () => {
@@ -499,12 +529,14 @@ describe('ammo and reload', () => {
     r.cues = [];
     r.step(RELOAD);
     let elapsed = 1;
-    while (!r.cues.includes('reload-round')) {
+    while (!r.cues.includes('shell-in')) {
       r.step();
       elapsed++;
     }
     // The first shell includes the reload start-up; later shells take one round each.
-    expect(elapsed).toBe(reloadTicks(w.reloadTime + w.reloadPerRound));
+    expect(elapsed).toBe(
+      reloadTicks(w.reloadStart) + reloadTicks(w.reloadPerRound),
+    );
     expect(r.ammo).toEqual({
       mag: w.magazine - 2,
       reserve: w.reserveStart - 1,
@@ -527,15 +559,16 @@ describe('ammo and reload', () => {
     r.cues = [];
     r.step(RELOAD);
     r.run(
-      reloadTicks(w.reloadTime + w.reloadPerRound) +
-        reloadTicks(w.reloadPerRound) * 2,
+      reloadTicks(w.reloadStart) +
+        reloadTicks(w.reloadPerRound) * 3 +
+        reloadTicks(w.reloadEnd),
     );
     expect(r.ammo).toEqual({ mag: w.magazine, reserve: w.reserveStart - 4 });
-    expect(r.cues.filter((c) => c === 'reload-round')).toHaveLength(3);
+    expect(r.cues.filter((c) => c === 'shell-in')).toHaveLength(3);
     expect(r.cues.at(-1)).toBe('reload-done');
   });
   it('cannot reload with an empty reserve; a dry pull only cues empty', () => {
-    const r = new Rig(combatRules(), slotOf('rivet'));
+    const r = new Rig(combatRules(), slotOf('kestrel'));
     r.c.ammo[r.c.slot] = { mag: 5, reserve: 0 };
     r.step(RELOAD);
     expect(r.c.reload).toBe(0);
@@ -550,14 +583,14 @@ describe('ammo and reload', () => {
   });
   it('infinite ammo never spends rounds and reloads without reserve', () => {
     const rules = combatRules(undefined, true);
-    const smg = new Rig(rules, slotOf('spool'));
+    const smg = new Rig(rules, slotOf('riveter'));
     const held = 300;
     expect(smg.run(held, FIRE)).toBe(Math.ceil(held / fireInterval(smg.w, DT)));
     expect(smg.ammo).toEqual({
       mag: smg.w.magazine,
       reserve: smg.w.reserveStart,
     });
-    const pistol = new Rig(rules, slotOf('rivet'));
+    const pistol = new Rig(rules, slotOf('kestrel'));
     pistol.c.ammo[pistol.c.slot] = { mag: 2, reserve: 0 };
     pistol.step(RELOAD);
     pistol.run(reloadTicks(pistol.w.reloadTime));
@@ -567,11 +600,12 @@ describe('ammo and reload', () => {
 
 describe('fire rate', () => {
   const rules = combatRules(undefined, true); // ammo never limits the count here
-  it('rounds every RPM to whole ticks within half a tick', () => {
+  it('keeps the exact interval of every RPM, fractions included', () => {
     for (const w of WEAPONS)
-      expect(
-        Math.abs(fireInterval(w, DT) - 60 / w.rpm / DT),
-      ).toBeLessThanOrEqual(0.5);
+      for (const rpm of [w.rpm, 700, 850, 1000])
+        expect(
+          Math.abs(fireInterval({ ...w, rpm }, DT) - 60 / rpm / DT),
+        ).toBeLessThanOrEqual(1e-6);
   });
   for (const [slot, w] of WEAPONS.entries())
     it(`${w.id} (${w.mode}): holding and spamming the trigger never beats ${w.rpm} RPM`, () => {
@@ -608,7 +642,7 @@ describe('server-side validation', () => {
       slot = slotOf(id),
       w = WEAPONS[slot]!;
     r.dev({ action: 'infinite-ammo', enabled: true }); // only the RPM limits shots
-    r.play(ticksOf(w.drawTime) + 2, { weapon: slot });
+    r.play(ANY_SWITCH + 2, { weapon: slot });
     r.combat().events = [];
     const start = r.game.tick,
       before = r.combat().stats.shots,
@@ -650,7 +684,7 @@ describe('server-side validation', () => {
     };
   };
   it('a flood of inputs cannot exceed the weapon RPM on the server', () => {
-    for (const id of ['spool', 'rivet']) {
+    for (const id of ['riveter', 'kestrel']) {
       const { interval, start, end, shotTicks, gaps } = flood(id, 0);
       expect(shotTicks.length).toBeGreaterThan(0);
       expect(shotTicks.length).toBeLessThanOrEqual(
@@ -662,7 +696,7 @@ describe('server-side validation', () => {
     }
   });
   it('banked catch-up credit never lets a flood beat the RPM over wall-clock ticks', () => {
-    for (const id of ['spool', 'rivet']) {
+    for (const id of ['riveter', 'kestrel']) {
       const { interval, start, shotTicks, gaps, rejected } = flood(
         id,
         CONFIG.maxQueue,
@@ -729,7 +763,7 @@ describe('server-side validation', () => {
 
     // Bypassing the codec entirely (an in-process hostile client) still changes nothing.
     const r = devRoom(),
-      w = weapon('rivet');
+      w = weapon('kestrel');
     r.play(1, { buttons: FIRE });
     r.play(fireInterval(w, DT));
     const ammo = structuredClone(r.me.entity.combat!.ammo);
@@ -756,7 +790,7 @@ describe('server-side validation', () => {
   });
   it('spamming reload never creates ammo', () => {
     const r = devRoom(),
-      w = weapon('rivet');
+      w = weapon('kestrel');
     const total = () =>
       r.me.entity.combat!.ammo.reduce((s, a) => s + a.mag + a.reserve, 0);
     for (let i = 0; i < 3; i++) {
@@ -773,13 +807,13 @@ describe('server-side validation', () => {
   });
   it('an empty magazine with no reserve produces no shot', () => {
     const r = devRoom(),
-      w = weapon('rivet');
+      w = weapon('kestrel');
     const before = r.combat().stats.shots;
     // Pull every 12 ticks for long enough to spend every round, reloads included.
     const reloads = Math.ceil(w.reserveStart / w.magazine);
     const needed =
       (w.magazine + w.reserveStart) * 12 +
-      reloads * (reloadTicks(w.reloadTime) + 12) +
+      reloads * (reloadTicks(w.reloadEmpty) + 12) +
       120;
     r.play(needed, (k) => ({ buttons: k % 12 === 0 ? FIRE : 0 }));
     expect(r.me.entity.combat!.ammo[0]).toEqual({ mag: 0, reserve: 0 });
@@ -822,7 +856,7 @@ describe('server-side validation', () => {
       r.room.robots.find((e) => e.id === id)!.health;
     for (const [slot, w] of WEAPONS.entries()) {
       if (w.delivery !== 'hitscan') continue;
-      r.play(ticksOf(w.drawTime) + 2, {
+      r.play(ANY_SWITCH + 2, {
         weapon: slot,
         ...r.aimAt(r.chest(behind)),
       });
@@ -838,7 +872,7 @@ describe('server-side validation', () => {
       r.play(fireInterval(w, DT) + 2, { weapon: slot });
     }
     // Control: the same weapon hits a target on this side of the wall.
-    r.play(ticksOf(weapon('longline').drawTime) + 2, {
+    r.play(ANY_SWITCH + 2, {
       weapon: slotOf('longline'),
     });
     r.play(1, {
@@ -851,7 +885,7 @@ describe('server-side validation', () => {
     // this side; neither the splash nor its fire (ignition or a bare fire) reaches
     // the target on the far side. Any damage at all, fire included, fails here.
     const slag = slotOf('slag');
-    r.play(ticksOf(WEAPONS[slag]!.drawTime) + 2, { weapon: slag });
+    r.play(ANY_SWITCH + 2, { weapon: slag });
     r.combat().events = [];
     r.play(1, { weapon: slag, buttons: FIRE, ...r.aimAt(r.chest(behind)) });
     r.play(60, { weapon: slag });
@@ -865,7 +899,7 @@ describe('server-side validation', () => {
   });
   it('clamps the lag-compensation view: a 2 s old view cannot hit the target 2 s ago', () => {
     const r = devRoom(),
-      w = weapon('rivet');
+      w = weapon('kestrel');
     r.dev({ action: 'spawn-range', count: 1 });
     r.dev({ action: 'moving-dummies', enabled: true });
     expect(r.room.robots).toHaveLength(1);
@@ -917,7 +951,7 @@ describe('server-side validation', () => {
     expect(r.combat().rewindTick(n - stale, n)).toBe(n - maxRewind);
     expect(shoot(n - stale, positions.get(n - stale)!)).toBe(false);
     // The same stale claim is resolved at the cap: aiming where the target was
-    // 300 ms ago hits, which pins the clamp to exactly maxRewindMs.
+    // 200 ms ago hits, which pins the clamp to exactly maxRewindMs.
     n = r.game.tick + 1;
     expect(shoot(n - stale, positions.get(n - maxRewind)!)).toBe(true);
     // A legitimate recent view lands.

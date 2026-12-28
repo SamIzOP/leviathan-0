@@ -534,6 +534,7 @@ export class MergeBuffer {
       half[i] = T.DataUtils.toHalfFloat(this.face[i]!);
     g.setAttribute('face', new T.Float16BufferAttribute(half, 4));
     g.setIndex(new T.BufferAttribute(new Uint32Array(this.index), 1));
+    g.computeBoundingBox();
     g.computeBoundingSphere();
     return g;
   }

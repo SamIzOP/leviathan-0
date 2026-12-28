@@ -15,17 +15,15 @@ export const KIND = {
   setts: 6,
   water: 7,
 } as const;
-export const VERTEX_PARS = (slots: number) => `
+export const VERTEX_PARS = `
 attribute vec4 paint; attribute vec4 face;
-uniform vec4 archA[${slots}]; uniform vec4 archB[${slots}]; uniform vec4 archC[${slots}];
 varying vec3 vWorld; varying vec3 vWorldNormal; varying vec4 vFace; varying vec3 vTint;
-flat varying vec4 vA; flat varying vec4 vB; flat varying vec4 vC; flat varying float vSeed;
+flat varying float vSlot; flat varying float vSeed;
 `;
 export const VERTEX_MAIN = `#include <project_vertex>
   vWorld=(modelMatrix*vec4(transformed,1.)).xyz; vWorldNormal=mat3(modelMatrix)*normal;
   vFace=face; vTint=pow(paint.rgb/255.,vec3(2.2));
-  int code=int(paint.a+.5), slot=code&31; vSeed=float(code>>5);
-  vA=archA[slot]; vB=archB[slot]; vC=archC[slot];
+  int code=int(paint.a+.5); vSlot=float(code&31); vSeed=float(code>>5);
   `;
 /** What lies behind a pane. vFace.z: 0 = a closed building, given an
  * interior-mapped room on a world-aligned 4.2 x 3.5 m grid; 1 = the inner face
@@ -60,12 +58,17 @@ void glazing(vec2 w,vec3 tu,vec3 wn,float glass,float pic,vec4 ns,inout vec3 bas
   base*=1.-.7*glass*broken; rough=mix(rough,1.,broken*glass);
 }
 `;
-export const FRAGMENT_PARS = `precision highp sampler2DArray;
+/** The paint table is read per pixel: on integrated Intel graphics three array
+ * lookups in every vertex cost more than all other vertex work together. */
+export const FRAGMENT_PARS = (slots: number) => `precision highp sampler2DArray;
 varying vec3 vWorld; varying vec3 vWorldNormal; varying vec4 vFace; varying vec3 vTint; varying float vForm; varying vec3 vSky;
-flat varying vec4 vA; flat varying vec4 vB; flat varying vec4 vC; flat varying float vSeed;
+flat varying float vSlot; flat varying float vSeed;
+uniform vec4 archA[${slots}]; uniform vec4 archB[${slots}]; uniform vec4 archC[${slots}];
+vec4 vA, vB, vC;
 uniform sampler2DArray archMap; uniform sampler2D archNoise; uniform sampler2D archSite; uniform vec4 siteRect;
 #define vWP vWorld
 #define vWN vWorldNormal
+uniform vec4 archFade;
 uniform float archDetail, archWet, archText, archGain, archKeep;
 float archRoughness, archMetalness, archOcc; vec3 archNormal, archGlow=vec3(0.); vec4 gVis=vec4(0.,0.,1.,1.);
 float gMask=0., gWetness=0., gWater=0.;
@@ -81,7 +84,17 @@ float grounding(vec3 n,vec4 site,float h,float flatness){
   return (1.-.42*near)*(1.-.12*deep);
 }
 ${SURFACE_PARS.replace(/^\s*varying[^\n]*\n/, '')}${PUDDLE}${FURNITURE}${GLAZING}`;
-export const OPAQUE = `
+/** Detail comes and goes pixel by pixel over a band of distance, so that nothing
+ * pops: x to y is where it appears, z to w is where it has gone. */
+const FADE = `
+  #ifdef ARCH_FADE
+    {
+      float away=length(cameraPosition-vWorld), grain=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+      if(grain>=smoothstep(archFade.x,archFade.y,away)||grain<smoothstep(archFade.z,archFade.w,away))discard;
+    }
+  #endif`;
+export const OPAQUE = `${FADE}
+  int slot=int(vSlot+.5); vA=archA[slot]; vB=archB[slot]; vC=archC[slot];
   vec3 wn=normalize(vWorldNormal), an=abs(wn), eye=cameraPosition-vWorld;
   float dist=length(eye), kind=vC.w;
   // Metres one pixel spans along the worst axis: every fine line fades by it.
@@ -245,6 +258,7 @@ export const OPAQUE = `
   if(vA.x<11.5||kind>1.5)base=mix(vec3(dot(base,vec3(.2126,.7152,.0722))),base,archKeep);
   diffuseColor.rgb*=min(base*archGain,vec3(.72));`;
 export const OVERLAY = `
+  vB=archB[int(vSlot+.5)];
   #ifdef USE_MAP
   vec4 tx=texture2D(map,vFace.xy);
   vec3 age=texture2D(archNoise,(vWorld.xz+vWorld.y*vec2(.61,.79))*.23).rgb;

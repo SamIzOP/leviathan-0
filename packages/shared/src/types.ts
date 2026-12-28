@@ -43,6 +43,8 @@ export interface MoveState {
     ticks: number;
   };
 }
+/** Where damage landed. 'weak' is a robot weak point; 'body' has no location (blast, fire). */
+export type HitZone = 'head' | 'torso' | 'arms' | 'legs' | 'weak' | 'body';
 export interface Entity {
   id: string;
   type: EntityType;
@@ -61,6 +63,8 @@ export interface Entity {
   /** Public: held weapon tier index, STATUS bits, and combat-entity details. */
   slot?: number;
   status?: number;
+  /** ACTION bits: what the weapon is doing, for remote presentation. */
+  action?: number;
   kind?: string;
   owner?: string;
   radius?: number;
@@ -140,6 +144,8 @@ export type CombatEvent =
   | {
       t: 'shot';
       shooter: string;
+      /** The shooter's own shot number; never repeats for that shooter. */
+      seq: number;
       weapon: number;
       origin: Vec3;
       /** Pellet end points and whether each stopped on an entity (else world/air). */
@@ -149,10 +155,14 @@ export type CombatEvent =
     }
   | {
       t: 'hit';
+      /** Unique per damage event; bullets use `shooter:seq:target`. */
+      id: string;
       source: string;
       target: string;
       amount: number;
-      zone: 'body' | 'head' | 'weak';
+      zone: HitZone;
+      /** Hit a head or weak point. */
+      crit: boolean;
       kill: boolean;
       at: Vec3;
       from: Vec3;
@@ -171,7 +181,7 @@ export type CombatEvent =
       rewindTick: number;
       /** The view tick the client asked for (before the rewind cap). */
       view?: number;
-      boxes: { id: string; min: Vec3; max: Vec3 }[];
+      boxes: ({ id: string } & import('./hitscan').HitShape)[];
     };
 export type ServerMessage =
   | {

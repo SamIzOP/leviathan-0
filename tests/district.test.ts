@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   getLevel,
   levelSchema,
+  levelWorld,
+  spawnEntity,
   type Level,
 } from '../packages/shared/src/level';
+import { stepPlayer } from '../packages/shared/src/movement';
 import { buildFoundry } from '../packages/shared/src/foundry-redesign';
 import {
   fingerprint,
@@ -23,6 +26,7 @@ import {
   buildingAudit,
   density,
   networkAudit,
+  alongStreet,
   sightlines,
   stairAudit,
 } from '../packages/shared/src/arch/audit-structure';
@@ -145,6 +149,50 @@ describe('Built structure', () => {
     } as Level;
     expect(stairAudit(cut).errors.length).toBeGreaterThan(0);
   });
+  it('lets a player walk up every flight of every stair tower', () => {
+    const flights = new Map<string, Level['colliders']>(),
+      world = levelWorld(level),
+      stuck: string[] = [];
+    for (const c of level.colliders) {
+      const id = /^(.+\/flight-\d+)\/tread-/.exec(c.id)?.[1];
+      if (id) flights.set(id, [...(flights.get(id) ?? []), c]);
+    }
+    expect(flights.size).toBeGreaterThan(20);
+    for (const [id, treads] of flights) {
+      const first = treads[0]!,
+        last = treads.at(-1)!,
+        dir = Math.sign(last.min.z - first.min.z),
+        z = (dir > 0 ? first.min.z : first.max.z) - dir * 0.6;
+      for (const lane of [-0.8, 0, 0.8]) {
+        let e = {
+          ...spawnEntity('walker', 0, level),
+          position: {
+            x: (first.min.x + first.max.x) / 2 + lane,
+            y: first.min.y,
+            z,
+          },
+        };
+        for (let seq = 1; seq < 240 && e.position.y < last.max.y - 0.01; seq++)
+          e = stepPlayer(
+            e,
+            {
+              seq,
+              tick: seq,
+              x: 0,
+              z: 1,
+              yaw: dir > 0 ? Math.PI : 0,
+              pitch: 0,
+              buttons: 0,
+            },
+            1 / 60,
+            world,
+          );
+        if (e.position.y < last.max.y - 0.01)
+          stuck.push(`${id} ${lane}: y ${e.position.y.toFixed(2)}`);
+      }
+    }
+    expect(stuck).toEqual([]);
+  });
   it('stands equipment on things, never inside them', () => {
     expect(overlapAudit(level)).toEqual([]);
   });
@@ -205,10 +253,12 @@ describe('Built structure', () => {
     expect(seen(at(9), 'c')).toBe('box');
   });
   it('is the same level on every build', () => {
-    const again = levelSchema.parse(buildFoundry());
+    const again = buildFoundry();
     expect(fingerprint(again.networks)).toBe(fingerprint(level.networks));
     expect(fingerprint(again.stories)).toBe(fingerprint(level.stories));
     expect(fingerprint(again.colliders)).toBe(fingerprint(level.colliders));
+    // The game uses it unparsed: the schema must neither refuse nor change it.
+    expect(levelSchema.parse(again)).toEqual(again);
   }, 20_000);
 });
 describe('Rooms', () => {
@@ -289,11 +339,13 @@ describe('Districts', () => {
   });
   it('breaks nearly every ground view before 110 m', () => {
     for (const zone of zones) {
-      const views = sightlines(level, zone);
-      expect(
-        views.filter((v) => v.length > 110).length / views.length,
-        zone,
-      ).toBeLessThan(0.01);
+      const views = sightlines(level, zone),
+        long = views.filter((v) => v.length > 110),
+        gaps = long.filter((v) => !alongStreet(level, v));
+      expect(long.length / views.length, zone).toBeLessThan(0.01);
+      // What is left runs down a street; the few gaps stay short and rare.
+      expect(gaps.length / views.length, zone).toBeLessThan(0.001);
+      expect(gaps[0]?.length ?? 0, zone).toBeLessThan(130);
     }
   });
   it('offers wall-runs, slides, jumps and mantles off the walking routes', () => {

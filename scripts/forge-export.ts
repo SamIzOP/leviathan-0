@@ -6,6 +6,12 @@ import {
   disposeForge,
   triangleCount,
 } from '../packages/client/src/forge';
+import {
+  WEAPON_SPECS,
+  buildWeapon,
+  countTriangles,
+} from '../packages/client/src/combat/weapon-models';
+import { MeshStandardMaterial, type BufferGeometry } from 'three';
 // GLTFExporter only needs FileReader for binary buffer assembly (no DOM/textures).
 class NodeFileReader {
   result: ArrayBuffer | string | null = null;
@@ -45,6 +51,31 @@ for (const key of FORGE_CATALOG)
     };
     disposeForge(model);
   }
+// Weapons keep their named part nodes, which `weapon.<id>` overrides rely on. The
+// wear shader is not baked: files carry vertex colour, metalness and roughness only.
+for (const id of Object.keys(WEAPON_SPECS)) {
+  const { root } = buildWeapon(
+      id,
+      new MeshStandardMaterial({
+        vertexColors: true,
+        metalness: 0.5,
+        roughness: 0.55,
+      }),
+    ),
+    name = `weapon-${id}.glb`;
+  root.traverse((o) => {
+    if ('geometry' in o)
+      for (const extra of ['surf', 'uv', 'uv1'])
+        (o.geometry as BufferGeometry).deleteAttribute(extra);
+  });
+  const result = await exporter.parseAsync(root, { binary: true });
+  await writeFile(`${directory}/${name}`, Buffer.from(result as ArrayBuffer));
+  manifest[`weapon/${id}`] = {
+    path: `/assets/models/generated/${name}`,
+    bytes: (await stat(`${directory}/${name}`)).size,
+    triangles: countTriangles(root),
+  };
+}
 await writeFile(
   `${directory}/manifest.json`,
   JSON.stringify(manifest, null, 2),
