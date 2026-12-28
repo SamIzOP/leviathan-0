@@ -1,23 +1,39 @@
 # Active stage: Prompt 7 — optimisation, weapons, integration
 
-Started 2026-12-27 from commit `3796a91` on `graphics-environment-overhaul`. Work was pushed as unfinished checkpoints on 2026-12-29 at the user's request; nothing goes into `main`.
+Started 2026-12-27 from commit `caa7c1c` on `graphics-environment-overhaul`. Work was pushed as unfinished checkpoints on 2026-12-29; nothing unfinished goes into `main`. The published history was corrected the same day: [HISTORY_REWRITE.md](HISTORY_REWRITE.md).
 
-## What is left (2026-12-29)
+## Current state (2026-12-29): unfinished checkpoints
 
-Branches: `graphics-environment-overhaul` has the merged Part A work. `prompt7-weapons` has the weapons and combat networking on a copy of it, not merged yet.
+New to this work? Start with [PARTNER_HANDOFF.md](PARTNER_HANDOFF.md): branches, commands, measurements, known bugs and who does what. This file is the log.
 
-1. HIGH frame rate: the slowest 1 % of frames ran at 21-26 fps, target 30. The nested-mirror candidate for `world.ts` is not in either branch.
-2. Finish the combat screenshots, clips and long-run (soak) test.
-3. Part A gate: full Vitest, audits, every browser script, performance after-run, memory.
-4. Merge the weapons, combining both warm-ups in `world.ts` and the viewmodel, then one clean full test run on a quiet machine (last full run: 375/380, the five timeouts passed alone).
-5. Test combat in a real browser under simulated lag, and for ten minutes.
-6. Check the dev panel WEAPONS controls, a really dark room, and the audio by ear.
-7. Independent review and the final suite.
-8. User decision: `--max-semi-space-size=16` in the Dockerfile start command (unchanged so far).
+| Branch                          | State                                                                |
+| ------------------------------- | -------------------------------------------------------------------- |
+| `graphics-environment-overhaul` | **Unfinished.** Part A merged; HIGH frame rate and the gate are open |
+| `prompt7-weapons`               | **Unfinished.** Part B; not merged; conflict table in the handoff    |
+| `experiment/nested-mirror`      | **Experiment** on `a488b95`; not measured as it stands               |
+
+**All remaining work belongs to the Development Partner.** SamIzOP owns the repository and takes the owner decisions, but no technical tasks. The destination engine is Unreal Engine 5; Prompts 8 to 13 have not started. Both are described in the handoff.
+
+In progress: nothing. Write your current task here when you start.
+
+1. HIGH frame rate: slowest 1 % at 21-26 fps, target 30. Decide on the mirror experiment.
+2. LOW walk: slowest 1 % at 43 fps, target 50; not measured since the last rendering change.
+3. Combat soak: find out why scenes, materials and audio nodes grew in the trial, and why it timed out.
+4. Final combat pictures and clips.
+5. Part A gate and `docs/optimization/RESULTS.md`.
+6. Merge the weapons, then run everything on the merged code.
+7. Combat in a real browser under simulated lag, and for ten minutes.
+8. By hand: the developer panel's WEAPONS controls, a really dark room, the audio by ear.
+9. Independent review and the final suite.
+10. SamIzOP's decision, not a development task: `--max-semi-space-size=16` in the Dockerfile. Unchanged so far.
+
+Full Vitest runs on 2026-12-29, machine otherwise quiet: 214/214 on the graphics branch, 380/380 on the weapons branch. That settles the clean run asked for below.
+
+The rest of this file is the log from 2026-12-27. Its worktrees, ports and `<scratch>` paths exist only on the machine it was written on.
 
 ## Verified at the start
 
-- Clean tree, no merge in progress. `3796a91` is a merge commit: Prompts 5 and 6 are committed and SamIzOP's `029464d` is an ancestor. (The prompt's note that they are uncommitted is out of date.)
+- Clean tree, no merge in progress. `caa7c1c` is a merge commit: Prompts 5 and 6 are committed and SamIzOP's `60bed08` is an ancestor. (The prompt's note that they are uncommitted is out of date.)
 - A combat core from Prompt 4 already exists. Part B upgrades it; see [COMBAT_CONTRACT.md](COMBAT_CONTRACT.md).
 - No `AGENTS.md`. Test machine: 16 threads, 32 GB, Intel UHD Graphics, on mains power.
 
@@ -44,7 +60,7 @@ Branches: `graphics-environment-overhaul` has the merged Part A work. `prompt7-w
 | 8 Reviewer             | read-only, later        | —                  | findings only                                                                                                                                                 |
 | Lead                   | main folder             | 3000 / 5173        | everything else, integration, documents                                                                                                                       |
 
-`base` is a frozen copy of `3796a91` for side-by-side measurements.
+`base` is a frozen copy of `caa7c1c` for side-by-side measurements.
 
 ## Phases
 

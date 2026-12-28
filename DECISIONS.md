@@ -1,6 +1,12 @@
+## Engine direction — 2026-12-29
+
+- **Destination: Unreal Engine 5**, as a native standalone Windows PC game, in C++ and Blueprints, with server-authoritative multiplayer. Decided by the owner. The roadmap, Prompts 7 to 13, is in [PARTNER_HANDOFF.md](docs/development/PARTNER_HANDOFF.md).
+- **Prompt 7 is finished in the browser version first.** No migration work before that.
+- **The Development Partner carries out all remaining development;** SamIzOP owns the repository.
+
 ## Environment overhaul (Prompt 6) — 2026-12-27
 
-- **Built on SamIzOP's unmerged branch.** `origin/environment-architecture` (029464d) had already done much of this stage. Its files were merged into the working tree, without a merge commit, instead of making a second version. Whoever commits this should credit or merge that branch.
+- **Built on SamIzOP's unmerged branch.** `origin/environment-architecture` (60bed08) had already done much of this stage. Its files were merged into the working tree, without a merge commit, instead of making a second version. Whoever commits this should credit or merge that branch.
 - **Constraint generation only where things repeat.** Service-block faces and the skyline are solved; routes, rooms, landmarks and scenes are authored, because players depend on where they are.
 - **Fallbacks are authored and always valid**, so a bad seed can never break a level.
 - **Audits before art.** Support, stairs, bridges, pipes and overlaps are checked by `npm run level:structural-audit`. Fixing the geometry was preferred to loosening a check.

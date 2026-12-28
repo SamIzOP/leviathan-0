@@ -1,6 +1,6 @@
 # Asset and repository size
 
-Measured on commit `3796a91` (Prompts 5 and 6).
+Measured on commit `caa7c1c` (Prompts 5 and 6).
 
 | Tracked files                                                | Files |     Size |
 | ------------------------------------------------------------ | ----: | -------: |

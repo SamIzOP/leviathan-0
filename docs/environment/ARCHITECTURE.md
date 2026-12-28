@@ -31,4 +31,4 @@ A line is routed on a 3 m grid by least cost. It pays for height and turns, and 
 
 ## Credit
 
-This stage starts from SamIzOP's unmerged branch `origin/environment-architecture` (029464d): the 54 named buildings, the nine landmarks, the forge families, the `Arch` builder and several audits. Added on top here: constraint generation, room fit-outs, pit, traversal, networks, scenes, skyline, ambience, structural audit and the tests for them.
+This stage starts from SamIzOP's unmerged branch `origin/environment-architecture` (60bed08): the 54 named buildings, the nine landmarks, the forge families, the `Arch` builder and several audits. Added on top here: constraint generation, room fit-outs, pit, traversal, networks, scenes, skyline, ambience, structural audit and the tests for them.
