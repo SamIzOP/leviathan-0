@@ -776,12 +776,7 @@
         "fps": 30,
         "shots": 65,
         "firstShotMs": 0,
-        "reloadTicks": [
-          81,
-          100,
-          100,
-          100
-        ],
+        "reloadTicks": [81, 100, 100, 100],
         "ammo": {
           "mag": 2,
           "reserve": 38
@@ -794,21 +789,13 @@
         "rejected": 0,
         "damage": 2080,
         "mismatches": 0,
-        "gapTicks": [
-          10,
-          270
-        ]
+        "gapTicks": [10, 270]
       },
       {
         "fps": 60,
         "shots": 65,
         "firstShotMs": 0,
-        "reloadTicks": [
-          81,
-          100,
-          100,
-          100
-        ],
+        "reloadTicks": [81, 100, 100, 100],
         "ammo": {
           "mag": 2,
           "reserve": 38
@@ -821,21 +808,13 @@
         "rejected": 0,
         "damage": 2080,
         "mismatches": 0,
-        "gapTicks": [
-          10,
-          270
-        ]
+        "gapTicks": [10, 270]
       },
       {
         "fps": 120,
         "shots": 65,
         "firstShotMs": 0,
-        "reloadTicks": [
-          81,
-          100,
-          100,
-          100
-        ],
+        "reloadTicks": [81, 100, 100, 100],
         "ammo": {
           "mag": 2,
           "reserve": 38
@@ -848,21 +827,13 @@
         "rejected": 0,
         "damage": 2080,
         "mismatches": 0,
-        "gapTicks": [
-          10,
-          270
-        ]
+        "gapTicks": [10, 270]
       },
       {
         "fps": 144,
         "shots": 65,
         "firstShotMs": 0,
-        "reloadTicks": [
-          81,
-          100,
-          100,
-          100
-        ],
+        "reloadTicks": [81, 100, 100, 100],
         "ammo": {
           "mag": 2,
           "reserve": 38
@@ -875,21 +846,13 @@
         "rejected": 0,
         "damage": 2080,
         "mismatches": 0,
-        "gapTicks": [
-          10,
-          270
-        ]
+        "gapTicks": [10, 270]
       },
       {
         "fps": 240,
         "shots": 65,
         "firstShotMs": 0,
-        "reloadTicks": [
-          81,
-          100,
-          100,
-          100
-        ],
+        "reloadTicks": [81, 100, 100, 100],
         "ammo": {
           "mag": 2,
           "reserve": 38
@@ -902,10 +865,7 @@
         "rejected": 0,
         "damage": 2080,
         "mismatches": 0,
-        "gapTicks": [
-          10,
-          270
-        ]
+        "gapTicks": [10, 270]
       }
     ],
     "riveter": [
@@ -913,12 +873,7 @@
         "fps": 30,
         "shots": 103,
         "firstShotMs": 0,
-        "reloadTicks": [
-          111,
-          136,
-          136,
-          136
-        ],
+        "reloadTicks": [111, 136, 136, 136],
         "ammo": {
           "mag": 30,
           "reserve": 77
@@ -931,21 +886,13 @@
         "rejected": 0,
         "damage": 2163,
         "mismatches": 0,
-        "gapTicks": [
-          5,
-          270
-        ]
+        "gapTicks": [5, 270]
       },
       {
         "fps": 60,
         "shots": 103,
         "firstShotMs": 0,
-        "reloadTicks": [
-          111,
-          136,
-          136,
-          136
-        ],
+        "reloadTicks": [111, 136, 136, 136],
         "ammo": {
           "mag": 30,
           "reserve": 77
@@ -958,21 +905,13 @@
         "rejected": 0,
         "damage": 2163,
         "mismatches": 0,
-        "gapTicks": [
-          5,
-          270
-        ]
+        "gapTicks": [5, 270]
       },
       {
         "fps": 120,
         "shots": 103,
         "firstShotMs": 0,
-        "reloadTicks": [
-          111,
-          136,
-          136,
-          136
-        ],
+        "reloadTicks": [111, 136, 136, 136],
         "ammo": {
           "mag": 30,
           "reserve": 77
@@ -985,21 +924,13 @@
         "rejected": 0,
         "damage": 2163,
         "mismatches": 0,
-        "gapTicks": [
-          5,
-          270
-        ]
+        "gapTicks": [5, 270]
       },
       {
         "fps": 144,
         "shots": 103,
         "firstShotMs": 0,
-        "reloadTicks": [
-          111,
-          136,
-          136,
-          136
-        ],
+        "reloadTicks": [111, 136, 136, 136],
         "ammo": {
           "mag": 30,
           "reserve": 77
@@ -1012,21 +943,13 @@
         "rejected": 0,
         "damage": 2163,
         "mismatches": 0,
-        "gapTicks": [
-          5,
-          270
-        ]
+        "gapTicks": [5, 270]
       },
       {
         "fps": 240,
         "shots": 103,
         "firstShotMs": 0,
-        "reloadTicks": [
-          111,
-          136,
-          136,
-          136
-        ],
+        "reloadTicks": [111, 136, 136, 136],
         "ammo": {
           "mag": 30,
           "reserve": 77
@@ -1039,10 +962,7 @@
         "rejected": 0,
         "damage": 2163,
         "mismatches": 0,
-        "gapTicks": [
-          5,
-          270
-        ]
+        "gapTicks": [5, 270]
       }
     ],
     "breaker": [
@@ -1050,10 +970,7 @@
         "fps": 30,
         "shots": 18,
         "firstShotMs": 0,
-        "reloadTicks": [
-          97,
-          291
-        ],
+        "reloadTicks": [97, 291],
         "ammo": {
           "mag": 8,
           "reserve": 30
@@ -1066,19 +983,13 @@
         "rejected": 0,
         "damage": 2154,
         "mismatches": 0,
-        "gapTicks": [
-          40,
-          290
-        ]
+        "gapTicks": [40, 290]
       },
       {
         "fps": 60,
         "shots": 18,
         "firstShotMs": 0,
-        "reloadTicks": [
-          97,
-          291
-        ],
+        "reloadTicks": [97, 291],
         "ammo": {
           "mag": 8,
           "reserve": 30
@@ -1091,19 +1002,13 @@
         "rejected": 0,
         "damage": 2154,
         "mismatches": 0,
-        "gapTicks": [
-          40,
-          290
-        ]
+        "gapTicks": [40, 290]
       },
       {
         "fps": 120,
         "shots": 18,
         "firstShotMs": 0,
-        "reloadTicks": [
-          97,
-          291
-        ],
+        "reloadTicks": [97, 291],
         "ammo": {
           "mag": 8,
           "reserve": 30
@@ -1116,19 +1021,13 @@
         "rejected": 0,
         "damage": 2154,
         "mismatches": 0,
-        "gapTicks": [
-          40,
-          290
-        ]
+        "gapTicks": [40, 290]
       },
       {
         "fps": 144,
         "shots": 18,
         "firstShotMs": 0,
-        "reloadTicks": [
-          97,
-          291
-        ],
+        "reloadTicks": [97, 291],
         "ammo": {
           "mag": 8,
           "reserve": 30
@@ -1141,19 +1040,13 @@
         "rejected": 0,
         "damage": 2154,
         "mismatches": 0,
-        "gapTicks": [
-          40,
-          290
-        ]
+        "gapTicks": [40, 290]
       },
       {
         "fps": 240,
         "shots": 18,
         "firstShotMs": 0,
-        "reloadTicks": [
-          97,
-          291
-        ],
+        "reloadTicks": [97, 291],
         "ammo": {
           "mag": 8,
           "reserve": 30
@@ -1166,10 +1059,7 @@
         "rejected": 0,
         "damage": 2154,
         "mismatches": 0,
-        "gapTicks": [
-          40,
-          290
-        ]
+        "gapTicks": [40, 290]
       }
     ]
   },

@@ -6,10 +6,7 @@
       "rmsDb": -42.3,
       "truePeakDb": -23.3,
       "clipped": 0,
-      "shortTermRange": [
-        -38.9,
-        -35.6
-      ],
+      "shortTermRange": [-38.9, -35.6],
       "bandsDb": {
         "sub": -13.7,
         "low": -13.6,
@@ -46,10 +43,7 @@
       "rmsDb": -42.6,
       "truePeakDb": -25,
       "clipped": 0,
-      "shortTermRange": [
-        -39.3,
-        -36.4
-      ],
+      "shortTermRange": [-39.3, -36.4],
       "bandsDb": {
         "sub": -20.7,
         "low": -11.4,
@@ -86,10 +80,7 @@
       "rmsDb": -42.4,
       "truePeakDb": -27.8,
       "clipped": 0,
-      "shortTermRange": [
-        -38.6,
-        -35.4
-      ],
+      "shortTermRange": [-38.6, -35.4],
       "bandsDb": {
         "sub": -20.3,
         "low": -11.6,
@@ -126,10 +117,7 @@
       "rmsDb": -40.7,
       "truePeakDb": -22.6,
       "clipped": 0,
-      "shortTermRange": [
-        -37.3,
-        -35.1
-      ],
+      "shortTermRange": [-37.3, -35.1],
       "bandsDb": {
         "sub": -8.3,
         "low": -7.6,
@@ -166,10 +154,7 @@
       "rmsDb": -42.6,
       "truePeakDb": -22,
       "clipped": 0,
-      "shortTermRange": [
-        -39.5,
-        -37.4
-      ],
+      "shortTermRange": [-39.5, -37.4],
       "bandsDb": {
         "sub": -11,
         "low": -6,
@@ -206,10 +191,7 @@
       "rmsDb": -42.8,
       "truePeakDb": -23.6,
       "clipped": 0,
-      "shortTermRange": [
-        -39.4,
-        -37.8
-      ],
+      "shortTermRange": [-39.4, -37.8],
       "bandsDb": {
         "sub": -16.6,
         "low": -5.3,
@@ -246,10 +228,7 @@
       "rmsDb": -41.4,
       "truePeakDb": -27.1,
       "clipped": 0,
-      "shortTermRange": [
-        -38.6,
-        -37.6
-      ],
+      "shortTermRange": [-38.6, -37.6],
       "bandsDb": {
         "sub": -21.1,
         "low": -2.6,

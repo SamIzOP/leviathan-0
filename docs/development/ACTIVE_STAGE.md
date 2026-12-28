@@ -1,6 +1,33 @@
 # Active stage: Prompt 7 — optimisation, weapons, integration
 
-Started 2026-12-27 from commit `3796a91` on `graphics-environment-overhaul`. Nothing may be committed or pushed.
+Started 2026-12-27 from commit `3796a91` on `graphics-environment-overhaul`. Work was pushed as unfinished checkpoints on 2026-12-29 at the user's request; nothing goes into `main`.
+
+## Current state (2026-12-29): unfinished checkpoints
+
+New to this work? Start with [PARTNER_HANDOFF.md](PARTNER_HANDOFF.md): branches, commands, measurements, known bugs and who does what. This file is the log.
+
+| Branch                          | State                                                                |
+| ------------------------------- | -------------------------------------------------------------------- |
+| `graphics-environment-overhaul` | **Unfinished.** Part A merged; HIGH frame rate and the gate are open |
+| `prompt7-weapons`               | **Unfinished.** Part B; not merged; conflict table in the handoff    |
+| `experiment/nested-mirror`      | **Experiment** on `fc79237`; not measured as it stands               |
+
+Taken by: nobody yet. Write your name and task here before you start.
+
+1. HIGH frame rate: slowest 1 % at 21-26 fps, target 30. Decide on the mirror experiment.
+2. LOW walk: slowest 1 % at 43 fps, target 50; not measured since the last rendering change.
+3. Combat soak: find out why scenes, materials and audio nodes grew in the trial, and why it timed out.
+4. Final combat pictures and clips.
+5. Part A gate and `docs/optimization/RESULTS.md`.
+6. Merge the weapons, then run everything on the merged code.
+7. Combat in a real browser under simulated lag, and for ten minutes.
+8. By hand: the developer panel's WEAPONS controls, a really dark room, the audio by ear.
+9. Independent review and the final suite.
+10. Owner's decision: `--max-semi-space-size=16` in the Dockerfile. Unchanged so far.
+
+Full Vitest runs on 2026-12-29, machine otherwise quiet: 214/214 on the graphics branch, 380/380 on the weapons branch. That settles the clean run asked for below.
+
+The rest of this file is the log from 2026-12-27. Its worktrees, ports and `<scratch>` paths exist only on the machine it was written on.
 
 ## Verified at the start
 
@@ -62,8 +89,19 @@ Started 2026-12-27 from commit `3796a91` on `graphics-environment-overhaul`. Not
 - Dockerfile option: **waiting for the user's decision**; do not change it.
 - render, MEDIUM player camera, same session, mouse blocked, one round: 1 % low 18–28 → 47–52 fps, average 52–56 → 60. Second round, LOW and HIGH open.
 - Unit suite after both merges: 210/211, the one failure a 5 s load timeout that passes alone; `env` is making that audit faster.
-- **Defects from qa on merged code, fixed by the lead:** lobby panel taller than the window (controls list now folds; fits with 8 players at 1080 and 768); blocked top of `court-roof-access` (deck split, new walking test over every stair-tower flight); `?lag=` client answered pings at once (`network.ts`). qa is confirming all three in the browser and adding a level-switching leak check to `world-browser`. All other browser scripts pass on the merged code before the render merge.
-- **Next:** merge `render` (report due), then the A13 gate: full Vitest, audits, every browser script, performance after-run, memory.
+- **Defects from qa on merged code, fixed by the lead:** lobby panel taller than the window (controls list now folds; fits with 8 players at 1080 and 768); blocked top of `court-roof-access` (deck split, new walking test over every stair-tower flight); `?lag=` client answered pings at once (`network.ts`). qa confirmed all three in the browser and added a level-switching leak check (`world-browser.ts levels`): 10 disposals, geometries, textures and programs constant, heap +0.17 MB per change. Its changed `cycles` mode still needs one run. All other browser scripts pass on the merged code before the render merge.
+- **A2–A5 (render): merged**, 214/214 tests, tsc and ESLint clean. MEDIUM 1 % low 45–53 except machinery 36–38 (target 40); LOW walk 43 (target 50); HIGH average 37–41, 1 % low 23–32. render is working on these misses and on long frames (garbage collection, a task near (0, 11)), now in the main folder.
+- **wt/combat contains everything from main** (three-way merge by the lead, 2026-12-27 20:09): 359/359 tests, tsc and ESLint clean. Later changes in main must be carried over the same way; the script steps are `git merge-file` on files changed on both sides.
+- **server** resumed for B14, B15, B23 in `wt/combat`.
+- **finish** (new, MEDIUM, `wt/combat`, ports 3104/5204) does the client leftovers of sim, anim and fx listed below. qa is idle; its combat stress, capture and soak scripts wait for server and finish.
+- **Fourth usage-limit stop, resumed 22:20 (2026-12-27).** render: long frames solved in `world.ts` and `arch-geometry.ts` (hidden effects warmed up behind the loading screen, mirror before the main pass, typed merge buffers), GPU work open. server: cheat tests and link tests pass, final latency matrix and cost runs open. finish: signs, crosshair and shot-accuracy checks done, items 5–9 open.
+- **B14/B15 (server): done in `wt/combat`**, 380/380 tests, NETWORKING.md. Latency matrix 0–300 ms, eight socket clients in eight link conditions, cheat tests; worst tick 0.40 ms mean with eight firing; memory +29–30 MB in 181 s. Not checked: a browser client under latency, ten minutes with combat. `bot-client.ts` and `combat-stress.ts` in `wt/combat` are the valid versions.
+- render on merged code, one run: MEDIUM 1 % low 51–56 everywhere measured (machinery 51); HIGH averages 37–42, 1 % low 21–26, still short.
+- qa: trial of capture and soak scripts in `wt/combat`, `world-browser cycles` in main.
+- **finish: all nine leftovers done** in `wt/combat`; pictures reviewed by the lead. Full Vitest there 375/380 on a busy machine, all five failures time limits in level tests; those four files pass alone at normal limits (48/48). A clean full run on a quiet machine is still due. Its warm-up needs `combat/index.ts`, `combat/viewmodel.ts`, `combat/flash.ts` and one line in `main.ts` `frame()`; it does not touch `world.ts` or `renderer.ts`.
+- Open for the final check: dev panel WEAPONS checkboxes and sliders, a really dark room, audio by ear.
+- At the combat merge: combine render's warm-up in `world.ts` with finish's viewmodel warm-up; carry main's later changes into `wt/combat`.
+- **Next:** render's second round, then the A13 gate: full Vitest, audits, every browser script, performance after-run, memory.
 
 ### Execution mode (user, 2026-12-27)
 
@@ -73,7 +111,7 @@ A running agent's effort cannot be changed, so routine leftovers go to a new MED
 
 | Order | Active                          | Work                                                    |
 | ----- | ------------------------------- | ------------------------------------------------------- |
-| Now   | render, qa                      | finish Part A (A2–A5, A10)                              |
+| Now   | render, qa                      | HIGH frame targets; capture and soak trial              |
 | Then  | lead                            | merge A9 hunks and Part A, run the A13 gate             |
 | Then  | server (HIGH), one MEDIUM agent | combat networking tests; leftovers of sim, anim, fx, qa |
 | Last  | reviewer (HIGH, new, read-only) | Part C review                                           |
